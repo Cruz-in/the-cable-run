@@ -169,11 +169,10 @@ async function start() {
     plug.quaternion.setFromUnitVectors(v(0, 0, 1), path.getTangentAt(1));
     bundle.add(plug);
 
-    // Each cable gets its own spring: different stiffness, a different lean direction, and it
-    // feels the scroll a few frames after the cable before it, so they swing one by one.
+    // Each cable gets its own spring: a different stiffness and lean direction, so they move one by one.
     swingers.push({
       swing: swing.value, plug, plugHome: plug.position.clone(), plugBend: bend(plug.position.distanceTo(K)),
-      vel: new THREE.Vector3(), stiff: [9, 22, 13, 30, 7][i], lag: [0, 9, 4, 14, 20][i],
+      vel: new THREE.Vector3(), stiff: [9, 22, 13, 30, 7][i],
       // Each cable's own direction, and its own slow idle drift (speed and starting point)
       dir: [v(-1, 0.6, 0.5), v(1.2, -0.3, -0.6), v(-0.4, -1, 0.9), v(1, 0.8, 0.3), v(0.3, -0.7, -1.1)][i],
       drift: 0.5 + i * 0.23, phase: i * 1.9,
@@ -192,8 +191,7 @@ async function start() {
   /* Cursor sway: the pointer position is stored (-1 to 1 across the screen) only when it moves.
      Each frame the bundle eases a small step towards it, so the sway stays soft. */
   const aim = { x: 0, y: 0 }, lean = { x: 0, y: 0 };
-  const kicks = new Array(32).fill(0);   // the last 32 frames of scroll movement, newest first
-  let lastScroll = scrollY, lastTime = performance.now();
+  let lastTime = performance.now();
   const target = new THREE.Vector3(), force = new THREE.Vector3();
   if (!still) {
     addEventListener('pointermove', (e) => {
@@ -213,12 +211,8 @@ async function start() {
       bundle.rotation.x = Math.sin(t * 0.17) * 0.05;
       bundle.position.y = home.y + Math.sin(t * 0.5) * 0.08;                  // and floats
 
-      // How far the page scrolled since the last frame (capped, so a jump to a link doesn't fling them)
       const now = performance.now(), dt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
-      kicks.pop();
-      kicks.unshift(Math.max(-30, Math.min(30, scrollY - lastScroll)));
-      lastScroll = scrollY;
 
       for (const s of swingers) {
         // Where the cable wants to rest: leaning a little towards the cursor, each in its own way
@@ -228,13 +222,12 @@ async function start() {
           -lean.y * 0.6 + Math.sin(t * s.drift * 0.7 + s.phase * 2) * 0.18,
           lean.x * s.dir.z * 0.5,
         );
-        // Spring: pull towards the rest spot, lose a little speed (damping), and take this cable's
-        // (delayed) share of the scroll as a push
+        // Spring: pull towards the rest spot and lose a little speed (damping)
         // Damping near "critical" (2 x the square root of the stiffness): a push makes one soft swing
         // that settles, instead of flapping back and forth like an inflatable tube man
         force.copy(target).sub(s.swing).multiplyScalar(s.stiff).addScaledVector(s.vel, -1.7 * Math.sqrt(s.stiff));
-        s.vel.addScaledVector(force, dt).addScaledVector(s.dir, kicks[s.lag] * 0.03);
-        s.swing.addScaledVector(s.vel, dt).clampLength(0, 1.8);   // a limit, so a fast scroll can't tie them in knots
+        s.vel.addScaledVector(force, dt);
+        s.swing.addScaledVector(s.vel, dt).clampLength(0, 1.8);   // a limit, so they can never swing into each other
         s.plug.position.copy(s.plugHome).addScaledVector(s.swing, s.plugBend);
       }
     } else {
