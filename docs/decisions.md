@@ -95,3 +95,8 @@
 - Loads only when the coax section is within 400 px of the screen, renders only while visible, 1x pixels on phones, still with reduced motion. Without WebGL the flat drawing (updated to five rings) stays.
 - Rework: the canvas now reaches the right edge of the screen (sized in JS, camera view offset keeps the cut end centred on the card). Scrolling drives it: the intact cable slides in from off screen, then the jacket, braid, foil and dielectric pull back one after another; markers fade in as each layer is uncovered. Progress runs from the pictures middle entering the bottom of the screen to a third of the way down.
 - Brighter, more realistic: exposure 1.35, key/fill/rim lights, a brighter studio reflection, solid cut faces on every layer, sheen on the foam, bumps on the braid and foil, real-size jacket print.
+
+## 2026-12-16 — 3D fiber cut-away; one shared script
+
+- coax-3d.js became cutaway-3d.js: one script for both cut-aways, each cable defined as a list of layers. Everything else (studio light, slide-in, peel, markers) is shared.
+- Fiber: single-mode patch cable with a yellow jacket, aramid yarn, coating, then the bare glass. Core and cladding are one strand, so they are not stripped apart: the core glows green through the clear cladding, with pulses of light running along it and a glow out of the tip. Not to scale (caption says so).

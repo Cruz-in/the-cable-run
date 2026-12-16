@@ -710,11 +710,11 @@ section { scroll-margin-top: 16px; }
 .xsec-art { width: 100%; max-width: 170px; height: auto; }
 .xsec .card-label { margin: 0; }
 
-/* The coax cut-away: coax-3d.js draws the cable on #coax-3d and adds .has-3d to the stage.
+/* The coax and fiber cut-aways: cutaway-3d.js draws each cable on its .xsec-3d canvas and adds .has-3d to the stage.
    Until then (or without WebGL) the flat drawing shows. */
 .xsec-stage { position: relative; }
-#coax-3d, .xsec-pins { display: none; }
-.has-3d #coax-3d { display: block; max-width: none; }   /* coax-3d.js sizes it to reach the screen's right edge */
+.xsec-3d, .xsec-pins { display: none; }
+.has-3d .xsec-3d { display: block; max-width: none; }   /* cutaway-3d.js sizes it to reach the screen's right edge */
 .has-3d .xsec-art { display: none; }
 .has-3d .xsec-pins { display: block; }
 
@@ -747,6 +747,10 @@ section { scroll-margin-top: 16px; }
   translate: -50% 2px;
   background: linear-gradient(var(--dot), rgba(255, 255, 255, 0.15));
 }
+
+/* A marker underneath the cable: the ring below, its line going up */
+.xsec-pins li.below { margin-top: 28px; }
+.xsec-pins li.below::after { top: auto; bottom: 100%; translate: -50% -2px; background: linear-gradient(rgba(255, 255, 255, 0.15), var(--dot)); }
 
 /* The key's dots carry the same numbers */
 .key--numbered li { padding-left: 38px; }

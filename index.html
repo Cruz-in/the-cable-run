@@ -21,7 +21,7 @@
   </script>
   <script src="script.js" defer></script>
   <script type="module" src="hero-3d.js"></script>
-  <script type="module" src="coax-3d.js"></script>
+  <script type="module" src="cutaway-3d.js"></script>
 </head>
 <body>
 
@@ -554,9 +554,9 @@
           </header>
 
           <figure class="card xsec reveal" id="coax-figure">
-            <!-- The stage: coax-3d.js draws a 3D cable here, each layer stripped back a step, with numbered
+            <!-- The stage: cutaway-3d.js draws a 3D cable here, each layer stripped back a step, with numbered
                  markers that follow the layers. Without WebGL the flat cross-section below stays. -->
-            <div class="xsec-stage" id="coax-stage">
+            <div class="xsec-stage" id="coax-stage" data-cable="coax">
               <svg class="xsec-art" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
                 <circle cx="100" cy="100" r="96" fill="#1f2733" />
                 <circle cx="100" cy="100" r="82" fill="#b8733a" />
@@ -565,7 +565,7 @@
                 <circle cx="100" cy="100" r="66" fill="#f4f1ea" />
                 <circle cx="100" cy="100" r="16" fill="#c4722e" />
               </svg>
-              <canvas id="coax-3d" aria-hidden="true"></canvas>
+              <canvas class="xsec-3d" aria-hidden="true"></canvas>
               <ol class="xsec-pins" aria-hidden="true">
                 <li style="--dot: #c4722e">1</li><li style="--dot: #f4f1ea">2</li><li style="--dot: #cfd4da">3</li><li style="--dot: #b8733a">4</li><li style="--dot: #5b5f68">5</li>
               </ol>
@@ -686,21 +686,28 @@
             </p>
           </header>
 
-          <figure class="card card--dark xsec reveal">
-            <svg class="xsec-art" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
-              <circle cx="100" cy="100" r="96" fill="#f2c94c" />
-              <circle cx="100" cy="100" r="84" fill="#e9e4d6" />
-              <circle cx="100" cy="100" r="70" fill="#3f6ad8" />
-              <circle cx="100" cy="100" r="56" fill="#a8dcf0" />
-              <circle cx="100" cy="100" r="12" fill="#ffffff" />
-            </svg>
-            <figcaption class="card-label">A fiber strand, end-on (not to scale)</figcaption>
-            <ol class="key" role="list">
-              <li><span class="dot" style="--dot: #ffffff"></span><strong>Core:</strong> ultra-pure glass that carries the light (9&nbsp;µm single-mode, 50&nbsp;µm multimode)</li>
-              <li><span class="dot" style="--dot: #a8dcf0"></span><strong>Cladding:</strong> glass that bends light back into the core (125&nbsp;µm across)</li>
-              <li><span class="dot" style="--dot: #3f6ad8"></span><strong>Coating:</strong> plastic that protects the glass from scratches and moisture</li>
-              <li><span class="dot" style="--dot: #e9e4d6"></span><strong>Strength fibres:</strong> aramid yarn (the material in Kevlar) that takes the pulling strain</li>
-              <li><span class="dot" style="--dot: #f2c94c"></span><strong>Jacket:</strong> colour-coded outer layer (yellow means single-mode)</li>
+          <figure class="card card--dark xsec reveal" id="fiber-figure">
+            <!-- Same as the coax: cutaway-3d.js draws the cable stripped back to the bare glass -->
+            <div class="xsec-stage" id="fiber-stage" data-cable="fiber">
+              <svg class="xsec-art" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+                <circle cx="100" cy="100" r="96" fill="#f2c94c" />
+                <circle cx="100" cy="100" r="84" fill="#e8c66a" />
+                <circle cx="100" cy="100" r="70" fill="#e9e4d6" />
+                <circle cx="100" cy="100" r="56" fill="#a8dcf0" />
+                <circle cx="100" cy="100" r="12" fill="#7dffaa" />
+              </svg>
+              <canvas class="xsec-3d" aria-hidden="true"></canvas>
+              <ol class="xsec-pins" aria-hidden="true">
+                <li style="--dot: #7dffaa">1</li><li style="--dot: #a8dcf0">2</li><li style="--dot: #e9e4d6">3</li><li style="--dot: #e8c66a">4</li><li style="--dot: #f2c94c">5</li>
+              </ol>
+            </div>
+            <figcaption class="card-label">A single-mode fiber cable stripped back to the glass (not to scale: the glass is really far thinner)</figcaption>
+            <ol class="key key--numbered" role="list">
+              <li><span class="dot" style="--dot: #7dffaa">1</span><strong>Core:</strong> ultra-pure glass that carries the light (9&nbsp;µm single-mode, 50&nbsp;µm multimode)</li>
+              <li><span class="dot" style="--dot: #a8dcf0">2</span><strong>Cladding:</strong> glass that bends light back into the core (125&nbsp;µm across). Core and cladding are one strand: they can't be separated</li>
+              <li><span class="dot" style="--dot: #e9e4d6">3</span><strong>Coating:</strong> plastic that protects the glass from scratches and moisture</li>
+              <li><span class="dot" style="--dot: #e8c66a">4</span><strong>Strength fibres:</strong> aramid yarn (the material in Kevlar) that takes the pulling strain</li>
+              <li><span class="dot" style="--dot: #f2c94c">5</span><strong>Jacket:</strong> colour-coded outer layer (yellow means single-mode)</li>
             </ol>
           </figure>
         </div>
