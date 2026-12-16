@@ -217,7 +217,7 @@ async function start() {
       const now = performance.now(), dt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
       kicks.pop();
-      kicks.unshift(Math.max(-60, Math.min(60, scrollY - lastScroll)));
+      kicks.unshift(Math.max(-30, Math.min(30, scrollY - lastScroll)));
       lastScroll = scrollY;
 
       for (const s of swingers) {
@@ -230,8 +230,10 @@ async function start() {
         );
         // Spring: pull towards the rest spot, lose a little speed (damping), and take this cable's
         // (delayed) share of the scroll as a push
-        force.copy(target).sub(s.swing).multiplyScalar(s.stiff).addScaledVector(s.vel, -2);
-        s.vel.addScaledVector(force, dt).addScaledVector(s.dir, kicks[s.lag] * 0.07);
+        // Damping near "critical" (2 x the square root of the stiffness): a push makes one soft swing
+        // that settles, instead of flapping back and forth like an inflatable tube man
+        force.copy(target).sub(s.swing).multiplyScalar(s.stiff).addScaledVector(s.vel, -1.7 * Math.sqrt(s.stiff));
+        s.vel.addScaledVector(force, dt).addScaledVector(s.dir, kicks[s.lag] * 0.03);
         s.swing.addScaledVector(s.vel, dt).clampLength(0, 1.8);   // a limit, so a fast scroll can't tie them in knots
         s.plug.position.copy(s.plugHome).addScaledVector(s.swing, s.plugBend);
       }

@@ -79,3 +79,4 @@
 - Cause of the snapping: the scroll-reveal transition (opacity, translate, blur) replaced the hover transition on cards, uses, quiz questions and scenarios, so their lift, shadow and strip jumped. The reveal stagger delay (up to 0.56s) also delayed hovers, then they jumped.
 - Fix: one transition list holds both the reveal (delayed through a --d variable) and the hover properties (no delay). Tiers got the same.
 - Hover curve is now --ease-glide, cubic-bezier(0.16, 1, 0.3, 1), the curve from Cruzs Treaty One site: starts at once, glides to a soft stop. It replaces the ease-in-out curve on hovers. Link and fact underlines now fade in instead of appearing.
+- Scroll sway made subtle: push 0.03 (capped at 30 px a frame) and damping raised to 1.7 x sqrt(stiffness), just under critical, so a scroll gives one soft swing that settles instead of repeated flapping.
