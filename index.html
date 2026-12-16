@@ -79,7 +79,6 @@
          Built like an app window: a white frame around a full-bleed scene. White pieces (the chapter tab,
          the icon rail, the bottom-left card and the badge) grow out of the frame with curved joins. -->
     <section class="room" id="hero" aria-labelledby="hero-title">
-      <div class="run run--start" aria-hidden="true"></div>
       <div class="wrap" id="hero-frame">
 
         <div id="hero-screen">
@@ -154,110 +153,15 @@
             Every text, stream and online game is a stream of 1s and 0s. The <strong>Physical Layer</strong> moves them
             as electricity through copper, light through glass and radio waves through the air.
           </p>
-        </div>
 
-        <!-- Top corners: two floating pills, like the reference's Buy and Rent buttons -->
-        <p class="hero-pill" id="hero-brand">
-          <svg class="brand-mark" viewBox="0 0 16 32" aria-hidden="true" focusable="false">
-            <path d="M4 0C4 8 12 8 12 16S4 24 4 32" /><path d="M12 0C12 8 4 8 4 16S12 24 12 32" />
-          </svg>
-          The Cable Run
-        </p>
-        <a class="hero-pill" id="hero-quiz" href="#quiz">
-          Quiz
-          <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 12L12 4M6 4h6v6" /></svg>
-        </a>
-
-        <!-- Top middle: the chapter tab, attached to the frame -->
-        <nav id="hero-tab" aria-label="Chapters">
-          <ul role="list">
-            <li><a class="tab-link" href="#layers">
-              <svg class="icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 2 2 6l8 4 8-4zM2 10l8 4 8-4M2 14l8 4 8-4" /></svg>
-              <span class="tab-label">Chapter 1</span><span class="tab-value">Bits and signals</span>
-            </a></li>
-            <li><a class="tab-link" href="#copper">
-              <svg class="icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M7 1c0 5 6 5 6 9s-6 4-6 9M13 1c0 5-6 5-6 9s6 4 6 9" /></svg>
-              <span class="tab-label">Chapter 2</span><span class="tab-value">Copper, glass, air</span>
-            </a></li>
-            <li><a class="tab-link" href="#scenarios">
-              <svg class="icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 2v16M4 18h12M3 6h14M3 6l-2 6a3 3 0 0 0 4 0zM17 6l-2 6a3 3 0 0 0 4 0z" /></svg>
-              <span class="tab-label">Chapter 3</span><span class="tab-value">Choosing a medium</span>
-            </a></li>
-          </ul>
-        </nav>
-
-        <!-- Left edge: the icon rail. Jumps straight to each medium, plus a switch to pause the animation. -->
-        <nav id="hero-rail" aria-label="Jump to a medium">
-          <ul role="list">
-            <li><a class="rail-btn" href="#copper" aria-label="Twisted pair"><span class="rail-tip" aria-hidden="true">Twisted pair</span>
-              <svg class="icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M7 1c0 5 6 5 6 9s-6 4-6 9M13 1c0 5-6 5-6 9s6 4 6 9" /></svg></a></li>
-            <li><a class="rail-btn" href="#coax" aria-label="Coax"><span class="rail-tip" aria-hidden="true">Coax</span>
-              <svg class="icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8" /><circle cx="10" cy="10" r="4.5" /><circle cx="10" cy="10" r="1.2" /></svg></a></li>
-            <li><a class="rail-btn" href="#fiber" aria-label="Fiber"><span class="rail-tip" aria-hidden="true">Fiber</span>
-              <svg class="icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M1 14c5-1 7-8 18-8M3 17l2-2M8 15.5l1-2.5M13 14l.5-3" /></svg></a></li>
-            <li><a class="rail-btn" href="#wireless" aria-label="Wireless"><span class="rail-tip" aria-hidden="true">Wireless</span>
-              <svg class="icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M2 8a11 11 0 0 1 16 0M5 11a7 7 0 0 1 10 0M8 14a3 3 0 0 1 4 0" /><circle cx="10" cy="17" r="1" /></svg></a></li>
-            <li><a class="rail-btn" href="#hardware" aria-label="Network card"><span class="rail-tip" aria-hidden="true">Network card</span>
-              <svg class="icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3" y="5" width="14" height="11" rx="2" /><path d="M7 16v-4h6v4M8.5 12v-1.5h3V12" /></svg></a></li>
-          </ul>
-          <!-- Only shown when JavaScript is on, because that's what makes it work -->
-          <button class="rail-btn" id="motion-toggle" type="button" aria-pressed="false">
-            <span class="rail-tip" aria-hidden="true">Pause motion</span>
-            <span class="visually-hidden">Pause motion</span>
-            <svg class="icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path class="icon-pause" d="M7 4v12M13 4v12" /><path class="icon-play" d="M6 4l10 6-10 6z" /></svg>
-          </button>
-        </nav>
-
-        <!-- Bottom left: the white card that grows out of the frame -->
-        <div id="hero-intro">
-          <p class="glass-title">Pick the right medium</p>
-          <p id="intro-text">
-            Every network mixes copper, fiber and wireless. Follow one cable through all three: how each carries bits,
-            where it wins, and why.
-          </p>
-          <div id="hero-stat">
-            <p id="stat-number">3 <span id="stat-label">ways to carry a bit</span></p>
-            <!-- Three overlapping circles, one per medium (decorative; the sentence above names them) -->
-            <p id="stat-dots" aria-hidden="true"><span class="medium-dot medium-dot--copper"></span><span class="medium-dot medium-dot--fiber"></span><span class="medium-dot medium-dot--air"></span></p>
-            <a class="round-link" href="#layers" aria-label="Start the run: the stack">
-              <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 12L12 4M6 4h6v6" /></svg>
-            </a>
+          <div id="hero-actions">
+            <a id="hero-start" href="#layers">Start reading</a>
+            <!-- Freezes every animation on the page. Only shown when JavaScript is on, because that's what makes it work. -->
+            <button id="motion-toggle" type="button" aria-pressed="false">
+              <span class="visually-hidden">Pause motion</span>
+              <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path class="icon-pause" d="M7 4v12M13 4v12" /><path class="icon-play" d="M6 4l10 6-10 6z" /></svg>
+            </button>
           </div>
-        </div>
-
-        <!-- Bottom right: a frosted spec card for the cable in the picture -->
-        <figure class="glass" id="hero-spec">
-          <div id="spec-head">
-            <figcaption id="spec-title">Cat 6 U/UTP</figcaption>
-            <a class="round-link round-link--glass" href="#copper" aria-label="Read about twisted pair">
-              <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 12L12 4M6 4h6v6" /></svg>
-            </a>
-          </div>
-          <p id="spec-sub">
-            <svg class="icon icon--sm" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 18s6-5.5 6-10a6 6 0 0 0-12 0c0 4.5 6 10 6 10z" /><circle cx="10" cy="8" r="2" /></svg>
-            TIA-568, 23 AWG solid copper
-          </p>
-          <p id="spec-text">The cable in your wall. Four pairs, each twisted at its own rate to cancel noise, inside one plastic jacket.</p>
-          <dl id="spec-grid">
-            <div><dt>Speed</dt><dd>1 Gbps</dd></div>
-            <div><dt>Reach</dt><dd>100 m</dd></div>
-            <div><dt>Frequency</dt><dd>250 MHz</dd></div>
-            <div><dt>Plug</dt><dd>RJ-45</dd></div>
-          </dl>
-          <ul id="spec-links" role="list">
-            <li><a class="spec-btn" href="#wiring"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="4" y="2" width="12" height="16" rx="2" /><path d="M7 5v4M9 5v4M11 5v4M13 5v4" /></svg><span>Wiring</span></a></li>
-            <li><a class="spec-btn" href="#cat-heading"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 17V9M10 17V4M16 17v-6" /></svg><span>Compare</span></a></li>
-            <li><a class="spec-btn" href="#interference"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M1 10h3l2-6 3 12 3-9 2 5 2-2h3" /></svg><span>Noise</span></a></li>
-          </ul>
-        </figure>
-
-        <!-- Bottom middle: a dark round badge sitting in a notch of the frame -->
-        <div id="hero-notch">
-          <a id="hero-badge" href="#layers" aria-label="Start reading">
-            <svg class="brand-mark" viewBox="0 0 16 32" aria-hidden="true" focusable="false">
-              <path d="M4 0C4 8 12 8 12 16S4 24 4 32" /><path d="M12 0C12 8 4 8 4 16S12 24 12 32" />
-            </svg>
-          </a>
         </div>
       </div>
     </section>

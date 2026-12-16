@@ -2,9 +2,8 @@
    The Cable Run: page behaviour
    1. Split section titles into words (so CSS can slide each word in)
    2. Scroll reveal: adds .is-visible as things scroll into view
-   3. Header: docks once the hero is scrolled away
-   4. Current section: highlights its link and colours the signal dot
-   5. Pause motion switch
+   3. Current section: highlights its link and colours the signal dot
+   4. Pause motion switch
    Without JavaScript the page still works: everything shows, and the header sits at the top.
    ========================================================= */
 
@@ -47,17 +46,7 @@ if (reduceMotion || !canObserve) {
   targets.forEach((el) => observer.observe(el));
 }
 
-/* ---------- 3. Header docks once the hero has scrolled away ---------- */
-const hero = document.getElementById('hero');
-if (canObserve) {
-  new IntersectionObserver(([entry]) => {
-    root.classList.toggle('docked', !entry.isIntersecting);
-  }, { rootMargin: '-80px 0px 0px 0px' }).observe(hero);
-} else {
-  root.classList.add('docked');
-}
-
-/* ---------- 4. Current section ----------
+/* ---------- 3. Current section ----------
    A section counts as "current" when it crosses the middle of the screen.
    Its header link gets aria-current, and the signal dot in the margin takes the colour
    of the cable running beside it (copper, coax, fiber...). */
@@ -80,7 +69,7 @@ if (canObserve) {
   document.querySelectorAll('main > section[id]').forEach((section) => navObserver.observe(section));
 }
 
-/* ---------- 5. Pause motion (the switch at the bottom of the hero's icon rail) ---------- */
+/* ---------- 4. Pause motion (the round switch in the hero) ---------- */
 const motionToggle = document.getElementById('motion-toggle');
 motionToggle?.addEventListener('click', () => {
   const paused = root.classList.toggle('paused');

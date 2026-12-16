@@ -314,35 +314,36 @@ section { scroll-margin-top: 16px; }
 }
 
 
-/* ---------- 5. Hero: an app window ----------
-   A white frame (the "bezel") around a full-bleed scene. On wide screens, white pieces grow out of
-   the frame: the chapter tab at the top, the icon rail on the left, the card at the bottom left and
-   the badge notch at the bottom. Their curved joins are small squares filled with a radial gradient
-   that leaves a quarter-circle hole, so white wraps smoothly into the corner.
-   Phones get the same parts stacked in one column. */
+/* ---------- 5. Hero: one full screen ----------
+   The first screen is the scene itself, edge to edge: the headline, one paragraph, one button,
+   and the cable (drawn in SVG, or in 3D on wide screens). Nothing else competes with it. */
+#hero { display: block; padding: 0; }
 #hero-frame {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 8px;
-  background: #fff;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: #121a38;
 }
 
 #hero-screen {
   position: relative;
   isolation: isolate;          /* keeps the layers below inside this box */
-  overflow: hidden;            /* keeps the scene inside the rounded corners */
-  min-height: 600px;
-  padding: 84px 20px 28px;
-  border-radius: calc(var(--r-panel) - 8px);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;          /* the visible screen height on phones, ignoring the address bar */
+  padding: 104px 24px 40px;    /* the top clears the floating header */
   background: #121a38;         /* the top of the sky; shows while the scene loads */
 }
 
-/* Phones: the scene is drawn at its own shape, lower down, centred on the cable's cut end */
+/* Phones: the scene is drawn at its own shape near the bottom, centred on the cable's cut end */
 #hero-scene {
   position: absolute;
   z-index: -1;
-  top: 230px;
+  bottom: -40px;
   left: calc(50% - 860px * 640 / 1200);
   width: 860px;
   height: calc(860px * 760 / 1200);
@@ -363,399 +364,90 @@ section { scroll-margin-top: 16px; }
 
 #hero-lede {
   position: relative;
-  z-index: 3;
-  max-width: 22rem;
+  max-width: 30rem;
   margin: 20px auto 0;
   color: #fff;
-  font-size: 0.9375rem;
-  line-height: 1.6;
+  font-size: 1.0625rem;
   text-align: center;
+  text-shadow: 0 1px 16px rgba(10, 16, 40, 0.6);
 }
 #hero-lede strong { color: #fff; }
 
-/* Floating pills in the top corners */
-.hero-pill {
-  position: absolute;
-  z-index: 4;
-  top: 20px;
+#hero-actions {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: auto;            /* phones: the button sits at the bottom of the screen */
+  padding-top: 32px;
+}
+#hero-start {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  margin: 0;
-  padding: 0 16px;
+  min-height: 52px;
+  padding: 0 28px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.86);
-  -webkit-backdrop-filter: blur(14px) saturate(1.5);
-  backdrop-filter: blur(14px) saturate(1.5);
+  background: #fff;
   color: var(--ink);
-  font-weight: 500;
-  font-size: 0.9375rem;
+  font-weight: 600;
   text-decoration: none;
-  transition: background-color 0.25s var(--ease-out), color 0.25s var(--ease-out);
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.6);
 }
-#hero-brand { left: 20px; font-weight: 600; }
-#hero-quiz { right: 20px; }
-#hero-quiz:hover { background: var(--ink); color: #fff; }
+#hero-start:focus-visible, #motion-toggle:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+#motion-toggle {
+  display: none;               /* shown once JavaScript is on (it needs JavaScript to work) */
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 50%;
+  background: rgba(13, 20, 32, 0.55);   /* dark glass, so the white icon shows on the dark sky and the pale ground */
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: #fff;
+  cursor: pointer;
+}
+.js #motion-toggle { display: grid; }
+#motion-toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+#motion-toggle[aria-pressed="true"] { background: #fff; color: var(--ink); }
+#motion-toggle .icon-play { display: none; }
+#motion-toggle[aria-pressed="true"] .icon-pause { display: none; }
+#motion-toggle[aria-pressed="true"] .icon-play { display: inline; fill: currentColor; stroke: none; }
+
+/* The small cable logo in the header */
 .brand-mark { width: 12px; height: 24px; fill: none; stroke-width: 3; }
 .brand-mark path:first-child { stroke: var(--copper-hi); }
 .brand-mark path:last-child { stroke: currentColor; }
 
-.icon { width: 20px; height: 20px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.icon--sm { width: 16px; height: 16px; }
-
-/* Chapter tab (phones: a row of three tiles under the scene) */
-#hero-tab ul { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; overflow-x: auto; scrollbar-width: none; }
-.tab-link {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  grid-template-rows: auto auto;
-  align-items: center;
-  gap: 0 10px;
-  min-height: 56px;
-  padding: 8px 16px;
-  border-radius: 18px;
-  background: var(--tint);
-  color: var(--ink);
-  text-decoration: none;
-  white-space: nowrap;
-  transition: background-color 0.25s var(--ease-out), color 0.25s var(--ease-out);
-}
-.tab-link .icon { grid-row: span 2; }
-.tab-label { font-size: 0.8125rem; color: var(--muted); line-height: 1.2; }
-.tab-value { font-weight: 600; line-height: 1.3; }
-.tab-link:hover { background: var(--ink); color: #fff; }
-.tab-link:hover .tab-label { color: #d6dce5; }
-
-/* Icon rail: hidden on phones (the header and tab already link to every section) */
-#hero-rail { display: none; }
-
-/* Bottom-left card */
-#hero-intro { padding: 22px; background: var(--tint); border-radius: calc(var(--r-panel) - 8px); }
-.glass-title { margin: 0 0 8px; font-size: 1.375rem; font-weight: 600; color: var(--ink); line-height: 1.2; }
-#intro-text { margin: 0; }
-
-#hero-stat {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 18px;
-  padding-top: 18px;
-  border-top: 1px solid var(--line);
-}
-#stat-number {
-  margin: 0;
-  color: var(--ink);
-  font-size: 3.5rem;
-  font-weight: 600;
-  line-height: 0.9;
-  letter-spacing: -0.04em;
-}
-#stat-label { display: block; margin-top: 6px; font-size: 0.875rem; font-weight: 500; letter-spacing: 0; color: var(--muted); }
-
-/* Three overlapping circles, one per medium (like the avatar stack in the reference) */
-#stat-dots { display: flex; margin: 0 0 0 auto; padding-left: 12px; }
-.medium-dot {
-  width: 42px;
-  height: 42px;
-  margin-left: -12px;
-  border: 3px solid #fff;
-  border-radius: 50%;
-}
-.medium-dot--copper { background: repeating-linear-gradient(45deg, var(--copper-hi) 0 6px, #fff 6px 9px); }
-.medium-dot--fiber  { background: radial-gradient(circle, #fff 0 16%, var(--fiber-hi) 20%, #0b3b44 72%); }
-.medium-dot--air    { background: repeating-radial-gradient(circle at 30% 75%, var(--air-hi) 0 3px, #dbe6ff 3px 7px); }
-
-/* Round arrow buttons */
-.round-link {
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: #fff;
-  border: 1px solid var(--line);
-  color: var(--ink);
-  transition: background-color 0.25s var(--ease-out), color 0.25s var(--ease-out), rotate 0.35s var(--ease-out);
-}
-.round-link:hover { background: var(--ink); color: #fff; rotate: 45deg; }
-.round-link--glass { background: rgba(255, 255, 255, 0.75); border-color: rgba(255, 255, 255, 0.9); }
-
-/* Frosted spec card (on phones it sits on white, so it reads as a plain soft card) */
-#hero-spec { margin: 0; }
-#spec-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
-#spec-title { font-size: 1.5rem; font-weight: 600; color: var(--ink); line-height: 1.2; }
-#spec-sub { display: flex; align-items: center; gap: 6px; margin: 2px 0 12px; font-size: 0.9375rem; color: var(--text); }
-#spec-text { margin: 0 0 14px; font-size: 0.9375rem; color: var(--text); }
-#spec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0; }
-#spec-grid div { padding: 8px 14px; background: rgba(255, 255, 255, 0.7); border-radius: 16px; }
-#spec-grid dt { font-size: 0.8125rem; color: var(--text); }
-#spec-grid dd { margin: 0; font-weight: 600; color: var(--ink); }
-
-#spec-links { display: flex; gap: 10px; margin: 14px 0 0; padding: 0; list-style: none; }
-.spec-btn {
-  display: grid;
-  justify-items: center;
-  gap: 2px;
-  min-width: 56px;
-  color: var(--ink);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  text-decoration: none;
-}
-.spec-btn .icon {
-  box-sizing: content-box;
-  padding: 12px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.88);
-  border: 1px solid rgba(255, 255, 255, 0.95);
-  transition: background-color 0.25s var(--ease-out), color 0.25s var(--ease-out), translate 0.25s var(--ease-out);
-}
-.spec-btn:hover .icon { background: var(--ink); color: #fff; translate: 0 -3px; }
-
-#hero-notch { display: none; }
-
-#hero-screen   { order: 1; }
-#hero-tab      { order: 2; }
-#hero-intro    { order: 3; }
-#hero-spec     { order: 4; }
-
-/* ---------- Wide screens: the full app window ---------- */
+/* ---------- Wide screens: headline across the top, words on the left, the 3D cable on the right ---------- */
 @media (min-width: 960px) {
-  #hero-frame {
-    display: block;
-    position: relative;
-    min-height: clamp(680px, calc(100vh - 32px), 900px);
-    padding: 12px;
-    border-radius: var(--r-panel);
-  }
-
   #hero-screen {
-    position: absolute;
-    inset: 12px;
-    min-height: 0;
-    padding: 0;
-    border-radius: calc(var(--r-panel) - 12px);
+    display: block;
+    height: 100svh;
+    min-height: 640px;
+    padding: clamp(110px, 16vh, 170px) clamp(24px, 6vw, 96px) 48px;
   }
   #hero-scene { inset: 0; width: 100%; height: 100%; }
 
   /* The 3D cable (hero-3d.js) fades in over the drawn sky, and the drawn cable fades out.
-     It sits in front of the title, like the house in front of the headline in the reference. */
+     It sits in front of the headline; the paragraph and buttons sit in front of it. */
   #hero-3d { display: block; position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.8s var(--ease-out); }
   #scene-objects { transition: opacity 0.8s var(--ease-out); }
   .has-3d #hero-3d { opacity: 1; }
   .has-3d #scene-objects { opacity: 0; }
 
-  #hero-title {
-    position: absolute;
-    z-index: 1;
-    top: 96px;
-    left: 0;
-    right: 0;
-    font-size: clamp(4.25rem, 8.2vw, 8rem);
-  }
-
+  #hero-title { z-index: 1; font-size: clamp(4.25rem, 8.6vw, 9.5rem); }
   #hero-lede {
-    position: absolute;
-    left: 104px;
-    top: calc(96px + clamp(4.25rem, 8.2vw, 8rem) + 44px);
-    max-width: 18rem;
-    margin: 0;
-    font-size: 1rem;
+    z-index: 3;
+    max-width: 21rem;
+    margin: 44px 0 0;
+    font-size: 1.125rem;
     text-align: left;
   }
-
-  .hero-pill { top: 30px; min-height: 48px; padding: 0 20px; }
-  #hero-brand { left: 30px; }
-  #hero-quiz { right: 30px; }
-
-  /* The chapter tab hangs from the top of the frame */
-  #hero-tab {
-    position: absolute;
-    z-index: 4;
-    top: 0;
-    left: 50%;
-    translate: -50% 0;
-    padding: 12px 8px 8px;
-    background: #fff;
-    border-radius: 0 0 28px 28px;
-  }
-  #hero-tab::before,
-  #hero-tab::after {
-    content: "";
-    position: absolute;
-    top: 12px;
-    width: 28px;
-    height: 28px;
-  }
-  #hero-tab::before { right: 100%; background: radial-gradient(circle at 0 100%, transparent 27.5px, #fff 28px); }
-  #hero-tab::after  { left: 100%;  background: radial-gradient(circle at 100% 100%, transparent 27.5px, #fff 28px); }
-  #hero-tab ul { gap: 0; overflow: visible; }
-  #hero-tab li + li { border-left: 1px solid var(--line); }
-  .tab-link { min-height: 52px; padding: 6px 18px; background: transparent; border-radius: 20px; }
-
-  /* The icon rail runs down the left edge and joins the bottom-left card */
-  #hero-rail {
-    position: absolute;
-    z-index: 4;
-    top: 104px;
-    bottom: 0;
-    left: 0;
-    width: 80px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: 12px 10px 24px 22px;
-    background: #fff;
-    border-radius: 0 28px 0 0;
-  }
-  #hero-rail::before {                       /* curved join above the rail */
-    content: "";
-    position: absolute;
-    left: 12px;
-    bottom: 100%;
-    width: 28px;
-    height: 28px;
-    background: radial-gradient(circle at 100% 0, transparent 27.5px, #fff 28px);
-  }
-  #hero-rail ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-
-  .rail-btn {
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: 48px;
-    height: 48px;
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    background: #f0eff3;
-    color: var(--ink);
-    font: inherit;
-    cursor: pointer;
-    transition: background-color 0.25s var(--ease-out), color 0.25s var(--ease-out), scale 0.25s var(--ease-out);
-  }
-  .rail-btn:hover { background: var(--ink); color: #fff; scale: 1.06; }
-
-  /* Name of each rail button, shown beside it on hover or keyboard focus */
-  .rail-tip {
-    position: absolute;
-    left: calc(100% + 14px);
-    top: 50%;
-    padding: 6px 12px;
-    border-radius: 999px;
-    background: var(--ink);
-    color: #fff;
-    font-size: 0.875rem;
-    font-weight: 500;
-    white-space: nowrap;
-    opacity: 0;
-    translate: -6px -50%;
-    pointer-events: none;
-    transition: opacity 0.2s var(--ease-out), translate 0.2s var(--ease-out);
-  }
-  .rail-btn:hover .rail-tip,
-  .rail-btn:focus-visible .rail-tip { opacity: 1; translate: 0 -50%; }
-
-  /* The bottom-left card sits beside the rail and on the bottom of the frame */
-  #hero-intro {
-    position: absolute;
-    z-index: 4;
-    left: 80px;
-    bottom: 0;
-    width: min(24rem, 30%);
-    padding: 26px 28px 36px 18px;
-    background: #fff;
-    border-radius: 0 36px 0 0;
-  }
-  #hero-intro::before,
-  #hero-intro::after {
-    content: "";
-    position: absolute;
-    width: 28px;
-    height: 28px;
-    background: radial-gradient(circle at 100% 0, transparent 27.5px, #fff 28px);
-  }
-  #hero-intro::before { left: 0; bottom: 100%; }      /* where the rail meets the card */
-  #hero-intro::after  { left: 100%; bottom: 12px; }   /* where the card meets the bottom of the frame */
-
-  /* Frosted spec card, floating bottom right */
-  #hero-spec {
-    position: absolute;
-    z-index: 4;
-    right: 30px;
-    bottom: 30px;
-    width: min(21rem, 30%);
-  }
-
-  /* The badge notch at the bottom middle */
-  #hero-notch {
-    position: absolute;
-    z-index: 4;
-    left: 50%;
-    bottom: 0;
-    display: grid;
-    justify-items: center;
-    width: 108px;
-    height: 66px;
-    padding-top: 8px;
-    translate: -50% 0;
-    background: #fff;
-    border-radius: 54px 54px 0 0;
-  }
-  #hero-notch::before,
-  #hero-notch::after {
-    content: "";
-    position: absolute;
-    bottom: 12px;
-    width: 24px;
-    height: 24px;
-  }
-  #hero-notch::before { right: 100%; background: radial-gradient(circle at 0 0, transparent 23.5px, #fff 24px); }
-  #hero-notch::after  { left: 100%;  background: radial-gradient(circle at 100% 0, transparent 23.5px, #fff 24px); }
-
-  #hero-badge {
-    display: grid;
-    place-items: center;
-    width: 64px;
-    height: 64px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 30% 25%, #34407a, var(--ink) 70%);
-    color: #fff;
-    box-shadow: 0 10px 24px -8px rgba(13, 20, 32, 0.6);
-    transition: scale 0.3s var(--ease-out), rotate 0.5s var(--ease-out);
-  }
-  #hero-badge .brand-mark { width: 14px; height: 28px; }
-  #hero-badge:hover { scale: 1.08; rotate: 180deg; }
+  #hero-actions { z-index: 3; justify-content: flex-start; margin-top: 28px; padding-top: 0; }
 }
-
-/* Mid-size screens (laptops, small windows): same window, fewer words, so the pieces don't collide */
-@media (min-width: 960px) and (max-width: 1279px) {
-  #hero-brand,
-  .tab-label,
-  #intro-text,
-  #spec-text { display: none; }
-  .tab-link { min-height: 48px; padding: 6px 14px; }
-  #hero-lede { max-width: 15.5rem; }
-  #hero-intro .glass-title { margin: 0; }
-}
-
-/* Frosted glass: lets the scene show through, blurred. Text on it stays the dark body colour (not muted),
-   which keeps 7:1 even where the scene behind is at its darkest. */
-.glass {
-  position: relative;
-  padding: 22px;
-  background: rgba(255, 255, 255, 0.6);
-  -webkit-backdrop-filter: blur(22px) saturate(1.6);
-  backdrop-filter: blur(22px) saturate(1.6);
-  border: 1px solid rgba(255, 255, 255, 0.7);
-  border-radius: var(--r-card);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 30px 60px -30px rgba(20, 30, 70, 0.6);
-  color: var(--text);
-}
-/* On phones the card sits on white, so it gets a soft fill instead */
-@media (max-width: 959px) { #hero-spec.glass { background: var(--tint); border-color: var(--tint); box-shadow: none; } }
 
 
 /* ---------- 6. The cable ----------
@@ -772,15 +464,13 @@ section { scroll-margin-top: 16px; }
 
 /* Plain jacketed cable, shaded so it looks round */
 .run--plain,
-.run--start,
 .run--end,
 .run--air::before {
   background: linear-gradient(90deg, #1b222d, #536072 45%, #2a3340 80%, #1b222d);
 }
 
-/* In the hero the cable starts partway down, at a cut end showing the copper inside */
-.run--start { align-self: end; height: 45%; }
-.run--start::before {
+/* The cable starts at the first section, at a cut end showing the copper inside */
+#layers > .run::after {
   content: "";
   position: absolute;
   top: 0;
@@ -1414,7 +1104,6 @@ tbody tr:hover { background: var(--tint); }
   .diff-label { font-size: 19px; }
   .diff-tag { font-size: 17px; }
   .card { padding: 20px; }
-  .glass { padding: 20px; }
   .pin { grid-template-columns: 32px 1rem 1fr auto; gap: 8px; padding: 0 6px; }
   .scenario { padding: 22px; }
 }
@@ -1447,7 +1136,6 @@ body::before {
   border: 1px solid rgba(255, 255, 255, 0.85);
   box-shadow: inset 0 1px 0 #fff, 0 40px 80px -60px rgba(40, 40, 80, 0.35);
 }
-#hero-frame { background: #fff; }
 .room--fiber .wrap { background: rgba(7, 25, 15, 0.96); border-color: rgba(74, 222, 128, 0.25); box-shadow: inset 0 1px 0 rgba(74, 222, 128, 0.3); }
 #footer-wrap { border-color: #0d1420; }
 
@@ -1513,8 +1201,7 @@ body::before {
 
 
 /* =========================================================
-   17. Header: hidden while the hero's own pills are on screen,
-   then it slides down as frosted pills (script.js adds .docked).
+   17. Header: frosted pills that float over the page, the hero included.
    Without JavaScript it just sits at the top of the page.
    ========================================================= */
 .js #site-header {
@@ -1522,11 +1209,7 @@ body::before {
   top: 0;
   left: 0;
   right: 0;
-  translate: 0 -130%;
-  visibility: hidden;            /* also stops keyboard focus landing on hidden links */
-  transition: translate 0.7s var(--ease-out), visibility 0s linear 0.7s;
 }
-.js.docked #site-header { translate: 0 0; visibility: visible; transition: translate 0.7s var(--ease-out); }
 .js #brand, .js #nav-list, .js #nav-quiz {
   background: rgba(255, 255, 255, 0.78);
   -webkit-backdrop-filter: blur(20px) saturate(1.6);
@@ -1691,43 +1374,20 @@ body::before {
   @keyframes count { to { --n: 100; } }
 
   /* ----- The hero builds itself after the intro ----- */
-  #hero-frame         { animation: frame-in 1.1s var(--ease-out) var(--intro) both; }
   #hero-screen        { animation: screen-in 1.6s var(--ease-out) var(--intro) both; }
   #hero-title         { animation: rise 1.1s var(--ease-out) calc(var(--intro) + 0.2s) both; }
   #hero-lede          { animation: slide-right 1s var(--ease-out) calc(var(--intro) + 0.55s) both; }
-  #hero-tab           { animation: drop 0.9s var(--ease-out) calc(var(--intro) + 0.35s) both; }
-  .hero-pill          { animation: pop 0.7s var(--ease-out) calc(var(--intro) + 0.5s) both; }
-  #hero-intro         { animation: up 1s var(--ease-out) calc(var(--intro) + 0.4s) both; }
-  #hero-spec          { animation: slide-left 1s var(--ease-out) calc(var(--intro) + 0.6s) both; }
-  #hero-notch         { animation: up 0.8s var(--ease-out) calc(var(--intro) + 0.75s) both; }
-  #hero-badge         { animation: spin-in 1s var(--ease-out) calc(var(--intro) + 0.9s) both; }
-  #hero-rail          { animation: from-left 0.9s var(--ease-out) calc(var(--intro) + 0.3s) both; }
-  #hero-rail li, #motion-toggle { animation: pop 0.6s var(--ease-out) both; }
-  #hero-rail li:nth-child(1) { animation-delay: calc(var(--intro) + 0.55s); }
-  #hero-rail li:nth-child(2) { animation-delay: calc(var(--intro) + 0.62s); }
-  #hero-rail li:nth-child(3) { animation-delay: calc(var(--intro) + 0.69s); }
-  #hero-rail li:nth-child(4) { animation-delay: calc(var(--intro) + 0.76s); }
-  #hero-rail li:nth-child(5) { animation-delay: calc(var(--intro) + 0.83s); }
-  #motion-toggle             { animation-delay: calc(var(--intro) + 0.95s); }
-  .run--start { transform-origin: bottom; animation: grow-up 1.2s var(--ease-out) calc(var(--intro) + 0.3s) both; }
+  #hero-actions       { animation: up-small 0.9s var(--ease-out) calc(var(--intro) + 0.75s) both; }
+  .js #site-header    { animation: header-in 0.9s var(--ease-out) calc(var(--intro) + 0.4s) both; }
 
-  @keyframes frame-in    { from { opacity: 0; scale: 0.94; translate: 0 40px; } }
   @keyframes screen-in   { from { clip-path: inset(6% 6% 6% 6% round 40px); } to { clip-path: inset(0 0 0 0 round 0); } }
   @keyframes rise        { from { opacity: 0; translate: 0 70px; filter: blur(14px); } }
   @keyframes slide-right { from { opacity: 0; translate: -40px 0; filter: blur(8px); } }
-  @keyframes slide-left  { from { opacity: 0; translate: 60px 0; filter: blur(10px); } }
-  @keyframes drop        { from { translate: -50% -110%; } }
-  @keyframes up          { from { translate: 0 110%; } }
-  @keyframes from-left   { from { translate: -110% 0; } }
-  @keyframes pop         { from { opacity: 0; scale: 0.6; } }
-  @keyframes spin-in     { from { opacity: 0; scale: 0.4; rotate: -180deg; } }
-  @keyframes grow-up     { from { scale: 1 0; } }
+  @keyframes up-small    { from { opacity: 0; translate: 0 30px; } }
+  @keyframes header-in   { from { opacity: 0; translate: 0 -100%; } }
 
   /* On phones the tab is in the normal flow, so it slides without the -50% centring */
   @media (max-width: 959px) {
-    #hero-tab { animation-name: up-small; }
-    #hero-intro, #hero-spec { animation-name: up-small; }
-    @keyframes up-small { from { opacity: 0; translate: 0 30px; } }
   }
 
   /* ----- Scroll reveals: things slide in and come into focus ----- */
@@ -1845,13 +1505,7 @@ body::before {
   }
 }
 
-/* The pause switch in the hero rail freezes every animation (script.js adds .paused) */
-#motion-toggle { display: none; }
-@media (min-width: 960px) { .js #motion-toggle { display: grid; } }
-#motion-toggle[aria-pressed="true"] { background: var(--ink); color: #fff; }
-#motion-toggle .icon-play { display: none; }
-#motion-toggle[aria-pressed="true"] .icon-pause { display: none; }
-#motion-toggle[aria-pressed="true"] .icon-play { display: inline; fill: currentColor; stroke: none; }
+/* The pause switch in the hero freezes every animation (script.js adds .paused) */
 /* (Scroll-driven animations are left alone: they only move when you scroll.) */
 html.paused :not(.wrap, #hero-screen, #hero-title, #scenario-list),
 html.paused *::before,
@@ -1924,22 +1578,13 @@ html.paused *::after { animation-play-state: paused; }
   .use:hover::before { scale: 1.18; }
 
   /* ----- Buttons and pills: longer, springier ----- */
-  .nav-link, #nav-quiz, #hero-quiz, .tab-link {
+  .nav-link, #nav-quiz, #hero-start {
     transition: background-color 0.4s var(--ease-smooth), color 0.4s var(--ease-smooth), translate 0.5s var(--ease-spring), box-shadow 0.4s var(--ease-smooth);
   }
-  .nav-link:hover, #nav-quiz:hover, #hero-quiz:hover { translate: 0 -2px; }
-  .tab-link:hover { translate: 0 -3px; }
-  .round-link {
-    transition: background-color 0.4s var(--ease-smooth), color 0.4s var(--ease-smooth), rotate 0.6s var(--ease-spring), scale 0.5s var(--ease-spring);
-  }
-  .round-link:hover { scale: 1.08; }
-  .spec-btn .icon {
-    transition: background-color 0.4s var(--ease-smooth), color 0.4s var(--ease-smooth), translate 0.55s var(--ease-spring);
-  }
-  .spec-btn:hover .icon { translate: 0 -5px; }
-  .rail-btn { transition: background-color 0.4s var(--ease-smooth), color 0.4s var(--ease-smooth), scale 0.5s var(--ease-spring); }
-  .rail-btn:hover { scale: 1.12; }
-  #hero-badge { transition: scale 0.6s var(--ease-spring), rotate 0.9s var(--ease-smooth); }
+  .nav-link:hover, #nav-quiz:hover { translate: 0 -2px; }
+  #hero-start:hover { translate: 0 -3px; box-shadow: 0 24px 44px -16px rgba(0, 0, 0, 0.7); }
+  #motion-toggle { transition: background-color 0.4s var(--ease-smooth), color 0.4s var(--ease-smooth), scale 0.5s var(--ease-spring); }
+  #motion-toggle:hover { scale: 1.08; }
 
   /* Everything clickable sinks a little when pressed */
   a:active, button:active, summary:active { scale: 0.97; transition-duration: 0.12s; }
