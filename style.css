@@ -712,14 +712,9 @@ section { scroll-margin-top: 16px; }
 
 /* The coax cut-away: coax-3d.js draws the cable on #coax-3d and adds .has-3d to the stage.
    Until then (or without WebGL) the flat drawing shows. */
-#coax-figure { overflow: clip; }                 /* the cable runs off the card's right edge */
 .xsec-stage { position: relative; }
 #coax-3d, .xsec-pins { display: none; }
-.has-3d #coax-3d {
-  display: block;
-  width: calc(100% + 28px);                      /* reach past the card's padding to its edge */
-  aspect-ratio: 16 / 10;
-}
+.has-3d #coax-3d { display: block; max-width: none; }   /* coax-3d.js sizes it to reach the screen's right edge */
 .has-3d .xsec-art { display: none; }
 .has-3d .xsec-pins { display: block; }
 
@@ -740,6 +735,7 @@ section { scroll-margin-top: 16px; }
   color: #fff;
   font-size: 0.8125rem;
   font-weight: 700;
+  transition: opacity 0.3s var(--ease-glide);
 }
 .xsec-pins li::after {
   content: "";
@@ -766,9 +762,6 @@ section { scroll-margin-top: 16px; }
   color: #fff;
   font-size: 0.8125rem;
   font-weight: 700;
-}
-@media (max-width: 759px) {
-  .has-3d #coax-3d { width: calc(100% + 20px); }  /* the card's padding is smaller on phones */
 }
 
 .key { margin: 0; padding: 0; list-style: none; }
