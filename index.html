@@ -191,17 +191,115 @@
             It covers the cables, the connectors, the network cards and the signals themselves.
             At this layer, data has no meaning yet. It is just bits.
           </p>
+          <p class="lead">
+            On the way down, each layer wraps the data in its own header, like putting a letter in an envelope and that
+            envelope in a box. This is <dfn>encapsulation</dfn>. The receiving computer unwraps them in reverse, from
+            Layer 1 back up to Layer 7.
+          </p>
+          <p class="lead">
+            The internet itself runs on the simpler <dfn>TCP/IP model</dfn>, which does the same jobs in four layers:
+            Application (OSI 5 to 7), Transport (4), Internet (3) and Network Access (1 and 2). Open any layer to see
+            what it does.
+          </p>
         </header>
 
-        <!-- Listed top to bottom, like the real stack: Layer 7 first, Layer 1 last -->
+        <!-- Listed top to bottom, like the real stack: Layer 7 first, Layer 1 last. Each layer opens for more detail. -->
         <ol id="stack" class="reveal-group" role="list">
-          <li class="stack-layer"><span class="stack-name">7 Application</span><span class="stack-eg">Web browsers, email</span></li>
-          <li class="stack-layer"><span class="stack-name">6 Presentation</span><span class="stack-eg">Encryption, file formats</span></li>
-          <li class="stack-layer"><span class="stack-name">5 Session</span><span class="stack-eg">Opening and closing connections</span></li>
-          <li class="stack-layer"><span class="stack-name">4 Transport</span><span class="stack-eg">TCP, UDP</span></li>
-          <li class="stack-layer"><span class="stack-name">3 Network</span><span class="stack-eg">IP addresses, routers</span></li>
-          <li class="stack-layer"><span class="stack-name">2 Data Link</span><span class="stack-eg">MAC addresses, switches</span></li>
-          <li class="stack-layer" id="stack-here"><span class="stack-name">1 Physical</span><span class="stack-eg">Cables, connectors, signals, bits</span></li>
+          <li class="stack-layer">
+            <details>
+              <summary><span class="stack-name">7 Application</span><span class="stack-eg">Web browsers, email</span></summary>
+              <div class="stack-more">
+                <p>The layer closest to you. It gives apps the network services they need: loading a web page, sending an email, looking up a website's address. It isn't the app itself (Chrome isn't a protocol). It's the set of rules the app uses to talk to other computers.</p>
+                <dl class="stack-facts">
+                  <div><dt>In TCP/IP</dt><dd>Application layer</dd></div>
+                  <div><dt>Data unit</dt><dd>Data</dd></div>
+                  <div><dt>Examples</dt><dd>HTTP and HTTPS (web pages), SMTP and IMAP (email), DNS (turns a name like google.com into an IP address), DHCP (hands out IP addresses)</dd></div>
+                </dl>
+              </div>
+            </details>
+          </li>
+          <li class="stack-layer">
+            <details>
+              <summary><span class="stack-name">6 Presentation</span><span class="stack-eg">Encryption, file formats</span></summary>
+              <div class="stack-more">
+                <p>Makes sure both computers read the data the same way. It translates text into a shared character set, compresses data so it takes less space, and encrypts it so nobody in between can read it.</p>
+                <dl class="stack-facts">
+                  <div><dt>In TCP/IP</dt><dd>Application layer</dd></div>
+                  <div><dt>Data unit</dt><dd>Data</dd></div>
+                  <div><dt>Examples</dt><dd>TLS encryption (the S in HTTPS), ASCII and UTF-8 text, JPEG and PNG images, MP4 video</dd></div>
+                </dl>
+              </div>
+            </details>
+          </li>
+          <li class="stack-layer">
+            <details>
+              <summary><span class="stack-name">5 Session</span><span class="stack-eg">Opening and closing connections</span></summary>
+              <div class="stack-more">
+                <p>Opens, manages and closes the conversation between two apps. It keeps each conversation separate (every browser tab gets its own), and can set checkpoints so a big transfer that drops can carry on from the last checkpoint instead of starting over.</p>
+                <dl class="stack-facts">
+                  <div><dt>In TCP/IP</dt><dd>Application layer</dd></div>
+                  <div><dt>Data unit</dt><dd>Data</dd></div>
+                  <div><dt>Examples</dt><dd>NetBIOS, RPC (remote procedure calls), the sessions behind file sharing</dd></div>
+                </dl>
+              </div>
+            </details>
+          </li>
+          <li class="stack-layer">
+            <details>
+              <summary><span class="stack-name">4 Transport</span><span class="stack-eg">TCP, UDP</span></summary>
+              <div class="stack-more">
+                <p>Splits the data into segments and gets each one to the right app on the other computer, using <strong>port numbers</strong> (HTTPS uses port 443, DNS uses 53). It has two main protocols:</p>
+                <ul class="stack-list" role="list">
+                  <li><strong>TCP</strong> starts with a three-way handshake (SYN, SYN-ACK, ACK), numbers every segment, and resends anything that gets lost. Reliable, so it's used for web pages, email and downloads.</li>
+                  <li><strong>UDP</strong> just sends: no handshake and no resending. Faster, so it's used for video calls, online games and live streams, where late data is useless anyway.</li>
+                </ul>
+                <dl class="stack-facts">
+                  <div><dt>In TCP/IP</dt><dd>Transport layer</dd></div>
+                  <div><dt>Data unit</dt><dd>Segment (TCP) or datagram (UDP)</dd></div>
+                  <div><dt>Examples</dt><dd>TCP, UDP, port numbers</dd></div>
+                </dl>
+              </div>
+            </details>
+          </li>
+          <li class="stack-layer">
+            <details>
+              <summary><span class="stack-name">3 Network</span><span class="stack-eg">IP addresses, routers</span></summary>
+              <div class="stack-more">
+                <p>Moves packets between different networks, like from your school to a server in another country. Every device gets a logical <strong>IP address</strong> (IPv4 addresses are 32 bits, like 192.168.1.20; IPv6 addresses are 128 bits). Routers read the destination address on each packet and send it along the best path, one hop at a time. Each packet also carries a time to live (TTL), so a lost packet can't loop forever.</p>
+                <dl class="stack-facts">
+                  <div><dt>In TCP/IP</dt><dd>Internet layer</dd></div>
+                  <div><dt>Data unit</dt><dd>Packet</dd></div>
+                  <div><dt>Examples</dt><dd>IPv4, IPv6, ICMP (what ping uses), routers</dd></div>
+                </dl>
+              </div>
+            </details>
+          </li>
+          <li class="stack-layer">
+            <details>
+              <summary><span class="stack-name">2 Data Link</span><span class="stack-eg">MAC addresses, switches</span></summary>
+              <div class="stack-more">
+                <p>Moves frames between devices on the same local network. Each frame carries the sender's and receiver's <strong>MAC address</strong>: a 48-bit hardware address built into the network card, written like 3C:52:82:1A:9F:04. Switches learn which MAC address is plugged into which port and send each frame only where it needs to go. A checksum at the end of the frame (the frame check sequence) lets the receiver spot frames damaged on the way and throw them out.</p>
+                <dl class="stack-facts">
+                  <div><dt>In TCP/IP</dt><dd>Network Access layer</dd></div>
+                  <div><dt>Data unit</dt><dd>Frame</dd></div>
+                  <div><dt>Examples</dt><dd>Ethernet (IEEE 802.3), Wi-Fi (802.11), ARP (finds the MAC address that goes with an IP address), switches, network cards</dd></div>
+                </dl>
+              </div>
+            </details>
+          </li>
+          <li class="stack-layer" id="stack-here">
+            <details>
+              <summary><span class="stack-name">1 Physical</span><span class="stack-eg">Cables, connectors, signals, bits</span></summary>
+              <div class="stack-more">
+                <p>Turns each frame into bits and sends them as voltage on copper, flashes of light in fiber, or radio waves through the air. It sets the cable, the connector and its pinout, how fast bits are sent and how far they can go. It doesn't understand addresses or messages at all, just 1s and 0s. The rest of this page is all about this layer.</p>
+                <dl class="stack-facts">
+                  <div><dt>In TCP/IP</dt><dd>Network Access layer</dd></div>
+                  <div><dt>Data unit</dt><dd>Bits</dd></div>
+                  <div><dt>Examples</dt><dd>Cat 6, coax and fiber cables, RJ-45 and LC connectors, T568A and T568B wiring, hubs, repeaters, media converters</dd></div>
+                </dl>
+              </div>
+            </details>
+          </li>
         </ol>
       </div>
     </section>
@@ -350,15 +448,36 @@
             </p>
           </header>
 
-          <figure class="card reveal">
-            <figcaption class="card-label">Inside a Cat 6 cable</figcaption>
-            <dl class="anatomy">
-              <div><dt>Jacket</dt><dd>PVC or low-smoke plastic that protects everything inside</dd></div>
-              <div><dt>4 twisted pairs</dt><dd>Orange, green, blue and brown, each twisted with a white-striped partner</dd></div>
-              <div><dt>Spline</dt><dd>A plastic cross in many Cat 6 cables that keeps the pairs apart to cut crosstalk</dd></div>
-              <div><dt>Conductors</dt><dd>Solid or stranded copper, usually 23 or 24 AWG (about 0.5&nbsp;mm thick)</dd></div>
-              <div><dt>Shield (STP only)</dt><dd>Foil or braided metal that blocks outside interference</dd></div>
-            </dl>
+          <figure class="card xsec reveal" id="ethernet-figure">
+            <!-- Same as the coax and fiber: cutaway-3d.js draws a Cat 6 cable here, stripped back to the copper.
+                 Without WebGL the flat end-on drawing below stays. -->
+            <div class="xsec-track">
+              <div class="xsec-stage" id="ethernet-stage" data-cable="ethernet">
+                <svg class="xsec-art" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+                  <circle cx="100" cy="100" r="96" fill="#2a5cb0" />
+                  <circle cx="100" cy="100" r="80" fill="#1b1d22" />
+                  <path d="M100 30V170M30 100H170" stroke="#ece9e0" stroke-width="9" />
+                  <g stroke="#1b1d22" stroke-width="2">
+                    <circle cx="61" cy="61" r="14" fill="#e8742a" /><circle cx="79" cy="79" r="14" fill="#f4f3ef" />
+                    <circle cx="139" cy="61" r="14" fill="#2f9e4f" /><circle cx="121" cy="79" r="14" fill="#f4f3ef" />
+                    <circle cx="61" cy="139" r="14" fill="#7a4a26" /><circle cx="79" cy="121" r="14" fill="#f4f3ef" />
+                    <circle cx="139" cy="139" r="14" fill="#2f62d0" /><circle cx="121" cy="121" r="14" fill="#f4f3ef" />
+                  </g>
+                </svg>
+                <canvas class="xsec-3d" aria-hidden="true"></canvas>
+                <ol class="xsec-pins" aria-hidden="true">
+                  <li style="--dot: #c4722e">1</li><li style="--dot: #ece9e0">2</li><li style="--dot: #e8742a">3</li><li style="--dot: #5b8ee6">4</li>
+                </ol>
+              </div>
+            </div>
+            <figcaption class="card-label">Inside a Cat 6 cable, stripped back a step at a time</figcaption>
+            <ol class="key key--numbered" role="list">
+              <li><span class="dot" style="--dot: #c4722e">1</span><strong>Conductors:</strong> solid or stranded copper, usually 23 or 24&nbsp;AWG (about 0.5&nbsp;mm thick)</li>
+              <li><span class="dot" style="--dot: #ece9e0">2</span><strong>Spline:</strong> a plastic cross in many Cat&nbsp;6 cables that keeps the pairs apart to cut crosstalk</li>
+              <li><span class="dot" style="--dot: #e8742a">3</span><strong>4 twisted pairs:</strong> orange, green, blue and brown, each twisted with a white-striped partner</li>
+              <li><span class="dot" style="--dot: #5b8ee6">4</span><strong>Jacket:</strong> PVC or low-smoke plastic that protects everything inside</li>
+            </ol>
+            <p class="card-foot">STP (shielded) cables add foil or braided metal around the pairs to block outside interference; this one is UTP (unshielded).</p>
           </figure>
         </div>
 

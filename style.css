@@ -893,27 +893,62 @@ tbody tr:hover { background: var(--tint); }
 
 /* ---------- 12. Section parts ---------- */
 
-/* OSI stack: seven pills, Layer 1 in black */
+/* OSI stack: seven pills, Layer 1 in white. Each pill opens (a <details>) to explain its layer. */
 #stack { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.stack-layer {
+.stack-layer { background: var(--tint); border-radius: 20px; }
+.stack-layer summary {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 12px 22px;
-  background: var(--tint);
-  border-radius: 20px;
+  min-height: 48px;
+  padding: 12px 58px 12px 22px;   /* room on the right for the + */
+  cursor: pointer;
+  list-style: none;
 }
+.stack-layer summary::-webkit-details-marker { display: none; }
+.stack-layer summary::after {
+  content: "+";
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 1.125rem;
+}
+.stack-layer [open] summary::after { content: "\2212"; background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
 .stack-name { font-weight: 600; color: var(--ink); white-space: nowrap; }
 .stack-eg { color: var(--muted); text-align: right; font-size: 0.9375rem; line-height: 1.35; }
+
+/* What opens: a short explanation, then the facts in two columns */
+.stack-more { padding: 2px 22px 20px; color: var(--text); font-size: 0.9375rem; line-height: 1.6; }
+.stack-more p { margin: 0 0 12px; }
+.stack-list { margin: 0 0 12px; padding-left: 1.1em; }
+.stack-list li + li { margin-top: 6px; }
+.stack-facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; padding-top: 12px; border-top: 1px solid var(--line); }
+.stack-facts div { display: contents; }
+.stack-facts dt { color: var(--muted); }
+.stack-facts dd { margin: 0; }
+
 #stack-here {
   margin-inline: -10px;
-  padding-block: 18px;
   background: var(--ink);
   box-shadow: inset 0 0 0 3px var(--copper-hi);
 }
+#stack-here summary { padding-block: 18px; }
 #stack-here .stack-name { color: var(--on-ink); font-size: 1.125rem; }
-#stack-here .stack-eg { color: #3b4656; }
+#stack-here :is(.stack-eg, .stack-facts dt) { color: #3b4656; }
+#stack-here .stack-more { color: var(--on-ink); }
+#stack-here .stack-facts { border-color: #c9ced6; }
+#stack-here summary::after { color: var(--on-ink); border-color: #9aa1ad; }
+#stack-here [open] summary::after { background: var(--on-ink); color: var(--ink); border-color: var(--on-ink); }
 
 /* The letter A as a byte */
 #byte-bits {
@@ -1735,13 +1770,13 @@ html.paused *::after { animation-play-state: paused; }
   /* Everything clickable sinks a little when pressed */
   a:active, button:active, summary:active { scale: 0.97; transition-duration: 0.12s; }
 
-  /* Quiz answers slide open */
-  .question::details-content {
+  /* Quiz answers and OSI layers slide open */
+  :is(.question, .stack-layer details)::details-content {
     height: 0;
     overflow: clip;
     transition: height 0.55s var(--ease-glide), content-visibility 0.55s allow-discrete;
   }
-  .question[open]::details-content { height: auto; }
+  :is(.question, .stack-layer details)[open]::details-content { height: auto; }
 
   /* The 1 Gbps speed bars fill on a smooth curve */
   .js .bar-fill { transition: scale 1.4s var(--ease-smooth) 0.2s; }

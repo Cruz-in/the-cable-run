@@ -102,3 +102,7 @@
 - Fiber: single-mode patch cable with a yellow jacket, aramid yarn, coating, then the bare glass. Core and cladding are one strand, so they are not stripped apart: the core glows green through the clear cladding, with pulses of light running along it and a glow out of the tip. Not to scale (caption says so).
 - Slowed both cut-aways: the slide and peel follow the scroll over a longer stretch (0.8 of a screen) and glide to catch up instead of jumping with each scroll flick; the roll, turn and fiber light pulses run about a third slower.
 - Still too snappy (the card is short next to the screen, so the whole animation fit in a few wheel clicks). Now the picture pins near the top of the screen inside a taller track and the stripping is scrubbed through about one screen of scrolling. Reduced motion and no-JS: no pinning, no extra height.
+
+## 2026-12-16 — OSI layers open for detail
+
+- Each OSI layer is now a <details>: what it does, its TCP/IP layer, data unit (PDU) and real protocols/devices. Transport explains TCP vs UDP. The intro adds encapsulation and the four-layer TCP/IP model. Works without JS; slides open like the quiz.
