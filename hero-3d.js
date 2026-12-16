@@ -9,18 +9,19 @@
    - a lime-green OM5 fiber cable with an LC connector
    Each jacket carries the printing real cable has along it.
 
-   It only loads on wide screens. Phones, and browsers without WebGL,
-   keep the drawn SVG scene. With reduced motion turned on, the scene
-   is drawn once and stays still.
+   It sways a little towards the cursor (or finger). To stay light:
+   phones draw fewer pixels and simpler tubes, the cursor is only read
+   when it moves, and nothing renders while the hero is off screen.
+   Browsers without WebGL keep the drawn SVG scene. With reduced motion
+   turned on, the scene is drawn once and stays still.
    ========================================================= */
 
 const frame = document.getElementById('hero-frame');
 const canvas = document.getElementById('hero-3d');
-const wide = matchMedia('(min-width: 960px)').matches;
+const wide = matchMedia('(min-width: 960px)').matches;   // ponytail: decided once on load
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// ponytail: decided once on load; resizing a phone-width window wider later keeps the drawn scene
-if (wide && canvas) {
+if (canvas) {
   // Wait for the rest of the page first, so the 3D never slows down the text
   if (document.readyState === 'complete') start();
   else addEventListener('load', start, { once: true });
@@ -30,11 +31,11 @@ async function start() {
   let THREE, renderer;
   try {
     THREE = await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js');
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: wide, alpha: true, powerPreference: 'low-power' });
   } catch {
     return; // offline, blocked or no WebGL: the drawn scene stays
   }
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+  renderer.setPixelRatio(wide ? Math.min(devicePixelRatio, 1.5) : 1); // phones: 1 pixel per CSS pixel, a big saving on 3x screens
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
 
@@ -68,8 +69,11 @@ async function start() {
 
   // Everything that moves together
   const bundle = new THREE.Group();
-  bundle.position.set(3.3, 0.15, 0);   // right of centre, leaving room for the words on the left
-  bundle.scale.setScalar(0.6);
+  // Wide screens: right of centre, leaving room for the words on the left.
+  // Phones: centred, between the headline and the paragraph.
+  const home = wide ? v(3.3, 0.15, 0) : v(0.1, 0.7, 0);
+  bundle.position.copy(home);
+  bundle.scale.setScalar(wide ? 0.6 : 0.32);
   scene.add(bundle);
 
   /* ---------- The knot ----------
@@ -142,7 +146,7 @@ async function start() {
       clearcoat: c.kind === 'coax' ? 0.3 : 0.8,
       clearcoatRoughness: 0.2,
     });
-    bundle.add(new THREE.Mesh(new THREE.TubeGeometry(path, 320, c.r, 20, false), jacket));
+    bundle.add(new THREE.Mesh(new THREE.TubeGeometry(path, wide ? 320 : 140, c.r, wide ? 20 : 10, false), jacket));
 
     // The plug sits on the end of the cable, pointing the way the cable was heading
     const plug = c.kind === 'cat6' ? rj45(THREE) : c.kind === 'coax' ? fConnector(THREE) : lcConnector(THREE);
@@ -160,14 +164,26 @@ async function start() {
   };
   fit();
 
+  /* Cursor sway: the pointer position is stored (-1 to 1 across the screen) only when it moves.
+     Each frame the bundle eases a small step towards it, so the sway stays soft. */
+  const aim = { x: 0, y: 0 }, lean = { x: 0, y: 0 };
+  if (!still) {
+    addEventListener('pointermove', (e) => {
+      aim.x = (e.clientX / innerWidth) * 2 - 1;
+      aim.y = (e.clientY / innerHeight) * 2 - 1;
+    }, { passive: true });
+  }
+
   const clock = new THREE.Clock();
   const draw = () => {
     const t = clock.getElapsedTime();
     // Stands still if the visitor asked for less motion or pressed the pause switch
     if (!still && !document.documentElement.classList.contains('paused')) {
-      bundle.rotation.y = -0.35 + Math.sin(t * 0.22) * 0.28;   // turns slowly, like a product on a turntable
-      bundle.rotation.x = Math.sin(t * 0.17) * 0.05;
-      bundle.position.y = 0.15 + Math.sin(t * 0.5) * 0.08;      // and floats
+      lean.x += (aim.x - lean.x) * 0.05;   // 5% of the way each frame: a slow, smooth follow
+      lean.y += (aim.y - lean.y) * 0.05;
+      bundle.rotation.y = -0.35 + Math.sin(t * 0.22) * 0.2 + lean.x * 0.3;   // turns slowly, and leans towards the cursor
+      bundle.rotation.x = Math.sin(t * 0.17) * 0.05 + lean.y * 0.15;
+      bundle.position.y = home.y + Math.sin(t * 0.5) * 0.08;                  // and floats
     } else {
       bundle.rotation.y = -0.35;
     }

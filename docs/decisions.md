@@ -61,3 +61,8 @@
 - Cruz liked the dark studio landing page, so every section now uses the same charcoal: page #141518, panels #1e1f23, white headings, #e4e6ea body text. The Ethernet colours stay as accents, lightened for text so they pass 7:1 on dark.
 - Phones get the studio backdrop in the hero too (the drawn cable stays, the dusk sky is hidden).
 - Contrast scan: 731 text elements, all pass AAA after fixing the PoE bars and the "swapped" note.
+
+## 2026-12-16 — 3D cables on phones, cursor sway
+
+- The 3D tangle now loads on phones too, smaller and centred between the headline and the paragraph. To keep it light there: 1x pixel ratio, no antialiasing, low-power GPU hint, simpler tubes (140x10 segments instead of 320x20).
+- The bundle leans gently towards the cursor or finger: the pointer position is only stored when it moves, and each frame eases 5% of the way towards it. Off for reduced motion and when paused; nothing renders while the hero is off screen.
