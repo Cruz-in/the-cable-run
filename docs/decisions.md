@@ -117,3 +117,4 @@
 - Fixed the cut-away markers flickering: classList.toggle(below, undefined) flips the class instead of removing it, so every marker jumped above/below the cable each frame. The flag is now a real boolean.
 - Removed the flat SVG hero drawing (white cable, fanned pairs, fiber, dusk sky) entirely: it flashed before the 3D loaded. The dark studio backdrop shows until the 3D cables fade in; without WebGL the hero is just the backdrop and text.
 - Hero arrival: each cable (tube + plug, now in its own group) pops up from below the screen one at a time, 0.22 s apart, with a small overshoot; the zip tie snaps on last (~1.5 s total). Reduced motion: the bundle is just there. Rising cables briefly sweep past each other during the rise; settled positions are unchanged.
+- Arrival calmed down (it read as gimmicky): no overshoot, ease-out-quart glide of 1.8 s per cable, 0.4 s apart; the zip tie grows in gently at the end (~3.6 s total).

@@ -209,18 +209,18 @@ async function start() {
   }
 
   /* ---------- Arrival ----------
-     When the hero first appears, the cables pop up from below the screen one at a time, each
-     overshooting a little and settling, then the zip tie snaps on round them. */
-  const STAGGER = 0.22, RISE = 0.75, DROP = 14;   // seconds between cables, seconds per cable, how far below they start
-  const popOut = (x) => 1 + 1.8 * Math.pow(x - 1, 3) + 0.8 * Math.pow(x - 1, 2);   // overshoots a little (about 2%), then settles
+     When the hero first appears, the cables rise from below the screen one at a time and glide
+     to a stop, then the zip tie closes round them. */
+  const STAGGER = 0.4, RISE = 1.8, DROP = 14;   // seconds between cables, seconds per cable, how far below they start
+  const glide = (x) => 1 - Math.pow(1 - x, 4);   // quick start, long soft stop, no bounce
   const clamp01 = (n) => Math.min(1, Math.max(0, n));
   let arriveStart = null;
   const arrive = (t) => {
     if (still) return;                       // less motion: they're simply there
     if (arriveStart === null) arriveStart = t;
     const since = t - arriveStart;
-    swingers.forEach((s, i) => { s.group.position.y = -DROP * (1 - popOut(clamp01((since - i * STAGGER) / RISE))); });
-    tie.scale.setScalar(Math.max(0.001, popOut(clamp01((since - swingers.length * STAGGER - 0.2) / 0.4))));
+    swingers.forEach((s, i) => { s.group.position.y = -DROP * (1 - glide(clamp01((since - i * STAGGER) / RISE))); });
+    tie.scale.setScalar(Math.max(0.001, glide(clamp01((since - (swingers.length - 1) * STAGGER - RISE * 0.6) / 0.9))));
   };
 
   const clock = new THREE.Clock();
