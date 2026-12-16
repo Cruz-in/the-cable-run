@@ -23,7 +23,10 @@ const FAR = 16;      // where every layer's right end is: well off the screen
 
 /* ---------- The cables, inner layer first ----------
    r: outside radius. inner: inside radius (0 = solid). end: where its left end ends up once stripped
-   (layers with end = TIP never move). clear: you can see through it to the layer inside. */
+   (end = TIP: never moves; less than TIP: sticks out past the cut end from the start).
+   cross: build it as a plus-shaped cross this thick, instead of a round layer.
+   make: build it yourself, in place (used for parts that never move, like twisted wires).
+   tipPin: mark it at its tip, from underneath, instead of on the top of its step. */
 const CABLES = {
   // RG-6 coax, radii to scale (about 6.9 mm across)
   coax: (THREE) => {
@@ -47,9 +50,9 @@ const CABLES = {
   fiber: (THREE) => {
     const pulses = pulseTexture(THREE), yarn = yarnTexture(THREE), print = printTexture(THREE, '#f2c230', '#5a4208', 'SM 9/125  OS2  SIMPLEX  OFNR');
     return [
-      { r: 0.06, inner: 0, end: TIP, tex: pulses, perUnit: 0.25, glow: true,
+      { r: 0.06, inner: 0, end: TIP, tex: pulses, perUnit: 0.25, glow: true, tipPin: true,
         mat: new THREE.MeshStandardMaterial({ color: '#06150c', emissive: '#6dffa4', emissiveIntensity: 2.6, emissiveMap: pulses }) },
-      { r: 0.17, inner: 0.06, end: TIP, clear: true,
+      { r: 0.17, inner: 0.06, end: TIP,
         mat: new THREE.MeshPhysicalMaterial({ color: '#dff3ff', transparent: true, opacity: 0.28, roughness: 0.04, clearcoat: 1, envMapIntensity: 2.5, depthWrite: false }) },
       { r: 0.3, inner: 0.17, end: -2.3,
         mat: new THREE.MeshPhysicalMaterial({ color: '#f1eee6', roughness: 0.35, clearcoat: 0.8, clearcoatRoughness: 0.15 }) },
@@ -57,6 +60,54 @@ const CABLES = {
         mat: new THREE.MeshStandardMaterial({ map: yarn, bumpMap: yarn, bumpScale: 4, roughness: 0.85 }) },
       { r: 0.55, inner: 0.42, end: 0.4, tex: print, perUnit: 1 / (Math.PI * 2 * 0.55 * 4),
         mat: new THREE.MeshPhysicalMaterial({ map: print, roughness: 0.4, clearcoat: 0.7, clearcoatRoughness: 0.2 }) },
+    ];
+  },
+
+  // Cat 6 UTP: four twisted pairs around a plastic cross (the spline), in a jacket. Drawn bigger than the
+  // real wires (about 1 mm each) so you can see them, but in proportion to each other.
+  ethernet: (THREE) => {
+    const print = printTexture(THREE, '#2a5cb0', '#d8e2f5', 'CAT 6  UTP  23AWG  4PR  CMR');
+    // The pairs. Each twists at a different rate (lay length: how far along the cable one full twist takes),
+    // so neighbouring pairs never line up and leak into each other (crosstalk).
+    const PAIRS = [['#e8742a', 0.9], ['#2f9e4f', 1.05], ['#2f62d0', 1.2], ['#7a4a26', 1.4]];
+    const SPREAD = 0.27, OFFSET = 0.075, WIRE = 0.068;
+    // Where wire w of pair k is at a point x along the cable
+    const wireAt = (k, w, x) => {
+      const a = Math.PI / 4 + (k * Math.PI) / 2;               // pairs sit between the spline's arms
+      const turn = w * Math.PI + ((x - TIP) / PAIRS[k][1]) * Math.PI * 2;
+      return new THREE.Vector3(x, SPREAD * Math.cos(a) + OFFSET * Math.cos(turn), SPREAD * Math.sin(a) + OFFSET * Math.sin(turn));
+    };
+    const copper = new THREE.MeshPhysicalMaterial({ color: '#e0915a', metalness: 1, roughness: 0.2, clearcoat: 0.3 });
+    return [
+      { r: 0.34, end: TIP - 0.25, tipPin: true, make: () => {
+        // The bare copper at the cut end of each of the 8 wires
+        const g = new THREE.Group();
+        const geo = new THREE.CylinderGeometry(0.035, 0.035, 0.27, 12).rotateZ(Math.PI / 2);
+        PAIRS.forEach((_, k) => [0, 1].forEach((w) => {
+          const end = new THREE.Mesh(geo, copper);
+          end.position.copy(wireAt(k, w, TIP)).setX(TIP - 0.115);
+          g.add(end);
+        }));
+        return g;
+      } },
+      { r: 0.4, cross: 0.05, end: -1.8,   // its arms reach almost to the jacket
+        mat: new THREE.MeshPhysicalMaterial({ color: '#ece9e0', roughness: 0.4, clearcoat: 0.4 }) },
+      { r: 0.34, end: TIP, make: (SEG) => {
+        // Each wire is a tube following a corkscrew (a helix) around its partner
+        const g = new THREE.Group();
+        PAIRS.forEach(([colour], k) => [0, 1].forEach((w) => {
+          const points = [];
+          for (let x = TIP; x <= FAR; x += 0.05) points.push(wireAt(k, w, x));
+          const tube = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), points.length, WIRE, SEG > 40 ? 10 : 6);
+          // Wire 0 is the solid colour; its partner is white with a stripe of the same colour
+          const mat = new THREE.MeshPhysicalMaterial({ roughness: 0.35, clearcoat: 0.5, side: THREE.DoubleSide,
+            ...(w ? { map: stripeTexture(THREE, colour) } : { color: colour }) });
+          g.add(new THREE.Mesh(tube, mat));
+        }));
+        return g;
+      } },
+      { r: 0.53, inner: 0.43, end: 0, tex: print, perUnit: 1 / (Math.PI * 2 * 0.53 * 4),
+        mat: new THREE.MeshPhysicalMaterial({ map: print, roughness: 0.45, clearcoat: 0.5, clearcoatRoughness: 0.25 }) },
     ];
   },
 };
@@ -127,10 +178,17 @@ async function start(stage) {
   const SEG = wide ? 96 : 40;
   const layers = CABLES[stage.dataset.cable](THREE);
   for (const L of layers) {
-    // The side of the layer: a tube (open at both ends for the hollow layers)
-    L.side = new THREE.Mesh(new THREE.CylinderGeometry(L.r, L.r, 1, SEG, 1, L.inner > 0), L.mat);
-    L.side.rotation.z = Math.PI / 2;           // cylinders are built upright; lay it along x
-    cable.add(L.side);
+    // Parts that never move are built in place, once
+    if (L.make) {
+      cable.add(L.make(SEG));
+      continue;
+    }
+    // The side of the layer, built 1 unit long along x: a tube (open at both ends for the hollow layers),
+    // or two flat boxes crossed like a plus sign
+    const shapes = L.cross
+      ? [new THREE.BoxGeometry(1, L.r * 2, L.cross), new THREE.BoxGeometry(1, L.cross, L.r * 2)]
+      : [new THREE.CylinderGeometry(L.r, L.r, 1, SEG, 1, L.inner > 0).rotateZ(Math.PI / 2)];   // built upright; lay it along x
+    L.sides = shapes.map((shape) => cable.add(new THREE.Mesh(shape, L.mat)).children.at(-1));
     // The cut face at its left end: a ring the thickness of the layer, so it looks solid when cut
     if (L.inner > 0) {
       L.face = new THREE.Mesh(new THREE.RingGeometry(L.inner, L.r, SEG), L.mat);
@@ -146,17 +204,20 @@ async function start(stage) {
   }
   // Put layer L's left end at x = from
   const setFrom = (L, from) => {
+    L.from = from;
+    if (!L.sides) return;   // built in place: nothing to stretch
     const length = FAR - from;
-    L.side.scale.y = length;
-    L.side.position.x = (from + FAR) / 2;
+    for (const side of L.sides) {
+      side.scale.x = length;
+      side.position.x = (from + FAR) / 2;
+    }
     if (L.face) L.face.position.x = from;
     if (L.flare) L.flare.position.x = from - 0.05;
     // Keep the pattern the same size whatever the length (it stays fixed to the right end)
     if (L.tex) L.tex.repeat.y = length * L.perUnit;
-    L.from = from;
   };
   // The layers that get pulled back, outermost first (they peel in this order)
-  const peelers = layers.filter((L) => L.end !== TIP && L !== layers[0]).reverse();
+  const peelers = layers.filter((L) => L.end > TIP).reverse();
 
   /* ---------- Numbered markers ----------
      Each marker points at the top of its layer's uncovered step, and fades in as that step appears.
@@ -168,12 +229,12 @@ async function start(stage) {
   const placePins = (shown) => {
     holder.updateMatrixWorld();
     layers.forEach((L, i) => {
-      // The step runs from this layer's left end to the next layer's left end (the outermost: a short way).
-      // A layer that ends together with the next one (a fiber's core inside its cladding) is marked at its
-      // tip, from underneath, so its marker doesn't sit on top of the next one's.
-      const next = layers[i + 1];
-      const atTip = next && next.from - L.from <= 0.3;
-      const stepEnd = !next ? L.from + 1.2 : atTip ? L.from + 0.1 : next.from;
+      // The step runs from this layer's left end to where the next layer outside it starts covering it
+      // (the outermost: a short way). Some layers are marked at their tip, from underneath, so their
+      // marker doesn't sit on top of the next one's (a fiber's core inside its cladding, the copper ends).
+      const atTip = L.tipPin;
+      const covers = layers.slice(i + 1).map((O) => O.from).filter((from) => from > L.from + 0.3);
+      const stepEnd = atTip ? L.from + 0.1 : covers.length ? Math.min(...covers) : L.from + 1.2;
       pins[i].classList.toggle('below', atTip);
       spot.set((L.from + stepEnd) / 2, atTip ? -L.r : L.r, 0).applyMatrix4(holder.matrixWorld).project(camera);
       pins[i].style.translate = `${((spot.x + 1) / 2) * view.w}px ${((1 - spot.y) / 2) * view.h}px`;
@@ -239,15 +300,13 @@ async function start(stage) {
       setFrom(L, TIP + (L.end - TIP) * peel);
     });
 
-    // A layer's marker shows once the layer outside it has pulled back far enough to uncover it.
-    // Through a clear layer you can see what's inside as soon as the clear layer itself shows.
-    const shown = new Array(layers.length);
-    for (let i = layers.length - 1; i >= 0; i--) {
-      const outside = layers[i + 1];
-      if (!outside) shown[i] = clamp01(p / 0.4);
-      else if (outside.clear) shown[i] = shown[i + 1];
-      else shown[i] = clamp01((outside.from - layers[i].from) / 0.6);
-    }
+    // A layer's marker shows once the nearest layer outside it that gets stripped has pulled back far
+    // enough to uncover it. The outermost layer, and anything sticking out past the cut end, shows as the
+    // cable slides in. (Layers that never move, like a fiber's clear cladding, don't hide anything.)
+    const shown = layers.map((L, i) => {
+      const cover = layers.slice(i + 1).find((O) => O.end > TIP);
+      return !cover || L.end < TIP ? clamp01(p / 0.4) : clamp01((cover.from - TIP) / 0.6);
+    });
 
     if (!still && !document.documentElement.classList.contains('paused')) {
       cable.rotation.x = t * 0.14;                          // a slow roll, so the surfaces catch the light
@@ -339,6 +398,20 @@ function pulseTexture(THREE) {
   g.fillStyle = dash;
   g.fillRect(0, 0, 4, 60);
   return repeating(THREE, c, 1, true);
+}
+
+// A white wire with a stripe of its partner's colour running along it
+function stripeTexture(THREE, colour) {
+  const c = document.createElement('canvas');
+  c.width = 4; c.height = 64;   // on a tube: width runs along the wire, height wraps round it
+  const g = c.getContext('2d');
+  g.fillStyle = '#f4f3ef';
+  g.fillRect(0, 0, 4, 64);
+  g.fillStyle = colour;
+  g.fillRect(0, 20, 4, 24);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
 }
 
 // A soft round glow, for light coming out of the fiber's cut end

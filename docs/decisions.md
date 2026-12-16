@@ -106,3 +106,8 @@
 ## 2026-12-16 — OSI layers open for detail
 
 - Each OSI layer is now a <details>: what it does, its TCP/IP layer, data unit (PDU) and real protocols/devices. Transport explains TCP vs UDP. The intro adds encapsulation and the four-layer TCP/IP model. Works without JS; slides open like the quiz.
+
+## 2026-12-16 — 3D Ethernet cut-away
+
+- The copper sections "Inside a Cat 6 cable" list became the third 3D cut-away: a blue Cat 6 UTP cable that slides in, then the jacket and the spline pull back to show the four twisted pairs and the copper ends. Each pair twists at its own rate (lay lengths 0.9 to 1.4), matching the crosstalk explanation on the page. Not to scale: the wires are drawn bigger. The STP shield is a note under the key, since this cable is UTP.
+- cutaway-3d.js gained two kinds of part: crosses (the spline) and parts built once in place (twisted wires, copper ends). Marker rules were simplified so they work for all three cables: a marker shows once the nearest stripped layer outside it pulls back, and sits on the first stretch of its layer left uncovered.
