@@ -173,8 +173,10 @@ async function start() {
     // feels the scroll a few frames after the cable before it, so they swing one by one.
     swingers.push({
       swing: swing.value, plug, plugHome: plug.position.clone(), plugBend: bend(plug.position.distanceTo(K)),
-      vel: new THREE.Vector3(), stiff: 14 + i * 5, lag: i * 4,
-      dir: v(i % 2 ? 1 : -1, 0.4 - i * 0.2, (i % 3) - 1),
+      vel: new THREE.Vector3(), stiff: [9, 22, 13, 30, 7][i], lag: [0, 9, 4, 14, 20][i],
+      // Each cable's own direction, and its own slow idle drift (speed and starting point)
+      dir: [v(-1, 0.6, 0.5), v(1.2, -0.3, -0.6), v(-0.4, -1, 0.9), v(1, 0.8, 0.3), v(0.3, -0.7, -1.1)][i],
+      drift: 0.5 + i * 0.23, phase: i * 1.9,
     });
   }
 
@@ -220,12 +222,17 @@ async function start() {
 
       for (const s of swingers) {
         // Where the cable wants to rest: leaning a little towards the cursor, each in its own way
-        target.set(lean.x * 0.5, -lean.y * 0.35, lean.x * s.dir.z * 0.2);
+        // plus its own slow drift, so even at rest no two cables move together
+        target.set(
+          lean.x * 0.8 * Math.abs(s.dir.x) + Math.sin(t * s.drift + s.phase) * 0.25,
+          -lean.y * 0.6 + Math.sin(t * s.drift * 0.7 + s.phase * 2) * 0.18,
+          lean.x * s.dir.z * 0.5,
+        );
         // Spring: pull towards the rest spot, lose a little speed (damping), and take this cable's
         // (delayed) share of the scroll as a push
-        force.copy(target).sub(s.swing).multiplyScalar(s.stiff).addScaledVector(s.vel, -3.2);
-        s.vel.addScaledVector(force, dt).addScaledVector(s.dir, kicks[s.lag] * 0.06);
-        s.swing.addScaledVector(s.vel, dt);
+        force.copy(target).sub(s.swing).multiplyScalar(s.stiff).addScaledVector(s.vel, -2);
+        s.vel.addScaledVector(force, dt).addScaledVector(s.dir, kicks[s.lag] * 0.16);
+        s.swing.addScaledVector(s.vel, dt).clampLength(0, 1.8);   // a limit, so a fast scroll can't tie them in knots
         s.plug.position.copy(s.plugHome).addScaledVector(s.swing, s.plugBend);
       }
     } else {
