@@ -1,0 +1,9 @@
+# Private working files: the teacher's documents, class notes and planning notes stay off GitHub
+docs/source/
+docs/assignment.md
+docs/class-notes.md
+docs/design-direction.md
+HANDOFF.md
+CLAUDE.md
+reference/
+.claude/

@@ -1,0 +1,46 @@
+# Decisions log
+
+- **Dec 8:** Chose Option 4 (Ultimate Cable Guide), done as a website instead of a poster. Teacher approved; hand-in is a link.
+- **Dec 8:** Go past Option 4 for safety ("110%"): add wireless, all 7 goals, and Option 3's four scenarios.
+- **Dec 14:** Build order is make it exist (content, plain HTML), check against the rubric, then style, then 3D.
+- **Dec 14:** Plain HTML/CSS/JS only; the teacher reads the code.
+- **Dec 14:** 3D will use Spline (Cruz wants to learn it for client sites). Spline's hosted connection:
+  `https://mcp.spline.design/mcp`. The downloaded Windows desktop app showed "Unknown publisher", so don't run it;
+  use the hosted connection instead.
+- **Dec 15:** Not using CRUZ. branding; the site gets its own identity, still portfolio-worthy.
+- **Dec 15:** Reviewed by a council of agents (accessibility, visual, code, performance, skeptic). Fixed: wording errors
+  (EMI, modulation, attenuation, goodput), card hover bug (reveal now uses `translate`), contrast, focus ring, 44px
+  targets, print, removed blur filters and unloaded Inter font, removed `!important`s.
+- **Dec 15:** First styled version was called "AI slop". Rebuilt in the Stripe style: light page, diagonal slab,
+  floating cards, dark rooms.
+- **Dec 15:** IDs for one-off parts, classes for reusable parts (Cruz's rule).
+- **Dec 15:** Content expanded to every topic in detail with checked specs (Wi-Fi 7 ~46 Gbps theoretical; Cat 8
+  25/40 Gbps to 30 m at 2000 MHz; OM3/OM4 300/400 m at 10 Gbps).
+- **Dec 15:** Linked to Unit 4 class notes: MAC details (IEEE assigns the OUI, other formats and names), hierarchical
+  model tiers in scenarios, home router = router + switch + access point.
+- **Dec 15:** A 20-second cable cutaway animation was made as an extra (Motion); it's separate from the site.
+- **Dec 15:** Fresh build chosen from three pitches: **The Cable Run**. One cable runs down the left of the page and
+  changes with each medium (jacket → twisted pair → noisy copper → coax → fiber with light pulses → radio → RJ-45 jack
+  at the NIC). Section titles hang off it like cable labels. Files: `index.html`, `style.css`, `script.js`.
+  Added a Reflection section (draft in Cruz's voice; he should rewrite it in his own words). Spline 3D hero not built yet.
+- **Dec 15:** Restyled after Cruz shared a reference shot ("very good but kinda bland"): stone-grey page with rounded
+  floating panels, a full-bleed SVG hero scene (white cable splitting into its pairs, glowing fiber) with frosted-glass
+  cards, pill header, Outfit font (Google Fonts). The cable now runs in the margin beside the panels. Added diagrams for
+  differential signalling and single-mode vs multimode, and the header marks the current section.
+- **Dec 15:** Spline's hosted connection couldn't be signed in from this session, and the Spline desktop app is still
+  off the table (Defender: unknown publisher). Built the hero cable in **Three.js** instead (`hero-3d.js`): jacket with
+  a clean cut, the Cat 6 plastic cross, four twisted pairs at different twist rates with copper tips, and a glowing fiber.
+  Three.js (r170) loads from the jsDelivr CDN, only on screens 960px and wider, after the page has loaded. Phones,
+  no-WebGL browsers and offline visits keep the drawn SVG scene. Reduced motion draws one still frame.
+
+## 2026-12-15 — Motion overhaul and the page-long 3D cable
+
+- Hero rebuilt after the Dribbble reference (Orizon Design, "New Way Of Living"). Credit it in the portfolio write-up.
+- Loading intro once per visit; panels glide in from alternating sides; titles reveal word by word; scenarios scroll sideways on big screens. All motion respects reduced motion, and a pause button stops it.
+- Page cable: tried a Three.js cable (laggy) and then an SVG cable weaving between panels. Cruz chose to keep the original straight CSS cable in the margin.
+- Panels are 88% white so text keeps 7:1 contrast even with the dark cable right behind it.
+
+## 2026-12-15 — Ethernet colour theme and smoother motion
+
+- Theme: the four T568B pair colours. Orange = copper, brown = coax, green = fiber, blue = wireless. Every other section takes one of the four as its accent. Bright versions decorate; darker "-text" versions are used for any coloured text (7:1).
+- Motion: hovers no longer snap. Rows slide over and grow a pair-coloured bar, cards lift on a spring curve with a coloured strip sweeping across the top, links get a sweeping highlight, quiz answers slide open. Easing tokens: --ease-spring (overshoot) and --ease-smooth. All movement is inside prefers-reduced-motion: no-preference.

@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Cable Run: a guide to the Physical Layer</title>
+  <meta name="description" content="Follow one cable from copper to glass to radio: how the Physical Layer of the OSI model sends, carries and receives bits.">
+  <!-- Outfit: a geometric typeface from Google Fonts. If it can't load, the system font is used instead -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <!-- Tell the CSS that JavaScript is on before the page paints, so hidden-until-scrolled content doesn't flash -->
+  <script>
+    document.documentElement.classList.add('js');
+    // The loading intro plays once per visit; after that the page appears straight away
+    try {
+      if (sessionStorage.getItem('intro-seen')) document.documentElement.classList.add('no-intro');
+      sessionStorage.setItem('intro-seen', '1');
+    } catch (e) {}
+  </script>
+  <script src="script.js" defer></script>
+  <script type="module" src="hero-3d.js"></script>
+</head>
+<body>
+
+  <a id="skip-link" href="#main">Skip to main content</a>
+
+  <!-- Loading intro (decorative, CSS only): the word "Follow" typed out in binary while a cable
+       draws across the screen, then the screen wipes away to reveal the page. Skipped with reduced motion. -->
+  <div id="intro" aria-hidden="true">
+    <p id="intro-bits"><span>01000110</span> <span>01101111</span> <span>01101100</span> <span>01101100</span> <span>01101111</span> <span>01110111</span></p>
+    <div id="intro-line"></div>
+    <p id="intro-count"></p>
+  </div>
+
+  <!-- A dot of signal that rides the cable in the margin as you scroll, coloured by the medium (script.js) -->
+  <div id="signal" aria-hidden="true"></div>
+
+  <!-- ================= HEADER ================= -->
+  <header id="site-header">
+    <nav id="site-nav" aria-label="Sections">
+      <a id="brand" href="#hero">
+        <!-- Small twisted-pair mark (decorative) -->
+        <svg id="brand-mark" class="brand-mark" viewBox="0 0 16 32" aria-hidden="true" focusable="false">
+          <path d="M4 0C4 8 12 8 12 16S4 24 4 32" />
+          <path d="M12 0C12 8 4 8 4 16S12 24 12 32" />
+        </svg>
+        The Cable Run
+      </a>
+      <!-- Three floating pills: brand, section links, and the quiz -->
+      <ul id="nav-list" role="list">
+        <li><a class="nav-link" href="#bits">Bits</a></li>
+        <li><a class="nav-link" href="#copper">Copper</a></li>
+        <li><a class="nav-link" href="#coax">Coax</a></li>
+        <li><a class="nav-link" href="#fiber">Fiber</a></li>
+        <li><a class="nav-link" href="#wireless">Wireless</a></li>
+        <li><a class="nav-link" href="#scenarios">Scenarios</a></li>
+        <li><a class="nav-link" href="#reflection">Reflection</a></li>
+      </ul>
+      <a id="nav-quiz" href="#quiz">
+        Quiz
+        <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 12L12 4M6 4h6v6" /></svg>
+      </a>
+    </nav>
+  </header>
+
+  <main id="main">
+
+    <!--
+      HOW THE PAGE WORKS
+      Every section has a .run element down its left edge. Together they draw one cable
+      down the whole page, and the cable changes to match the medium being explained:
+      plain jacket → twisted pairs → noisy copper → coax → glass fiber → radio → a network card's jack.
+      The runs are decoration only (aria-hidden), so screen readers skip them.
+    -->
+
+    <!-- ================= HERO =================
+         Built like an app window: a white frame around a full-bleed scene. White pieces (the chapter tab,
+         the icon rail, the bottom-left card and the badge) grow out of the frame with curved joins. -->
+    <section class="room" id="hero" aria-labelledby="hero-title">
+      <div class="run run--start" aria-hidden="true"></div>
+      <div class="wrap" id="hero-frame">
+
+        <div id="hero-screen">
+          <!-- The scene behind everything: a white cable sweeps in and splits into its four
+               twisted pairs, while a fiber strand glows below it. Pure SVG, decorative only. -->
+          <svg id="hero-scene" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#121a38" />
+                <stop offset="0.45" stop-color="#2a3866" />
+                <stop offset="0.78" stop-color="#8d7fb0" />
+                <stop offset="1" stop-color="#efbf9d" />
+              </linearGradient>
+              <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+                <stop offset="0" stop-color="#ffd2ae" stop-opacity="0.85" />
+                <stop offset="1" stop-color="#ffd2ae" stop-opacity="0" />
+              </radialGradient>
+              <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#ece5e1" />
+                <stop offset="1" stop-color="#cbc3c6" />
+              </linearGradient>
+            </defs>
+
+            <rect width="1200" height="760" fill="url(#sky)" />
+            <ellipse cx="880" cy="590" rx="440" ry="170" fill="url(#glow)" />
+            <path d="M0 600C260 570 520 585 760 600S1100 610 1200 596V760H0Z" fill="url(#floor)" />
+
+            <!-- The cable, its pairs and the fiber. When the 3D version loads (hero-3d.js),
+                 this group fades out and the 3D cable takes its place. -->
+            <g id="scene-objects">
+              <!-- Fiber strand: a soft glow, a bright core, and pulses of light moving along it -->
+              <g id="scene-fiber">
+                <path class="fiber-glow" d="M1220 470C1040 500 960 560 760 566S420 590 160 600" />
+                <path class="fiber-core" d="M1220 470C1040 500 960 560 760 566S420 590 160 600" />
+                <path class="fiber-pulse" d="M1220 470C1040 500 960 560 760 566S420 590 160 600" />
+              </g>
+
+              <!-- The four pairs fanning out of the cut end. Each pair = a solid stroke with a white dashed
+                   stroke on top, which reads as two wires twisted together. -->
+              <g id="scene-pairs" fill="none" stroke-width="12" stroke-linecap="round">
+                <path stroke="#e8742a" d="M645 306C590 290 520 262 430 262" />
+                <path stroke="#fff" stroke-dasharray="6 14" d="M645 306C590 290 520 262 430 262" />
+                <path stroke="#2f9e44" d="M645 324C580 326 500 316 400 334" />
+                <path stroke="#fff" stroke-dasharray="6 14" d="M645 324C580 326 500 316 400 334" />
+                <path stroke="#1c6dd0" d="M645 342C585 362 515 382 430 404" />
+                <path stroke="#fff" stroke-dasharray="6 14" d="M645 342C585 362 515 382 430 404" />
+                <path stroke="#8b5a2b" d="M645 358C605 392 560 430 500 456" />
+                <path stroke="#fff" stroke-dasharray="6 14" d="M645 358C605 392 560 430 500 456" />
+                <g fill="#e0a05a" stroke="none">
+                  <circle cx="430" cy="262" r="6" /><circle cx="400" cy="334" r="6" /><circle cx="430" cy="404" r="6" /><circle cx="500" cy="456" r="6" />
+                </g>
+              </g>
+
+              <!-- The cable jacket: the same path drawn four times, wide to thin, so it looks like a glossy tube -->
+              <g id="scene-cable" fill="none" stroke-linecap="butt">
+                <path stroke="#8d9ab6" stroke-width="112" d="M1260 210C1080 210 980 330 820 336S700 330 640 332" />
+                <path stroke="#dfe5ef" stroke-width="102" d="M1260 210C1080 210 980 330 820 336S700 330 640 332" />
+                <path stroke="#f8fafc" stroke-width="68" d="M1260 210C1080 210 980 330 820 336S700 330 640 332" />
+                <path stroke="#ffffff" stroke-width="12" stroke-opacity="0.95" d="M1260 186C1080 186 980 306 820 312S700 306 640 308" />
+              </g>
+              <!-- Cut end of the jacket, seen at an angle -->
+              <ellipse cx="640" cy="332" rx="22" ry="56" fill="#c2cbdb" />
+              <ellipse cx="640" cy="332" rx="15" ry="45" fill="#e9edf3" />
+            </g>
+          </svg>
+
+          <!-- 3D version of the cable (Three.js). Empty until hero-3d.js draws into it on wide screens. -->
+          <canvas id="hero-3d" aria-hidden="true"></canvas>
+
+          <h1 id="hero-title">Follow the cable.</h1>
+          <p id="hero-lede">
+            Every text, stream and online game is a stream of 1s and 0s. The <strong>Physical Layer</strong> moves them
+            as electricity through copper, light through glass and radio waves through the air.
+          </p>
+        </div>
+
+        <!-- Top corners: two floating pills, like the reference's Buy and Rent buttons -->
+        <p class="hero-pill" id="hero-brand">
+          <svg class="brand-mark" viewBox="0 0 16 32" aria-hidden="true" focusable="false">
+            <path d="M4 0C4 8 12 8 12 16S4 24 4 32" /><path d="M12 0C12 8 4 8 4 16S12 24 12 32" />
+          </svg>
+          The Cable Run
+        </p>
+        <a class="hero-pill" id="hero-quiz" href="#quiz">
+          Quiz
+          <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 12L12 4M6 4h6v6" /></svg>
+        </a>
+
+        <!-- Top middle: the chapter tab, attached to the frame -->
+        <nav id="hero-tab" aria-label="Chapters">
+          <ul role="list">
+            <li><a class="tab-link" href="#layers">
+              <svg class="icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 2 2 6l8 4 8-4zM2 10l8 4 8-4M2 14l8 4 8-4" /></svg>
+              <span class="tab-label">Chapter 1</span><span class="tab-value">Bits and signals</span>
+            </a></li>
+            <li><a class="tab-link" href="#copper">
+              <svg class="icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M7 1c0 5 6 5 6 9s-6 4-6 9M13 1c0 5-6 5-6 9s6 4 6 9" /></svg>
+              <span class="tab-label">Chapter 2</span><span class="tab-value">Copper, glass, air</span>
+            </a></li>
+            <li><a class="tab-link" href="#scenarios">
+              <svg class="icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 2v16M4 18h12M3 6h14M3 6l-2 6a3 3 0 0 0 4 0zM17 6l-2 6a3 3 0 0 0 4 0z" /></svg>
+              <span class="tab-label">Chapter 3</span><span class="tab-value">Choosing a medium</span>
+            </a></li>
+          </ul>
+        </nav>
+
+        <!-- Left edge: the icon rail. Jumps straight to each medium, plus a switch to pause the animation. -->
+        <nav id="hero-rail" aria-label="Jump to a medium">
+          <ul role="list">
+            <li><a class="rail-btn" href="#copper" aria-label="Twisted pair"><span class="rail-tip" aria-hidden="true">Twisted pair</span>
+              <svg class="icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M7 1c0 5 6 5 6 9s-6 4-6 9M13 1c0 5-6 5-6 9s6 4 6 9" /></svg></a></li>
+            <li><a class="rail-btn" href="#coax" aria-label="Coax"><span class="rail-tip" aria-hidden="true">Coax</span>
+              <svg class="icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8" /><circle cx="10" cy="10" r="4.5" /><circle cx="10" cy="10" r="1.2" /></svg></a></li>
+            <li><a class="rail-btn" href="#fiber" aria-label="Fiber"><span class="rail-tip" aria-hidden="true">Fiber</span>
+              <svg class="icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M1 14c5-1 7-8 18-8M3 17l2-2M8 15.5l1-2.5M13 14l.5-3" /></svg></a></li>
+            <li><a class="rail-btn" href="#wireless" aria-label="Wireless"><span class="rail-tip" aria-hidden="true">Wireless</span>
+              <svg class="icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M2 8a11 11 0 0 1 16 0M5 11a7 7 0 0 1 10 0M8 14a3 3 0 0 1 4 0" /><circle cx="10" cy="17" r="1" /></svg></a></li>
+            <li><a class="rail-btn" href="#hardware" aria-label="Network card"><span class="rail-tip" aria-hidden="true">Network card</span>
+              <svg class="icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3" y="5" width="14" height="11" rx="2" /><path d="M7 16v-4h6v4M8.5 12v-1.5h3V12" /></svg></a></li>
+          </ul>
+          <!-- Only shown when JavaScript is on, because that's what makes it work -->
+          <button class="rail-btn" id="motion-toggle" type="button" aria-pressed="false">
+            <span class="rail-tip" aria-hidden="true">Pause motion</span>
+            <span class="visually-hidden">Pause motion</span>
+            <svg class="icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path class="icon-pause" d="M7 4v12M13 4v12" /><path class="icon-play" d="M6 4l10 6-10 6z" /></svg>
+          </button>
+        </nav>
+
+        <!-- Bottom left: the white card that grows out of the frame -->
+        <div id="hero-intro">
+          <p class="glass-title">Pick the right medium</p>
+          <p id="intro-text">
+            Every network mixes copper, fiber and wireless. Follow one cable through all three: how each carries bits,
+            where it wins, and why.
+          </p>
+          <div id="hero-stat">
+            <p id="stat-number">3 <span id="stat-label">ways to carry a bit</span></p>
+            <!-- Three overlapping circles, one per medium (decorative; the sentence above names them) -->
+            <p id="stat-dots" aria-hidden="true"><span class="medium-dot medium-dot--copper"></span><span class="medium-dot medium-dot--fiber"></span><span class="medium-dot medium-dot--air"></span></p>
+            <a class="round-link" href="#layers" aria-label="Start the run: the stack">
+              <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 12L12 4M6 4h6v6" /></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Bottom right: a frosted spec card for the cable in the picture -->
+        <figure class="glass" id="hero-spec">
+          <div id="spec-head">
+            <figcaption id="spec-title">Cat 6 U/UTP</figcaption>
+            <a class="round-link round-link--glass" href="#copper" aria-label="Read about twisted pair">
+              <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 12L12 4M6 4h6v6" /></svg>
+            </a>
+          </div>
+          <p id="spec-sub">
+            <svg class="icon icon--sm" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 18s6-5.5 6-10a6 6 0 0 0-12 0c0 4.5 6 10 6 10z" /><circle cx="10" cy="8" r="2" /></svg>
+            TIA-568, 23 AWG solid copper
+          </p>
+          <p id="spec-text">The cable in your wall. Four pairs, each twisted at its own rate to cancel noise, inside one plastic jacket.</p>
+          <dl id="spec-grid">
+            <div><dt>Speed</dt><dd>1 Gbps</dd></div>
+            <div><dt>Reach</dt><dd>100 m</dd></div>
+            <div><dt>Frequency</dt><dd>250 MHz</dd></div>
+            <div><dt>Plug</dt><dd>RJ-45</dd></div>
+          </dl>
+          <ul id="spec-links" role="list">
+            <li><a class="spec-btn" href="#wiring"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="4" y="2" width="12" height="16" rx="2" /><path d="M7 5v4M9 5v4M11 5v4M13 5v4" /></svg><span>Wiring</span></a></li>
+            <li><a class="spec-btn" href="#cat-heading"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 17V9M10 17V4M16 17v-6" /></svg><span>Compare</span></a></li>
+            <li><a class="spec-btn" href="#interference"><svg class="icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M1 10h3l2-6 3 12 3-9 2 5 2-2h3" /></svg><span>Noise</span></a></li>
+          </ul>
+        </figure>
+
+        <!-- Bottom middle: a dark round badge sitting in a notch of the frame -->
+        <div id="hero-notch">
+          <a id="hero-badge" href="#layers" aria-label="Start reading">
+            <svg class="brand-mark" viewBox="0 0 16 32" aria-hidden="true" focusable="false">
+              <path d="M4 0C4 8 12 8 12 16S4 24 4 32" /><path d="M12 0C12 8 4 8 4 16S12 24 12 32" />
+            </svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= THE STACK ================= -->
+    <section class="room" id="layers" aria-labelledby="layers-title">
+      <div class="run run--plain" aria-hidden="true" data-print="CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0004 M     CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0004 M     CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0004 M     CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0004 M     CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0004 M     CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0004 M     CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0004 M     CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0004 M     "></div>
+      <div class="wrap split" data-mark="004 m">
+        <header class="intro reveal">
+          <h2 class="title" id="layers-title">Layer 1 is the bottom of the stack</h2>
+          <p class="lead">
+            The OSI model splits networking into seven layers. Each one hands its data down to the layer below.
+            The <dfn>Physical Layer</dfn> is the last stop: it turns everything into raw bits and puts them on a
+            cable or into the air.
+          </p>
+          <p class="lead">
+            It covers the cables, the connectors, the network cards and the signals themselves.
+            At this layer, data has no meaning yet. It is just bits.
+          </p>
+        </header>
+
+        <!-- Listed top to bottom, like the real stack: Layer 7 first, Layer 1 last -->
+        <ol id="stack" class="reveal-group" role="list">
+          <li class="stack-layer"><span class="stack-name">7 Application</span><span class="stack-eg">Web browsers, email</span></li>
+          <li class="stack-layer"><span class="stack-name">6 Presentation</span><span class="stack-eg">Encryption, file formats</span></li>
+          <li class="stack-layer"><span class="stack-name">5 Session</span><span class="stack-eg">Opening and closing connections</span></li>
+          <li class="stack-layer"><span class="stack-name">4 Transport</span><span class="stack-eg">TCP, UDP</span></li>
+          <li class="stack-layer"><span class="stack-name">3 Network</span><span class="stack-eg">IP addresses, routers</span></li>
+          <li class="stack-layer"><span class="stack-name">2 Data Link</span><span class="stack-eg">MAC addresses, switches</span></li>
+          <li class="stack-layer" id="stack-here"><span class="stack-name">1 Physical</span><span class="stack-eg">Cables, connectors, signals, bits</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ================= BITS ================= -->
+    <section class="room" id="bits" aria-labelledby="bits-title">
+      <div class="run run--plain" aria-hidden="true" data-print="CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0012 M     CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0012 M     CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0012 M     CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0012 M     CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0012 M     CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0012 M     CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0012 M     CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0012 M     "></div>
+      <div class="wrap split" data-mark="012 m">
+        <header class="intro reveal">
+          <h2 class="title" id="bits-title">Everything starts as a 1 or a 0</h2>
+          <p class="lead">
+            Computers store everything with two states, like high and low voltage. Each one is a <dfn>bit</dfn>.
+            Eight bits make a <dfn>byte</dfn>: enough for one basic character, like the letter A.
+          </p>
+          <p class="lead">A text message is a few thousand bits. An HD movie is billions.</p>
+        </header>
+
+        <!-- The letter A as one byte, with place values that add up to 65 -->
+        <figure class="card reveal" id="byte">
+          <ol id="byte-bits" role="list" aria-hidden="true">
+            <li><span class="bit">0</span><span class="place">128</span></li>
+            <li class="bit-on"><span class="bit">1</span><span class="place">64</span></li>
+            <li><span class="bit">0</span><span class="place">32</span></li>
+            <li><span class="bit">0</span><span class="place">16</span></li>
+            <li><span class="bit">0</span><span class="place">8</span></li>
+            <li><span class="bit">0</span><span class="place">4</span></li>
+            <li><span class="bit">0</span><span class="place">2</span></li>
+            <li class="bit-on"><span class="bit">1</span><span class="place">1</span></li>
+          </ol>
+          <!-- The same 8 bits as a voltage over time: high for 1, low for 0 -->
+          <svg id="byte-wave" viewBox="0 0 240 60" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <path class="wave-grid" d="M0 50H240M0 10H240" />
+            <path class="wave-line" pathLength="1" d="M0 50H30V10H60V50H210V10H240" />
+          </svg>
+          <figcaption>
+            <code>01000001</code> = 64 + 1 = 65, which is <strong>A</strong> in ASCII.
+            On a copper wire it becomes a voltage pattern: high for 1, low for 0. (Real Ethernet uses cleverer
+            encoding, but the idea is the same.)
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ================= SIGNALS ================= -->
+    <section class="room room--tint" id="signals" aria-labelledby="signals-title">
+      <div class="run run--plain" aria-hidden="true" data-print="CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0020 M     CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0020 M     CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0020 M     CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0020 M     CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0020 M     CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0020 M     CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0020 M     CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0020 M     "></div>
+      <div class="wrap" data-mark="020 m">
+        <header class="intro intro--wide reveal">
+          <h2 class="title" id="signals-title">Three ways to send a bit</h2>
+          <p class="lead">
+            The Physical Layer <strong>encodes</strong> bits into a signal, sends it across a medium, and
+            <strong>decodes</strong> it back into bits at the other end. There are three kinds of signal.
+          </p>
+        </header>
+
+        <!-- One "oscilloscope" with three traces, one per medium -->
+        <ul id="scope" class="reveal-group" role="list">
+          <li class="trace trace--copper">
+            <h3 class="trace-title">Electricity <span class="trace-medium">over copper</span></h3>
+            <p class="trace-text">Voltage switches between levels on a copper wire. Cheap and fast, but electrical noise (EMI) and crosstalk can corrupt it.</p>
+            <svg class="trace-wave" viewBox="0 0 480 60" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+              <path pathLength="1" d="M0 48H40V12H100V48H140V12H170V48H250V12H310V48H350V12H380V48H480" />
+            </svg>
+          </li>
+          <li class="trace trace--fiber">
+            <h3 class="trace-title">Light <span class="trace-medium">through fiber</span></h3>
+            <p class="trace-text">Flashes of light through a strand of glass. Immune to electrical noise, and it loses very little strength over long distances.</p>
+            <svg class="trace-wave" viewBox="0 0 480 60" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+              <path pathLength="1" d="M0 48H50V12H62V48H130V12H142V48H170V12H182V48H290V12H302V48H390V12H402V48H480" />
+            </svg>
+          </li>
+          <li class="trace trace--air">
+            <h3 class="trace-title">Radio <span class="trace-medium">through the air</span></h3>
+            <p class="trace-text">Bits ride on a radio wave by changing its amplitude, frequency or phase. Walls and distance weaken it, and other devices interfere.</p>
+            <svg class="trace-wave" viewBox="0 0 480 60" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+              <path pathLength="1" d="M0 30C15 6 25 6 40 30S65 54 80 30 105 6 120 30 145 54 160 30 185 6 200 30 225 54 240 30 265 6 280 30 305 54 320 30 345 6 360 30 385 54 400 30 425 6 440 30 465 54 480 30" />
+            </svg>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ================= SPEED ================= -->
+    <section class="room" id="speed" aria-labelledby="speed-title">
+      <div class="run run--plain" aria-hidden="true" data-print="CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0028 M     CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0028 M     CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0028 M     CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0028 M     CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0028 M     CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0028 M     CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0028 M     CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0028 M     "></div>
+      <div class="wrap split" data-mark="028 m">
+        <header class="intro reveal">
+          <h2 class="title" id="speed-title">Bandwidth, throughput and goodput</h2>
+          <dl class="defs">
+            <div class="def">
+              <dt>Bandwidth</dt>
+              <dd>The most data a connection <em>can</em> carry per second, like the number of lanes on a highway. (In physics, bandwidth is a range of frequencies, measured in Hz.)</dd>
+            </div>
+            <div class="def">
+              <dt>Throughput</dt>
+              <dd>What <em>actually</em> gets through per second. Never more than the bandwidth, usually less.</dd>
+            </div>
+            <div class="def">
+              <dt>Goodput</dt>
+              <dd>The <em>useful</em> data left after overhead, like the headers on every message.</dd>
+            </div>
+          </dl>
+        </header>
+
+        <!-- Three bars on one scale: the gaps between them are the lesson -->
+        <figure class="card reveal" id="speed-card">
+          <figcaption class="card-label">A speed test on a 1&nbsp;Gbps plan</figcaption>
+          <ul id="bars" class="reveal-group" role="list">
+            <li class="bar">
+              <span class="bar-name">Bandwidth</span>
+              <span class="bar-track"><span class="bar-fill" style="--value: 100%"></span></span>
+              <span class="bar-value">1,000 Mbps</span>
+            </li>
+            <li class="bar">
+              <span class="bar-name">Throughput</span>
+              <span class="bar-track"><span class="bar-fill" style="--value: 60%"></span></span>
+              <span class="bar-value">600 Mbps</span>
+            </li>
+            <li class="bar">
+              <span class="bar-name">Goodput</span>
+              <span class="bar-track"><span class="bar-fill" style="--value: 56%"></span></span>
+              <span class="bar-value">about 560 Mbps</span>
+            </li>
+          </ul>
+          <p class="card-foot">
+            The gaps come from interference, congestion, distance and overhead.
+            Speeds are in <em>bits</em>, file sizes in <em>bytes</em>. Divide by 8: 600&nbsp;Mbps downloads
+            about 75&nbsp;MB per second at most.
+          </p>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ================= TWISTED PAIR ================= -->
+    <section class="room room--copper" id="copper" aria-labelledby="copper-title">
+      <div class="run run--copper" aria-hidden="true"></div>
+      <div class="wrap" data-mark="037 m">
+        <div class="split">
+          <header class="intro reveal">
+            <h2 class="title" id="copper-title">Twisted pair: the cable in your wall</h2>
+            <p class="lead">
+              The Ethernet cable plugged into a desktop, a console or a Wi-Fi access point is <dfn>twisted pair</dfn>:
+              eight thin copper wires in four colour-coded pairs, each pair twisted around itself, all inside a plastic
+              jacket. It is the most common cable in local area networks (LANs) because it is cheap, flexible and fast
+              enough for almost everything.
+            </p>
+          </header>
+
+          <figure class="card reveal">
+            <figcaption class="card-label">Inside a Cat 6 cable</figcaption>
+            <dl class="anatomy">
+              <div><dt>Jacket</dt><dd>PVC or low-smoke plastic that protects everything inside</dd></div>
+              <div><dt>4 twisted pairs</dt><dd>Orange, green, blue and brown, each twisted with a white-striped partner</dd></div>
+              <div><dt>Spline</dt><dd>A plastic cross in many Cat 6 cables that keeps the pairs apart to cut crosstalk</dd></div>
+              <div><dt>Conductors</dt><dd>Solid or stranded copper, usually 23 or 24 AWG (about 0.5&nbsp;mm thick)</dd></div>
+              <div><dt>Shield (STP only)</dt><dd>Foil or braided metal that blocks outside interference</dd></div>
+            </dl>
+          </figure>
+        </div>
+
+        <h3 class="subhead reveal">Why the wires are twisted</h3>
+        <div class="split">
+          <div class="prose reveal">
+            <p>
+              Each pair uses <strong>differential signalling</strong>. One wire carries the signal and the other carries
+              an exact mirror image of it. The receiver only reads the <em>difference</em> between the two.
+            </p>
+            <p>
+              When interference hits the cable, the twisting makes sure both wires catch almost exactly the same amount.
+              Because the noise is the same on both, it cancels out when the receiver subtracts one from the other.
+              This is called <dfn>common-mode rejection</dfn>.
+            </p>
+            <p>
+              Each of the four pairs is twisted at a <strong>different rate</strong> (twists per metre). If two pairs
+              twisted the same way, they would line up and leak into each other. That leak is <dfn>crosstalk</dfn>.
+            </p>
+          </div>
+          <!-- Differential signalling: the same noise lands on both wires, so subtracting them removes it -->
+          <figure class="card reveal" id="diff">
+            <svg id="diff-art" viewBox="0 0 480 250" role="img" aria-labelledby="diff-title">
+              <title id="diff-title">Wire A carries the signal and wire B carries its mirror image. A noise burst pushes both up by the same amount. The receiver subtracts B from A, so the noise cancels and a clean signal remains.</title>
+              <rect class="diff-noise" x="180" y="18" width="120" height="136" rx="10" />
+              <text class="diff-label" x="0" y="12">Wire A: signal + noise</text>
+              <path class="diff-a" d="M0 44H60V68H120V44H180V32H240V56H300V44H360V68H480" />
+              <text class="diff-label" x="0" y="100">Wire B: mirror image + the same noise</text>
+              <path class="diff-b" d="M0 140H60V116H120V140H180V128H240V104H300V140H360V116H480" />
+              <text class="diff-label" x="0" y="186">Receiver reads A − B: the noise is gone</text>
+              <path class="diff-out" d="M0 206H60V238H120V206H240V238H300V206H360V238H480" />
+              <text class="diff-tag" x="240" y="168" text-anchor="middle">noise burst</text>
+            </svg>
+            <figcaption class="card-foot">
+              Think of two friends shouting the same message, one normally and one upside down. A gust of wind hits both
+              equally. Flip one back and compare: the wind cancels out, and the message stays.
+            </figcaption>
+          </figure>
+        </div>
+
+        <h3 class="subhead reveal">Shielded vs unshielded</h3>
+        <dl class="terms reveal-group">
+          <div class="term"><dt>UTP (unshielded twisted pair)</dt><dd>Relies only on twisting to fight noise. Cheapest, thinnest, easiest to install. Used in most homes, offices and schools.</dd></div>
+          <div class="term"><dt>STP (shielded twisted pair)</dt><dd>Adds foil or braided metal around the pairs. Better near motors, power lines and factory machines, but thicker, stiffer and pricier, and the shield must be grounded properly to work.</dd></div>
+          <div class="term"><dt>Reading the label: X/YTP</dt><dd>The first letter is the shield around the whole cable, the second is the shield on each pair. U = none, F = foil, S = braid. So <strong>U/UTP</strong> has no shielding, <strong>F/UTP</strong> has one foil wrap, and <strong>S/FTP</strong> has a braid outside plus foil on every pair.</dd></div>
+        </dl>
+
+        <h3 class="subhead reveal" id="cat-heading">Categories: Cat 5 to Cat 8</h3>
+        <p class="text reveal">
+          A cable's <dfn>category</dfn> is a performance grade. Higher categories handle higher frequencies (in MHz),
+          which allows faster speeds. Every category is backwards compatible, so a Cat 6 cable works fine with a
+          100&nbsp;Mbps device.
+        </p>
+        <div class="table-wrap reveal" role="region" aria-labelledby="cat-caption" tabindex="0">
+          <table>
+            <caption id="cat-caption">Twisted pair categories compared</caption>
+            <thead>
+              <tr><th scope="col">Category</th><th scope="col">Top speed</th><th scope="col">Max distance</th><th scope="col">Frequency</th><th scope="col">Shielding</th><th scope="col">Where you'll find it</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Cat 5</th><td>100 Mbps</td><td>100 m</td><td>100 MHz</td><td>UTP</td><td>Old installs only; no longer recognised for new cabling</td></tr>
+              <tr><th scope="row">Cat 5e</th><td>1 Gbps (2.5 Gbps with 2.5GBASE-T)</td><td>100 m</td><td>100 MHz</td><td>UTP</td><td>Homes and older offices</td></tr>
+              <tr><th scope="row">Cat 6</th><td>1 Gbps, or 10 Gbps up to 55 m</td><td>100 m</td><td>250 MHz</td><td>UTP or shielded</td><td>Offices and schools; a common minimum today</td></tr>
+              <tr><th scope="row">Cat 6a</th><td>10 Gbps</td><td>100 m</td><td>500 MHz</td><td>Often F/UTP</td><td>New buildings, Wi-Fi access points, future-proofing</td></tr>
+              <tr><th scope="row">Cat 7</th><td>10 Gbps</td><td>100 m</td><td>600 MHz</td><td>S/FTP</td><td>Rare: an ISO standard, not a TIA one, meant for GG45 or TERA connectors rather than RJ-45</td></tr>
+              <tr><th scope="row">Cat 8</th><td>25 or 40 Gbps</td><td>30 m</td><td>2,000 MHz</td><td>S/FTP or F/FTP</td><td>Data centres: short switch-to-server links</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="fine reveal">
+          The 100&nbsp;m limit is the whole channel: up to 90&nbsp;m of cable in the walls plus up to 10&nbsp;m of patch
+          cords at the ends. Past that, attenuation and delay make the signal unreliable.
+        </p>
+
+        <h3 class="subhead reveal">Ethernet over copper: the IEEE 802.3 standards</h3>
+        <p class="text reveal">
+          Ethernet is defined by the <dfn>IEEE 802.3</dfn> family of standards. The names follow a pattern:
+          <strong>1000BASE-T</strong> means 1000&nbsp;Mbps, <strong>BASE</strong>band signalling (one signal on the wire
+          at a time), over <strong>T</strong>wisted pair.
+        </p>
+        <div class="table-wrap reveal" role="region" aria-labelledby="eth-caption" tabindex="0">
+          <table>
+            <caption id="eth-caption">Copper Ethernet standards</caption>
+            <thead>
+              <tr><th scope="col">Standard</th><th scope="col">Nickname</th><th scope="col">Speed</th><th scope="col">Pairs used</th><th scope="col">Minimum cable</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">10BASE-T</th><td>Ethernet</td><td>10 Mbps</td><td>2 (pins 1, 2, 3, 6)</td><td>Cat 3</td></tr>
+              <tr><th scope="row">100BASE-TX</th><td>Fast Ethernet</td><td>100 Mbps</td><td>2 (pins 1, 2, 3, 6)</td><td>Cat 5</td></tr>
+              <tr><th scope="row">1000BASE-T</th><td>Gigabit Ethernet</td><td>1 Gbps</td><td>All 4, both directions at once</td><td>Cat 5e</td></tr>
+              <tr><th scope="row">2.5GBASE-T / 5GBASE-T</th><td>Multi-gig</td><td>2.5 / 5 Gbps</td><td>All 4</td><td>Cat 5e (Cat 6 recommended for 5 Gbps)</td></tr>
+              <tr><th scope="row">10GBASE-T</th><td>10 Gigabit</td><td>10 Gbps</td><td>All 4</td><td>Cat 6a (Cat 6 to 55 m)</td></tr>
+              <tr><th scope="row">25GBASE-T / 40GBASE-T</th><td>Data centre</td><td>25 / 40 Gbps</td><td>All 4</td><td>Cat 8 (30 m)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="subhead reveal">Power over Ethernet (PoE)</h3>
+        <p class="text reveal">
+          Twisted pair can carry electricity as well as data, so one cable can run a security camera, a desk phone or a
+          Wi-Fi access point with no power outlet nearby.
+        </p>
+        <ul id="poe" class="reveal-group" role="list">
+          <li class="poe-step"><span class="poe-watts">15.4 W</span><span class="poe-label"><strong>PoE</strong>, IEEE 802.3af: phones, simple cameras</span></li>
+          <li class="poe-step"><span class="poe-watts">30 W</span><span class="poe-label"><strong>PoE+</strong>, IEEE 802.3at: Wi-Fi access points, pan-tilt cameras</span></li>
+          <li class="poe-step"><span class="poe-watts">60–90 W</span><span class="poe-label"><strong>PoE++</strong>, IEEE 802.3bt: screens, lighting, small computers</span></li>
+        </ul>
+        <p class="fine reveal">These are what the switch sends. The device gets a little less, because some power turns to heat in the cable.</p>
+
+        <h3 class="subhead reveal">Details installers care about</h3>
+        <dl class="terms reveal-group">
+          <div class="term"><dt>Solid vs stranded</dt><dd><strong>Solid</strong> copper (one thick wire per conductor) travels further with less loss and goes inside walls. <strong>Stranded</strong> (many thin wires twisted together) bends without breaking and is used for patch cables.</dd></div>
+          <div class="term"><dt>Fire ratings</dt><dd>Building codes decide the jacket. <strong>CMP (plenum)</strong> is for air-handling spaces above ceilings, <strong>CMR (riser)</strong> runs between floors, and <strong>CM</strong> is general use. <strong>LSZH</strong> (low smoke, zero halogen) gives off less toxic smoke if it burns.</dd></div>
+          <div class="term"><dt>Testing</dt><dd>A cable tester checks every pin is wired correctly. Certification testers measure attenuation and crosstalk to prove a run meets its category.</dd></div>
+        </dl>
+
+        <h3 class="subhead reveal">Best uses for twisted pair, and why</h3>
+        <ul class="uses reveal-group" role="list">
+          <li class="use"><h4 class="use-title">Desktops, consoles and TVs</h4><p><strong>Speed and cost:</strong> 1 to 10&nbsp;Gbps for a few dollars a metre, and steadier than Wi-Fi. <strong>Interference:</strong> keep runs under 100&nbsp;m and away from power cables.</p></li>
+          <li class="use"><h4 class="use-title">Wi-Fi access points and cameras</h4><p><strong>Cost:</strong> PoE sends data and power down one cable, so devices go on ceilings and poles with no electrician. <strong>Speed:</strong> pick Cat 6a, because new access points can pass 1&nbsp;Gbps.</p></li>
+          <li class="use"><h4 class="use-title">Short links inside a server rack</h4><p><strong>Cost:</strong> Cat 6a or Cat 8 is cheaper than fiber for runs of a few metres. <strong>Limit:</strong> Cat 8 only reaches 30&nbsp;m, so longer links use fiber.</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ================= RJ-45 AND WIRING ================= -->
+    <section class="room room--copper room--tint" id="wiring" aria-labelledby="wiring-title">
+      <div class="run run--copper" aria-hidden="true"></div>
+      <div class="wrap" data-mark="046 m">
+        <header class="intro intro--wide reveal">
+          <h2 class="title" id="wiring-title">The RJ-45 plug and the T568 wiring standards</h2>
+          <p class="lead">
+            The clear plastic plug on an Ethernet cable is an <dfn>RJ-45</dfn> (technically an 8P8C: eight positions,
+            eight contacts). Which wire goes into which pin is set by one of two standards from TIA-568:
+            <strong>T568A</strong> or <strong>T568B</strong>.
+          </p>
+        </header>
+
+        <p class="fine reveal">How to count the pins: hold the plug with the clip facing away from you and the gold contacts facing you. Pin 1 is on the left.</p>
+
+        <div id="wiring-pair" class="reveal-group">
+          <figure class="card pinout">
+            <figcaption class="pinout-title">T568A</figcaption>
+            <ol class="pins" role="list">
+              <li class="pin"><span class="wire wire--striped" style="--wire: #2f9e44"></span><span class="pin-n">1</span>White/green</li>
+              <li class="pin"><span class="wire" style="--wire: #2f9e44"></span><span class="pin-n">2</span>Green</li>
+              <li class="pin"><span class="wire wire--striped" style="--wire: #e8742a"></span><span class="pin-n">3</span>White/orange</li>
+              <li class="pin"><span class="wire" style="--wire: #1c6dd0"></span><span class="pin-n">4</span>Blue</li>
+              <li class="pin"><span class="wire wire--striped" style="--wire: #1c6dd0"></span><span class="pin-n">5</span>White/blue</li>
+              <li class="pin"><span class="wire" style="--wire: #e8742a"></span><span class="pin-n">6</span>Orange</li>
+              <li class="pin"><span class="wire wire--striped" style="--wire: #8b5a2b"></span><span class="pin-n">7</span>White/brown</li>
+              <li class="pin"><span class="wire" style="--wire: #8b5a2b"></span><span class="pin-n">8</span>Brown</li>
+            </ol>
+          </figure>
+          <figure class="card pinout">
+            <figcaption class="pinout-title">T568B</figcaption>
+            <ol class="pins" role="list">
+              <li class="pin pin--swapped"><span class="wire wire--striped" style="--wire: #e8742a"></span><span class="pin-n">1</span>White/orange <span class="swap-note">swapped</span></li>
+              <li class="pin pin--swapped"><span class="wire" style="--wire: #e8742a"></span><span class="pin-n">2</span>Orange <span class="swap-note">swapped</span></li>
+              <li class="pin pin--swapped"><span class="wire wire--striped" style="--wire: #2f9e44"></span><span class="pin-n">3</span>White/green <span class="swap-note">swapped</span></li>
+              <li class="pin"><span class="wire" style="--wire: #1c6dd0"></span><span class="pin-n">4</span>Blue</li>
+              <li class="pin"><span class="wire wire--striped" style="--wire: #1c6dd0"></span><span class="pin-n">5</span>White/blue</li>
+              <li class="pin pin--swapped"><span class="wire" style="--wire: #2f9e44"></span><span class="pin-n">6</span>Green <span class="swap-note">swapped</span></li>
+              <li class="pin"><span class="wire wire--striped" style="--wire: #8b5a2b"></span><span class="pin-n">7</span>White/brown</li>
+              <li class="pin"><span class="wire" style="--wire: #8b5a2b"></span><span class="pin-n">8</span>Brown</li>
+            </ol>
+          </figure>
+        </div>
+        <p class="fine reveal">The only difference: the <strong>orange and green pairs swap places</strong> (pins 1, 2, 3 and 6). Blue and brown never move.</p>
+
+        <dl class="terms reveal-group">
+          <div class="term"><dt>Straight-through cable</dt><dd>The same standard on both ends (A–A or B–B). Connects different kinds of devices, like a computer to a switch. Almost every cable you buy is this.</dd></div>
+          <div class="term"><dt>Crossover cable</dt><dd>T568A on one end, T568B on the other, so one device's transmit wires reach the other's receive wires. Used to connect two of the same device, like PC to PC.</dd></div>
+          <div class="term"><dt>Auto-MDIX</dt><dd>Modern network cards and switches detect the wiring and swap transmit and receive themselves, so crossover cables are rarely needed today.</dd></div>
+          <div class="term"><dt>Which one to use?</dt><dd>TIA-568 recommends T568A, which is common in homes and government buildings; T568B is widespread in businesses. Either works, as long as both ends of a straight-through cable match.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- ================= COAX ================= -->
+    <section class="room room--coax" id="coax" aria-labelledby="coax-title">
+      <div class="run run--coax" aria-hidden="true"></div>
+      <div class="wrap" data-mark="055 m">
+        <div class="split">
+          <header class="intro reveal">
+            <h2 class="title" id="coax-title">Coaxial cable: one wire, many layers</h2>
+            <p class="lead">
+              <dfn>Coax</dfn> has a single copper wire in the centre, wrapped in layers that share the same centre line
+              (that's what "co-axial" means). The signal travels on the centre conductor, and the metal shield around it
+              keeps interference out and the signal in.
+            </p>
+            <p class="lead">It is the cable behind cable TV, satellite dishes and most cable internet modems.</p>
+          </header>
+
+          <figure class="card xsec reveal">
+            <svg class="xsec-art" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+              <circle cx="100" cy="100" r="96" fill="#1f2733" />
+              <circle cx="100" cy="100" r="80" fill="#a9b1bb" />
+              <circle cx="100" cy="100" r="80" fill="none" stroke="#7d8692" stroke-width="6" stroke-dasharray="3 4" />
+              <circle cx="100" cy="100" r="66" fill="#f4f1ea" />
+              <circle cx="100" cy="100" r="16" fill="#c4722e" />
+            </svg>
+            <figcaption class="card-label">Coax, cut open</figcaption>
+            <ol class="key" role="list">
+              <li><span class="dot" style="--dot: #c4722e"></span><strong>Centre conductor:</strong> solid copper (or copper-clad steel) that carries the signal</li>
+              <li><span class="dot" style="--dot: #f4f1ea"></span><strong>Dielectric:</strong> plastic foam that keeps the conductor exactly centred</li>
+              <li><span class="dot" style="--dot: #a9b1bb"></span><strong>Shield:</strong> aluminium foil and braided metal; blocks EMI and carries the return current</li>
+              <li><span class="dot" style="--dot: #1f2733"></span><strong>Jacket:</strong> tough outer plastic, often rated for outdoor use</li>
+            </ol>
+          </figure>
+        </div>
+
+        <h3 class="subhead reveal">Common types</h3>
+        <div class="table-wrap reveal" role="region" aria-labelledby="coax-caption" tabindex="0">
+          <table>
+            <caption id="coax-caption">Coaxial cable types</caption>
+            <thead>
+              <tr><th scope="col">Type</th><th scope="col">Impedance</th><th scope="col">Typical connector</th><th scope="col">Used for</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">RG-6</th><td>75 Ω</td><td>F-type (screw-on)</td><td>Cable internet, cable TV, satellite: today's standard</td></tr>
+              <tr><th scope="row">RG-59</th><td>75 Ω</td><td>BNC or F-type</td><td>Older analogue security cameras and short TV runs</td></tr>
+              <tr><th scope="row">RG-58</th><td>50 Ω</td><td>BNC</td><td>Radio equipment and early "Thinnet" Ethernet (10BASE2)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="fine reveal">
+          <strong>Impedance</strong> (measured in ohms, Ω) has to match the equipment, or part of the signal reflects back
+          down the cable. Video and cable internet use 75&nbsp;Ω; radios and antennas usually use 50&nbsp;Ω.
+        </p>
+
+        <h3 class="subhead reveal">Connectors</h3>
+        <dl class="terms reveal-group">
+          <div class="term"><dt>F-type</dt><dd>Screws onto the back of modems, TVs and wall plates. The centre conductor itself acts as the pin.</dd></div>
+          <div class="term"><dt>BNC</dt><dd>Push and twist to lock (a bayonet). Used on CCTV, test equipment and old Ethernet.</dd></div>
+          <div class="term"><dt>N-type</dt><dd>Larger, weatherproof screw connector for outdoor antennas and radio links.</dd></div>
+        </dl>
+
+        <h3 class="subhead reveal">Coax and the internet</h3>
+        <p class="text reveal">
+          Cable internet uses the <dfn>DOCSIS</dfn> standard to send data over the same coax as TV. DOCSIS 3.1 allows up to
+          about 10&nbsp;Gbps downstream in theory, though real plans are much lower. Most cable networks are
+          <strong>hybrid fiber-coax</strong>: fiber runs to your neighbourhood, and coax covers the last stretch into your home.
+          Coax was also the first Ethernet medium: 10BASE5 "Thicknet" reached 500&nbsp;m and 10BASE2 "Thinnet" reached
+          185&nbsp;m, both at just 10&nbsp;Mbps.
+        </p>
+
+        <h3 class="subhead reveal">Best uses for coax, and why</h3>
+        <ul class="uses reveal-group" role="list">
+          <li class="use"><h4 class="use-title">Cable internet into a home</h4><p><strong>Cost:</strong> the coax is already in the walls, so the provider avoids digging. <strong>Interference:</strong> strong shielding keeps the signal clean on long outdoor runs.</p></li>
+          <li class="use"><h4 class="use-title">TV and satellite dishes</h4><p><strong>Speed:</strong> coax carries a wide range of frequencies at once, so hundreds of channels share one cable. RG-6 handles satellite frequencies well.</p></li>
+          <li class="use"><h4 class="use-title">Antennas and security cameras</h4><p><strong>Interference:</strong> the shield protects weak radio and video signals from EMI. <strong>Trade-off:</strong> thicker and stiffer than twisted pair, and not used for modern LAN cabling.</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ================= INTERFERENCE ================= -->
+    <section class="room room--noise room--tint" id="interference" aria-labelledby="interference-title">
+      <div class="run run--noise" aria-hidden="true"></div>
+      <div class="wrap" data-mark="064 m">
+        <header class="intro intro--wide reveal">
+          <h2 class="title" id="interference-title">Noise: what goes wrong on a wire</h2>
+          <p class="lead">
+            Every signal gets weaker and picks up noise as it travels. Copper suffers most, because any electrical field
+            nearby can push current into it. The Physical Layer's job is to deliver bits that can still be read at the
+            other end. These are the main enemies.
+          </p>
+        </header>
+
+        <div class="table-wrap reveal" role="region" aria-labelledby="int-caption" tabindex="0">
+          <table>
+            <caption id="int-caption">Types of interference and signal loss</caption>
+            <thead>
+              <tr><th scope="col">Problem</th><th scope="col">What it is</th><th scope="col">Common causes</th><th scope="col">Hurts most</th><th scope="col">How to fix it</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">EMI (electromagnetic interference)</th><td>Electrical noise from nearby equipment pushes unwanted current into copper</td><td>Motors, power cables, fluorescent lights, elevators</td><td>Unshielded copper</td><td>Shielded cable, distance from power lines, or fiber</td></tr>
+              <tr><th scope="row">RFI (radio frequency interference)</th><td>EMI from radio-frequency sources</td><td>Radio transmitters, microwave ovens (2.4 GHz), cordless phones</td><td>Wi-Fi and copper</td><td>Change Wi-Fi channel or band, shielding, fiber</td></tr>
+              <tr><th scope="row">Crosstalk</th><td>The signal from one pair leaks into a neighbouring pair</td><td>Untwisted wire at connectors, pairs twisted at the same rate, tightly bundled cables</td><td>Twisted pair</td><td>Different twist rates, keep twists up to the plug, splines, higher-category cable</td></tr>
+              <tr><th scope="row">Attenuation</th><td>The signal gets weaker the further it travels, measured in decibels (dB)</td><td>Long runs, thin wire, high frequencies, walls (for radio)</td><td>Everything; copper and Wi-Fi most</td><td>Stay within distance limits, better cable or fiber, more access points</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <dl class="terms reveal-group">
+          <div class="term"><dt>NEXT and FEXT</dt><dd>Near-end crosstalk is measured at the same end as the transmitter, where the signal is strongest; far-end crosstalk at the opposite end. Testers check both.</dd></div>
+          <div class="term"><dt>Alien crosstalk</dt><dd>Leakage between separate cables bundled together. It matters most at 10&nbsp;Gbps, which is one reason Cat 6a is thicker or shielded.</dd></div>
+          <div class="term"><dt>Decibels</dt><dd>A logarithmic scale: every 3&nbsp;dB of loss roughly halves the signal's power, and 10&nbsp;dB cuts it to a tenth.</dd></div>
+        </dl>
+
+        <h3 class="subhead reveal">Which media shrug off noise best</h3>
+        <!-- From most exposed to immune; each step's bar is longer -->
+        <ol id="ladder" class="reveal-group" role="list">
+          <li class="rung" style="--score: 1"><span class="rung-name">Wireless</span><span class="rung-note">Most exposed: shares the open air with everything</span></li>
+          <li class="rung" style="--score: 2"><span class="rung-name">UTP</span><span class="rung-note">Twisting cancels most noise</span></li>
+          <li class="rung" style="--score: 3"><span class="rung-name">STP</span><span class="rung-note">Twisting plus a metal shield</span></li>
+          <li class="rung" style="--score: 4"><span class="rung-name">Coax</span><span class="rung-note">A full shield around one centred conductor</span></li>
+          <li class="rung" style="--score: 5"><span class="rung-name">Fiber</span><span class="rung-note">Immune: light isn't affected by electrical noise</span></li>
+        </ol>
+        <p class="fine reveal">So when the noise can't be avoided, the fix is to stop using electricity. Which is where the cable turns to glass.</p>
+      </div>
+    </section>
+
+    <!-- ================= FIBER (dark room) ================= -->
+    <section class="room room--fiber" id="fiber" aria-labelledby="fiber-title">
+      <div class="run run--fiber" aria-hidden="true"></div>
+      <div class="wrap" data-mark="073 m">
+        <div class="split">
+          <header class="intro reveal">
+            <h2 class="title" id="fiber-title">Fiber optic: data as pulses of light</h2>
+            <p class="lead">
+              A fiber optic cable sends bits as flashes of light through a strand of glass thinner than a human hair.
+              Light on means 1, light off means 0 (faster links use several brightness levels per pulse). It is the
+              fastest, longest-reaching medium there is, and it carries the internet between cities and continents.
+            </p>
+          </header>
+
+          <figure class="card card--dark xsec reveal">
+            <svg class="xsec-art" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+              <circle cx="100" cy="100" r="96" fill="#f2c94c" />
+              <circle cx="100" cy="100" r="84" fill="#e9e4d6" />
+              <circle cx="100" cy="100" r="70" fill="#3f6ad8" />
+              <circle cx="100" cy="100" r="56" fill="#a8dcf0" />
+              <circle cx="100" cy="100" r="12" fill="#ffffff" />
+            </svg>
+            <figcaption class="card-label">A fiber strand, end-on (not to scale)</figcaption>
+            <ol class="key" role="list">
+              <li><span class="dot" style="--dot: #ffffff"></span><strong>Core:</strong> ultra-pure glass that carries the light (9&nbsp;µm single-mode, 50&nbsp;µm multimode)</li>
+              <li><span class="dot" style="--dot: #a8dcf0"></span><strong>Cladding:</strong> glass that bends light back into the core (125&nbsp;µm across)</li>
+              <li><span class="dot" style="--dot: #3f6ad8"></span><strong>Coating:</strong> plastic that protects the glass from scratches and moisture</li>
+              <li><span class="dot" style="--dot: #e9e4d6"></span><strong>Strength fibres:</strong> aramid yarn (the material in Kevlar) that takes the pulling strain</li>
+              <li><span class="dot" style="--dot: #f2c94c"></span><strong>Jacket:</strong> colour-coded outer layer (yellow means single-mode)</li>
+            </ol>
+          </figure>
+        </div>
+
+        <h3 class="subhead reveal">How light stays inside the glass</h3>
+        <div class="split">
+          <p class="text reveal">
+            The core and the cladding are both glass, but light travels slightly slower in the core. When light inside the
+            core hits the boundary at a shallow angle, it can't escape and reflects back in. This is
+            <dfn>total internal reflection</dfn>, and it lets light zig-zag along kilometres of fiber, even around gentle
+            bends. In glass, light travels at about 200,000&nbsp;km per second, roughly two-thirds of its speed in a vacuum.
+          </p>
+          <!-- Light bouncing down the core (decorative diagram, explained by the paragraph beside it) -->
+          <svg id="tir" class="reveal" viewBox="0 0 480 120" aria-hidden="true" focusable="false">
+            <rect x="0" y="10" width="480" height="100" rx="8" class="tir-cladding" />
+            <rect x="0" y="35" width="480" height="50" class="tir-core" />
+            <path class="tir-ray" pathLength="1" d="M0 60L50 36L130 84L210 36L290 84L370 36L450 84L480 72" />
+          </svg>
+        </div>
+
+        <h3 class="subhead reveal">Single-mode vs multimode</h3>
+        <!-- Light paths in each kind of fiber (the table below gives the same facts in words) -->
+        <figure class="card card--dark reveal" id="modes">
+          <svg id="modes-art" viewBox="0 0 480 190" aria-hidden="true" focusable="false">
+            <text class="modes-label" x="0" y="14">Single-mode: tiny core, one path</text>
+            <rect class="modes-clad" x="0" y="26" width="480" height="52" rx="26" />
+            <rect class="modes-core" x="0" y="47" width="480" height="10" />
+            <path class="modes-ray" d="M0 52H480" />
+            <text class="modes-label" x="0" y="112">Multimode: wide core, many paths that arrive at different times</text>
+            <rect class="modes-clad" x="0" y="124" width="480" height="60" rx="30" />
+            <rect class="modes-core" x="0" y="134" width="480" height="40" />
+            <path class="modes-ray" d="M0 154L40 136L110 172L180 136L250 172L320 136L390 172L460 136L480 145" />
+            <path class="modes-ray modes-ray--b" d="M0 154L70 138L180 170L290 138L400 170L480 147" />
+          </svg>
+        </figure>
+        <div class="table-wrap reveal" role="region" aria-labelledby="mode-caption" tabindex="0">
+          <table>
+            <caption id="mode-caption">The two kinds of fiber</caption>
+            <thead>
+              <tr><th scope="col">Feature</th><th scope="col">Single-mode (OS1, OS2)</th><th scope="col">Multimode (OM1 to OM5)</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Core size</th><td>About 9 µm</td><td>50 or 62.5 µm</td></tr>
+              <tr><th scope="row">Light source</th><td>Lasers, at 1310 or 1550 nm</td><td>LEDs or VCSEL lasers, at 850 nm</td></tr>
+              <tr><th scope="row">How light travels</th><td>One straight path (one "mode"), so pulses stay sharp</td><td>Many paths that arrive at slightly different times, smearing pulses over distance</td></tr>
+              <tr><th scope="row">Distance at 10 Gbps</th><td>10 km (10GBASE-LR), 40 km or more with other optics</td><td>300 m on OM3, 400 m on OM4 (10GBASE-SR)</td></tr>
+              <tr><th scope="row">Jacket colour</th><td>Yellow</td><td>Orange (OM1, OM2), aqua (OM3, OM4), lime green (OM5)</td></tr>
+              <tr><th scope="row">Cost</th><td>Cheaper cable, pricier optics</td><td>Cheaper optics, best for short runs</td></tr>
+              <tr><th scope="row">Used for</th><td>Internet backbones, between buildings, undersea cables, fiber to the home</td><td>Inside data centres and buildings</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="subhead reveal">Connectors</h3>
+        <dl class="terms reveal-group">
+          <div class="term"><dt>LC</dt><dd>Small square latch connector, usually in pairs (one fiber sends, one receives). The most common today.</dd></div>
+          <div class="term"><dt>SC</dt><dd>Larger square push-pull connector. Common in fiber-to-the-home equipment.</dd></div>
+          <div class="term"><dt>ST</dt><dd>Round bayonet that twists to lock. Older networks.</dd></div>
+          <div class="term"><dt>MPO / MTP</dt><dd>One connector holding 12 or more fibers at once, for 40 and 100&nbsp;Gbps links in data centres.</dd></div>
+        </dl>
+
+        <h3 class="subhead reveal">Strengths and weaknesses</h3>
+        <div class="split split--even">
+          <ul class="ticks reveal-group" role="list" aria-label="Strengths">
+            <li><strong>Immune to EMI and RFI:</strong> light isn't affected by electrical noise, so fiber can run beside power lines, motors and MRI machines.</li>
+            <li><strong>Huge bandwidth over distance:</strong> attenuation is tiny, so links run for kilometres without boosting.</li>
+            <li><strong>No electricity:</strong> safe in lightning-prone sites, and no ground loops between buildings.</li>
+            <li><strong>Hard to tap:</strong> it gives off no signal to listen in on.</li>
+          </ul>
+          <ul class="ticks ticks--minus reveal-group" role="list" aria-label="Weaknesses">
+            <li><strong>Cost:</strong> the optics (transceivers) and the installation cost more than copper.</li>
+            <li><strong>Fragile:</strong> glass breaks if bent too tightly; every cable has a minimum bend radius.</li>
+            <li><strong>Special tools:</strong> joining fibers needs a fusion splicer, not just a crimper.</li>
+            <li><strong>No power:</strong> unlike PoE, fiber can't power the device at the other end.</li>
+          </ul>
+        </div>
+
+        <h3 class="subhead reveal">Best uses for fiber, and why</h3>
+        <ul class="uses reveal-group" role="list">
+          <li class="use"><h4 class="use-title">Backbones between buildings and floors</h4><p><strong>Distance:</strong> runs far past copper's 100&nbsp;m. <strong>Interference:</strong> it carries no electricity, so lightning and ground differences between buildings can't travel along it.</p></li>
+          <li class="use"><h4 class="use-title">Internet providers and undersea cables</h4><p><strong>Speed:</strong> single-mode fiber carries enormous bandwidth across hundreds of kilometres with amplifiers. Undersea fiber carries almost all data between continents.</p></li>
+          <li class="use"><h4 class="use-title">Data centres, hospitals and factories</h4><p><strong>Speed and interference:</strong> top speeds, plus complete immunity to noise from heavy machinery and medical equipment. <strong>Cost:</strong> worth it where downtime costs more than the optics.</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ================= WIRELESS ================= -->
+    <section class="room room--air" id="wireless" aria-labelledby="wireless-title">
+      <div class="run run--air" aria-hidden="true"></div>
+      <div class="wrap" data-mark="086 m">
+        <div class="split">
+          <header class="intro reveal">
+            <h2 class="title" id="wireless-title">Wireless: the air is the medium</h2>
+            <p class="lead">
+              Here the cable ends at an antenna. Wi-Fi sends bits on <dfn>radio waves</dfn>: the transmitter changes a wave's
+              amplitude, frequency or phase in patterns that stand for groups of bits, which is called
+              <dfn>modulation</dfn>. Wi-Fi is defined by the <dfn>IEEE 802.11</dfn> family of standards.
+            </p>
+          </header>
+          <figure class="card reveal" id="qam-card">
+            <figcaption class="card-label">Packing more bits into each wave</figcaption>
+            <dl class="anatomy">
+              <div><dt>Wi-Fi 5: 256-QAM</dt><dd>8 bits per symbol</dd></div>
+              <div><dt>Wi-Fi 6: 1024-QAM</dt><dd>10 bits per symbol</dd></div>
+              <div><dt>Wi-Fi 7: 4096-QAM</dt><dd>12 bits per symbol</dd></div>
+            </dl>
+            <p class="card-foot">QAM (quadrature amplitude modulation) changes both amplitude and phase. More bits per symbol means more speed, but it needs a very clean, strong signal, so it only works close to the router.</p>
+          </figure>
+        </div>
+
+        <h3 class="subhead reveal">How Wi-Fi shares the air</h3>
+        <p class="text reveal">
+          On a switched Ethernet cable, each device has its own link. On Wi-Fi, everything on a channel shares the same
+          airwaves. It is <strong>half-duplex</strong>: on one channel, only one device transmits at a time. To avoid
+          collisions, devices use <dfn>CSMA/CA</dfn> (carrier-sense multiple access with collision avoidance): listen first,
+          wait for a quiet moment, then send. Each new device on the channel slices the time a little thinner. Wi-Fi also
+          splits each channel into many small sub-carriers (<dfn>OFDM</dfn>), so a burst of interference only spoils part
+          of the signal.
+        </p>
+
+        <h3 class="subhead reveal">The three Wi-Fi bands</h3>
+        <div class="table-wrap reveal" role="region" aria-labelledby="band-caption" tabindex="0">
+          <table>
+            <caption id="band-caption">Wi-Fi frequency bands</caption>
+            <thead>
+              <tr><th scope="col">Band</th><th scope="col">Range</th><th scope="col">Speed</th><th scope="col">Interference</th><th scope="col">Notes</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">2.4 GHz</th><td>Longest, best through walls</td><td>Slowest</td><td>Highest: microwaves, Bluetooth, neighbours</td><td>Only 3 channels that don't overlap (1, 6 and 11 in North America)</td></tr>
+              <tr><th scope="row">5 GHz</th><td>Medium</td><td>Fast</td><td>Lower</td><td>Many more channels; walls weaken it more</td></tr>
+              <tr><th scope="row">6 GHz</th><td>Shortest</td><td>Fastest</td><td>Lowest: only Wi-Fi 6E and 7 devices use it</td><td>The most open spectrum, with room for 320 MHz channels</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="fine reveal">Higher frequencies carry more data but fade faster with distance and are absorbed more by walls: another form of attenuation.</p>
+
+        <h3 class="subhead reveal">Wi-Fi generations</h3>
+        <div class="table-wrap reveal" role="region" aria-labelledby="gen-caption" tabindex="0">
+          <table>
+            <caption id="gen-caption">Wi-Fi generations and their IEEE names</caption>
+            <thead>
+              <tr><th scope="col">Name</th><th scope="col">IEEE standard</th><th scope="col">Bands</th><th scope="col">Max theoretical speed</th><th scope="col">Big change</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Wi-Fi 4</th><td>802.11n</td><td>2.4 + 5 GHz</td><td>600 Mbps</td><td>MIMO: several antennas at once</td></tr>
+              <tr><th scope="row">Wi-Fi 5</th><td>802.11ac</td><td>5 GHz</td><td>About 3.5 Gbps</td><td>Wider channels, 256-QAM</td></tr>
+              <tr><th scope="row">Wi-Fi 6</th><td>802.11ax</td><td>2.4 + 5 GHz</td><td>9.6 Gbps</td><td>OFDMA: serves many devices at once, 1024-QAM</td></tr>
+              <tr><th scope="row">Wi-Fi 6E</th><td>802.11ax</td><td>2.4 + 5 + 6 GHz</td><td>9.6 Gbps</td><td>Adds the 6 GHz band</td></tr>
+              <tr><th scope="row">Wi-Fi 7</th><td>802.11be</td><td>2.4 + 5 + 6 GHz</td><td>About 46 Gbps</td><td>320 MHz channels, 4096-QAM, Multi-Link Operation (several bands at once)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="fine reveal">
+          Theoretical speeds assume perfect conditions and the most antennas. Real throughput is usually a fraction of that.
+          The next generation, Wi-Fi 8 (802.11bn), is still being developed.
+        </p>
+
+        <h3 class="subhead reveal">Other wireless at Layer 1</h3>
+        <dl class="terms reveal-group">
+          <div class="term"><dt>Bluetooth</dt><dd>Short-range 2.4 GHz radio for headphones, keyboards and watches, usually within about 10&nbsp;m.</dd></div>
+          <div class="term"><dt>Cellular (4G LTE, 5G)</dt><dd>Licensed radio spectrum run by phone carriers, covering kilometres from each tower.</dd></div>
+          <div class="term"><dt>Satellite</dt><dd>Low-Earth-orbit satellites now give remote areas broadband with much lower delay than older satellites far above.</dd></div>
+          <div class="term"><dt>Point-to-point microwave</dt><dd>Two dish antennas aimed at each other link buildings or mountain sites kilometres apart, with a clear line of sight.</dd></div>
+        </dl>
+
+        <h3 class="subhead reveal">So why not use Wi-Fi for everything?</h3>
+        <ul class="ticks ticks--minus reveal-group" role="list">
+          <li><strong>Shared airtime:</strong> every device on a channel takes turns, so speed drops as more people join.</li>
+          <li><strong>Interference:</strong> neighbouring networks, microwaves and Bluetooth crowd the same frequencies.</li>
+          <li><strong>Walls and distance:</strong> concrete, brick, metal and water absorb the signal.</li>
+          <li><strong>Latency and jitter:</strong> waiting for quiet airtime adds delay that changes moment to moment, which hurts gaming and video calls.</li>
+          <li><strong>Security:</strong> anyone in range can pick up the signal, so strong encryption (WPA3) is essential.</li>
+          <li><strong>Wi-Fi still needs cables:</strong> every access point connects back to the network over twisted pair or fiber.</li>
+        </ul>
+
+        <h3 class="subhead reveal">Best uses for wireless, and why</h3>
+        <ul class="uses reveal-group" role="list">
+          <li class="use"><h4 class="use-title">Phones, laptops and tablets</h4><p><strong>Cost and convenience:</strong> people move, and there's nowhere to plug a cable into a phone. Mobility beats raw speed here.</p></li>
+          <li class="use"><h4 class="use-title">Buildings you can't drill into</h4><p><strong>Cost:</strong> in historic or rented spaces, a few cabled access points cover whole floors. <strong>Interference:</strong> thick walls absorb signal, so plan more access points.</p></li>
+          <li class="use"><h4 class="use-title">Smart sensors (the Internet of Things)</h4><p><strong>Cost:</strong> hundreds of small, low-data devices spread over a big area, where wiring each one would cost more than the device. <strong>Speed:</strong> they need very little.</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ================= NIC AND HARDWARE ================= -->
+    <section class="room room--tint" id="hardware" aria-labelledby="hardware-title">
+      <div class="run run--end" aria-hidden="true"></div>
+      <div class="wrap" data-mark="100 m">
+        <div class="split">
+          <header class="intro reveal">
+            <h2 class="title" id="hardware-title">The end of the run: the network card</h2>
+            <p class="lead">
+              Every run ends at a <dfn>network interface card</dfn> (NIC): the part of a device that actually touches the
+              medium. It turns the computer's data into electrical, light or radio signals on the way out, and back into
+              bits on the way in. Today it is usually built into the motherboard, but it can also be a plug-in card or a
+              USB adapter.
+            </p>
+          </header>
+          <figure class="card reveal" id="mac-card">
+            <figcaption class="card-label">A MAC address, decoded</figcaption>
+            <p id="mac"><span id="mac-oui">00:1A:2B</span>:<span id="mac-dev">3C:4D:5E</span></p>
+            <dl class="anatomy">
+              <div><dt>First 24 bits (OUI)</dt><dd>Identifies the manufacturer; assigned by the IEEE</dd></div>
+              <div><dt>Last 24 bits</dt><dd>The unique number the maker gives this card</dd></div>
+              <div><dt>Length</dt><dd>48 bits, written as 12 hex digits</dd></div>
+              <div><dt>Also written</dt><dd><code>00-1A-2B-3C-4D-5E</code> or <code>001A.2B3C.4D5E</code></dd></div>
+              <div><dt>Also called</dt><dd>Physical, hardware or burned-in address (BIA)</dd></div>
+            </dl>
+            <p class="card-foot">An example address. The MAC address itself belongs to Layer 2, the Data Link Layer.</p>
+          </figure>
+        </div>
+
+        <h3 class="subhead reveal">What a NIC does, step by step</h3>
+        <ol id="nic-steps" class="reveal-group" role="list">
+          <li class="nic-step"><strong>Receives a frame</strong> from the operating system: a Layer 2 package of data with addresses.</li>
+          <li class="nic-step"><strong>Encodes the bits</strong> into the right signal: voltage levels for copper, light pulses for fiber, modulated radio for Wi-Fi.</li>
+          <li class="nic-step"><strong>Transmits</strong> through its port (RJ-45 or a fiber module) or its antennas.</li>
+          <li class="nic-step"><strong>Listens</strong> for incoming signals, decodes them back into bits and hands frames to the computer.</li>
+        </ol>
+
+        <dl class="terms reveal-group">
+          <div class="term"><dt>Layers 1 and 2</dt><dd>A NIC works at both: Layer 1 for the signal, Layer 2 for its MAC address and frames.</dd></div>
+          <div class="term"><dt>Link lights</dt><dd>The LEDs by an Ethernet port show a link (connected) and activity (blinking as data moves).</dd></div>
+          <div class="term"><dt>Autonegotiation</dt><dd>Two connected ports agree on the fastest speed and duplex both support. <strong>Full duplex</strong> sends and receives at once; half duplex takes turns.</dd></div>
+          <div class="term"><dt>SFP modules</dt><dd>Small swappable transceivers that let one port use fiber or copper, single-mode or multimode, by changing the module.</dd></div>
+        </dl>
+
+        <h3 class="subhead reveal">Other Layer 1 equipment</h3>
+        <ul class="uses reveal-group" role="list">
+          <li class="use"><h4 class="use-title">Repeater</h4><p>Receives a weakening signal and sends out a fresh copy, extending distance. It doesn't read the data.</p></li>
+          <li class="use"><h4 class="use-title">Hub</h4><p>A multi-port repeater: copies every signal to every port. Replaced by switches, which work at Layer 2.</p></li>
+          <li class="use"><h4 class="use-title">Media converter</h4><p>Turns copper signals into light and back, so a copper device can join a fiber link.</p></li>
+          <li class="use"><h4 class="use-title">Patch panel</h4><p>A row of ports where in-wall cables end, so short patch cords can connect them to switches.</p></li>
+        </ul>
+
+        <p class="fine reveal">
+          At home, the "router" is really three devices in one box: a <strong>router</strong> that connects to your ISP,
+          a <strong>switch</strong> (its LAN ports) for wired devices, and a <strong>wireless access point</strong> for Wi-Fi.
+        </p>
+      </div>
+    </section>
+
+    <!-- ================= SCENARIOS ================= -->
+    <section class="room" id="scenarios" aria-labelledby="scenarios-title">
+      <div class="wrap">
+        <header class="intro intro--wide reveal">
+          <h2 class="title" id="scenarios-title">Four jobs, four answers</h2>
+          <p class="lead">
+            There is no single best medium, only the best one for the job. Each case below weighs the same four things:
+            <strong>cost</strong>, <strong>reliability</strong>, <strong>environment</strong> and <strong>performance</strong>.
+          </p>
+        </header>
+
+        <!-- How media map onto the hierarchical network design model from class -->
+        <ol id="tiers" class="reveal-group" role="list">
+          <li class="tier"><span class="tier-name">Core</span><span class="tier-job">The high-speed backbone</span><span class="tier-media">Usually fiber</span></li>
+          <li class="tier"><span class="tier-name">Distribution</span><span class="tier-job">Connects access networks and applies rules between them</span><span class="tier-media">Fiber, or Cat 6a for short links</span></li>
+          <li class="tier"><span class="tier-name">Access</span><span class="tier-job">Where end devices like PCs, phones and printers connect</span><span class="tier-media">Twisted pair and Wi-Fi</span></li>
+        </ol>
+        <p class="fine reveal">
+          Large networks keep all three layers separate (<strong>three-tier</strong>). Smaller businesses combine core and
+          distribution (<strong>two-tier</strong>, or collapsed core), because core equipment is expensive. A home is a
+          <strong>flat</strong> network: one router does everything.
+        </p>
+        <p class="fine reveal">Under each title, a colour strip shows the mix of media: orange for copper, green for fiber, blue for wireless.</p>
+
+        <div id="scenario-scroller">
+        <div id="scenario-stage">
+        <div id="scenario-list">
+          <article class="scenario reveal" aria-labelledby="sc1-title">
+            <header class="scenario-head">
+              <h3 class="scenario-title" id="sc1-title">A smart city traffic system</h3>
+              <p class="scenario-pick">Fiber backbone, wireless at the edge</p>
+              <!-- Mix of media used, as a coloured strip (the text above says the same) -->
+              <p class="mix" aria-hidden="true"><span class="mix-fiber" style="--part: 3"></span><span class="mix-copper" style="--part: 1"></span><span class="mix-air" style="--part: 2"></span></p>
+            </header>
+            <dl class="scenario-why">
+              <div><dt>Performance</dt><dd>Thousands of traffic cameras and sensors send data across kilometres. Only single-mode fiber has the bandwidth and range for the backbone.</dd></div>
+              <div><dt>Environment</dt><dd>Fiber runs beside power lines and transit lines with no EMI. Sensors on lamp posts connect by 5G or low-power wireless.</dd></div>
+              <div><dt>Reliability</dt><dd>Fiber laid in rings gives a second path if one is cut.</dd></div>
+              <div><dt>Cost</dt><dd>Digging for fiber is expensive up front, but it lasts decades. Cameras on poles use PoE over Cat 6a from a nearby cabinet.</dd></div>
+              <div><dt>Network design</dt><dd>Three-tier: fiber rings form the core and distribution layers; street cabinets are the access layer.</dd></div>
+            </dl>
+          </article>
+
+          <article class="scenario reveal" aria-labelledby="sc2-title">
+            <header class="scenario-head">
+              <h3 class="scenario-title" id="sc2-title">A startup office in a historic building</h3>
+              <p class="scenario-pick">Wi-Fi 6E or 7, with Cat 6a only to the access points</p>
+              <p class="mix" aria-hidden="true"><span class="mix-air" style="--part: 3"></span><span class="mix-copper" style="--part: 2"></span><span class="mix-fiber" style="--part: 1"></span></p>
+            </header>
+            <dl class="scenario-why">
+              <div><dt>Environment</dt><dd>Heritage rules often ban drilling through walls, and thick stone or brick absorbs Wi-Fi, so more access points are needed.</dd></div>
+              <div><dt>Performance</dt><dd>Each access point is cabled with Cat 6a through existing conduits, surface raceways or the ceiling, giving multi-gig speeds.</dd></div>
+              <div><dt>Cost</dt><dd>A few cable runs to access points cost far less than wiring every desk.</dd></div>
+              <div><dt>Reliability</dt><dd>Fiber links the floors through the existing riser; plenum-rated (CMP) cable meets fire code above ceilings.</dd></div>
+              <div><dt>Network design</dt><dd>Two-tier (collapsed core): a small office doesn't need a separate core.</dd></div>
+            </dl>
+          </article>
+
+          <article class="scenario reveal" aria-labelledby="sc3-title">
+            <header class="scenario-head">
+              <h3 class="scenario-title" id="sc3-title">A mountain research station</h3>
+              <p class="scenario-pick">Satellite or microwave link out, fiber between buildings</p>
+              <p class="mix" aria-hidden="true"><span class="mix-air" style="--part: 2"></span><span class="mix-fiber" style="--part: 2"></span><span class="mix-copper" style="--part: 1"></span></p>
+            </header>
+            <dl class="scenario-why">
+              <div><dt>Environment</dt><dd>Far from any town, with frequent lightning. Fiber carries no electricity, so a strike can't travel down it between buildings.</dd></div>
+              <div><dt>Performance</dt><dd>Low-Earth-orbit satellite or a point-to-point microwave link to the valley gives broadband where running cable up the mountain isn't practical.</dd></div>
+              <div><dt>Reliability</dt><dd>Keep both a satellite and a microwave link if possible, so one storm doesn't cut the station off.</dd></div>
+              <div><dt>Cost</dt><dd>Inside each building, ordinary Cat 6 connects instruments and computers cheaply.</dd></div>
+              <div><dt>Network design</dt><dd>Flat or two-tier: a handful of buildings and users, so a simple design is easier to maintain remotely.</dd></div>
+            </dl>
+          </article>
+
+          <article class="scenario reveal" aria-labelledby="sc4-title">
+            <header class="scenario-head">
+              <h3 class="scenario-title" id="sc4-title">An esports training facility</h3>
+              <p class="scenario-pick">Cat 6a to every gaming PC, fiber backbone, Wi-Fi for guests only</p>
+              <p class="mix" aria-hidden="true"><span class="mix-copper" style="--part: 3"></span><span class="mix-fiber" style="--part: 2"></span><span class="mix-air" style="--part: 1"></span></p>
+            </header>
+            <dl class="scenario-why">
+              <div><dt>Performance</dt><dd>Competition needs low, steady latency. A cable gives each PC its own full-duplex link, with none of Wi-Fi's shared airtime or jitter.</dd></div>
+              <div><dt>Environment</dt><dd>Hundreds of fans' phones flood the Wi-Fi bands, so players never rely on wireless.</dd></div>
+              <div><dt>Reliability</dt><dd>Fiber connects the stage, broadcast room and servers with no EMI from lighting rigs and screens.</dd></div>
+              <div><dt>Cost</dt><dd>Cat 6a costs a little more than Cat 6 but gives 10&nbsp;Gbps of headroom for years.</dd></div>
+              <div><dt>Network design</dt><dd>Two- or three-tier depending on size: fiber links the access switches at the player stations to the core.</dd></div>
+            </dl>
+          </article>
+        </div>
+        </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= REFLECTION ================= -->
+    <section class="room room--tint" id="reflection" aria-labelledby="reflection-title">
+      <div class="wrap">
+        <header class="intro intro--wide reveal">
+          <h2 class="title" id="reflection-title">Reflection: why these choices</h2>
+        </header>
+        <div class="split">
+          <div class="prose reveal">
+            <p>
+              <strong>Why a website instead of a poster.</strong> A poster can show a cable, but it can't show a signal moving.
+              On a website the cable can change as you read, the light in the fiber can actually pulse, and the tables stay
+              readable on a phone. It also let me show what I learned twice: once in the content, and once in how the page
+              is built.
+            </p>
+            <p>
+              <strong>What surprised me.</strong> I assumed newer and faster always wins, but the answer kept being "it depends".
+              Cat 8 is the fastest copper, yet it only reaches 30&nbsp;m. Cat 7 sounds better than Cat 6a but isn't even a
+              TIA standard for RJ-45. And Wi-Fi, which feels like the opposite of cables, still needs a cable to every access point.
+            </p>
+            <p>
+              <strong>How I'd decide in real life.</strong> I'd ask four questions in order. <em>Environment:</em> is there
+              noise, lightning or walls I can't drill? That can rule out copper or Wi-Fi on its own. <em>Performance:</em> how
+              far and how fast? Past 100&nbsp;m it has to be fiber. <em>Reliability:</em> what happens if this link drops?
+              Competition PCs and city traffic lights can't share airtime. <em>Cost:</em> only then compare prices, counting the
+              installation and the years the cable will stay in the wall, not just the cable.
+            </p>
+          </div>
+          <aside class="aside reveal" aria-label="The short version">
+            <p class="aside-title">The short version</p>
+            <p>Copper for most desks, fiber for distance and noise, wireless for anything that moves. Almost every real network uses all three.</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= QUIZ ================= -->
+    <section class="room" id="quiz" aria-labelledby="quiz-title">
+      <div class="wrap">
+        <header class="intro intro--wide reveal">
+          <h2 class="title" id="quiz-title">Check yourself</h2>
+          <p class="lead">Think of your answer, then open each question to check it.</p>
+        </header>
+        <div id="quiz-list" class="reveal-group">
+          <details class="question"><summary>Why are the wires in a twisted pair cable twisted?</summary><p>So both wires in a pair pick up the same noise. The receiver reads the difference between them, and the matching noise cancels out. Different twist rates per pair also reduce crosstalk.</p></details>
+          <details class="question"><summary>What is the maximum length of a twisted pair Ethernet channel?</summary><p>100 metres: up to 90&nbsp;m of cable in the walls plus 10&nbsp;m of patch cords. Cat 8 at 25 or 40&nbsp;Gbps is limited to 30&nbsp;m.</p></details>
+          <details class="question"><summary>What is the difference between T568A and T568B?</summary><p>The orange and green pairs swap places (pins 1, 2, 3 and 6). Both work, as long as a straight-through cable uses the same standard on both ends.</p></details>
+          <details class="question"><summary>Why is fiber immune to EMI?</summary><p>It carries light through glass, not electricity through metal, so electromagnetic noise has nothing to push a current into.</p></details>
+          <details class="question"><summary>Your plan is 1 Gbps but a speed test shows 600 Mbps. What are the two numbers called?</summary><p>1&nbsp;Gbps is the bandwidth (the maximum). 600&nbsp;Mbps is the throughput (what actually got through). The useful part after overhead is the goodput.</p></details>
+          <details class="question"><summary>Which Wi-Fi band reaches furthest, and which is fastest?</summary><p>2.4&nbsp;GHz reaches furthest and passes through walls best. 6&nbsp;GHz is fastest, with the least interference, but has the shortest range.</p></details>
+          <details class="question"><summary>What does 1000BASE-T stand for?</summary><p>1000&nbsp;Mbps, baseband signalling, over twisted pair: Gigabit Ethernet on Cat 5e or better, using all four pairs.</p></details>
+          <details class="question"><summary>Single-mode or multimode for a 10 km link between two campuses?</summary><p>Single-mode. Its tiny core keeps light on one path, so pulses stay sharp over 10&nbsp;km (10GBASE-LR). Multimode tops out at a few hundred metres at 10&nbsp;Gbps.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SOURCES ================= -->
+    <section class="room room--tint" id="sources" aria-labelledby="sources-title">
+      <div class="wrap">
+        <h2 class="title" id="sources-title">Sources</h2>
+        <ul id="source-list" role="list">
+          <li><a href="https://www.ieee802.org/3/">IEEE 802.3 Ethernet Working Group</a>: the Ethernet standards</li>
+          <li><a href="https://www.ieee802.org/11/">IEEE 802.11 Wireless LAN Working Group</a>: the Wi-Fi standards</li>
+          <li><a href="https://www.wi-fi.org/">Wi-Fi Alliance</a>: Wi-Fi generation names and features</li>
+          <li><a href="https://www.netacad.com/">Cisco Networking Academy</a>: Introduction to Networks, Physical Layer module</li>
+          <li><a href="https://www.l-com.com/resources/blog/cat8-ethernet-cable-25g-40g-data-center">L-com: Cat 8 for 25G and 40G data centres</a></li>
+          <li><a href="https://www.l-com.com/resources/blog/om3-vs-om4-vs-om5-multimode-fiber">L-com: OM3 vs OM4 vs OM5 multimode fiber</a></li>
+          <li><a href="https://en.wikipedia.org/wiki/Multi-mode_optical_fiber">Wikipedia: Multi-mode optical fiber</a></li>
+          <li><a href="https://en.wikipedia.org/wiki/Wi-Fi_7">Wikipedia: Wi-Fi 7 (IEEE 802.11be)</a></li>
+          <li>Mr. Hardman's Networking Essentials class notes, Unit 4 (December 7 to 15)</li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+  <footer id="site-footer">
+    <div class="wrap" id="footer-wrap">
+      <p id="footer-title">The Cable Run</p>
+      <p id="footer-about">A guide to Layer 1 of the OSI model: how bits move through copper, glass and air. Physical Layer Summative Project, Networking Essentials.</p>
+      <nav aria-label="Footer">
+        <ul id="footer-links" role="list">
+          <li><a class="nav-link" href="#layers">The stack</a></li>
+          <li><a class="nav-link" href="#signals">Signals</a></li>
+          <li><a class="nav-link" href="#speed">Speed</a></li>
+          <li><a class="nav-link" href="#copper">Twisted pair</a></li>
+          <li><a class="nav-link" href="#wiring">RJ-45 wiring</a></li>
+          <li><a class="nav-link" href="#coax">Coax</a></li>
+          <li><a class="nav-link" href="#interference">Interference</a></li>
+          <li><a class="nav-link" href="#fiber">Fiber</a></li>
+          <li><a class="nav-link" href="#wireless">Wireless</a></li>
+          <li><a class="nav-link" href="#hardware">Network cards</a></li>
+          <li><a class="nav-link" href="#scenarios">Scenarios</a></li>
+          <li><a class="nav-link" href="#reflection">Reflection</a></li>
+          <li><a class="nav-link" href="#quiz">Quiz</a></li>
+          <li><a class="nav-link" href="#sources">Sources</a></li>
+          <li><a class="nav-link" href="#hero">Back to top</a></li>
+        </ul>
+      </nav>
+    </div>
+  </footer>
+
+</body>
+</html>
