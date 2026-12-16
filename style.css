@@ -389,7 +389,7 @@ section { scroll-margin-top: 16px; }
   z-index: 3;
   inset: auto 0 0 0;
   height: 55%;
-  background: linear-gradient(to top, rgba(10, 15, 32, 0.92) 0, rgba(10, 15, 32, 0.6) 40%, rgba(10, 15, 32, 0) 100%);
+  background: linear-gradient(to top, rgba(18, 19, 22, 0.92) 0, rgba(18, 19, 22, 0.6) 40%, rgba(18, 19, 22, 0) 100%);
   pointer-events: none;
 }
 
@@ -491,11 +491,15 @@ section { scroll-margin-top: 16px; }
   /* The 3D cable (hero-3d.js) fades in over the drawn sky, and the drawn cable fades out.
      It sits in front of the headline; the paragraph and buttons sit in front of it. */
   #hero-3d { display: block; position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.8s var(--ease-out); }
-  #scene-objects { transition: opacity 0.8s var(--ease-out); }
+  #hero-scene { transition: opacity 0.8s var(--ease-out); }
   .has-3d #hero-3d { opacity: 1; }
-  .has-3d #scene-objects { opacity: 0; }
+  .has-3d #hero-scene { opacity: 0; }   /* the drawn dusk scene steps aside for the 3D studio shot */
 
-  #hero-screen { display: flex; }
+  /* A dark photo-studio backdrop with a soft pool of light behind the cables */
+  #hero-screen {
+    display: flex;
+    background: radial-gradient(ellipse 55% 60% at 68% 45%, #3a3b41 0, #26272b 45%, #17181b 100%);
+  }
   #hero-title { z-index: 1; font-size: clamp(4.25rem, 8.6vw, 9.5rem); }
   #hero-foot {
     grid-template-columns: minmax(18rem, 24rem) auto;

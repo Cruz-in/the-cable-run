@@ -50,3 +50,8 @@
 - Archivo replaces Outfit (wide letters for headlines, narrow for the cable print); patch-panel grey replaces cream.
 - The plain cable carries printed jacket text, and each section is labelled by its length mark along a 100 m run (100 m = the copper Ethernet limit) instead of 01/02 numbers.
 - Hero is now one full screen: headline, one paragraph, Start reading, and the pause switch. The app-window frame, cards, icon rail, chapter tab and badge were removed as clutter (and the intro card was hiding the paragraph). The header floats over the page from the start.
+
+## 2026-12-16 — 3D hero: a tangle of network cables
+
+- Based on a product photo Cruz liked (tangled cables, zip tie, clear plugs). The photo used SATA cables, which are for hard drives, so the 3D uses networking cables instead: Cat 6 patch cables with clear RJ-45 plugs (8 wires in T568B order, gold contacts), coax with an F-connector, and OM5 fiber with an LC connector. Jackets carry real-style printing.
+- Wide screens get a dark studio backdrop; phones keep the drawn scene.

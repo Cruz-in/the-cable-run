@@ -1,15 +1,17 @@
 /* =========================================================
-   The Cable Run: 3D hero cable (Three.js)
+   The Cable Run: 3D hero (Three.js)
 
-   A Cat 6 cable, cut open: the white jacket, the plastic cross
-   that keeps the pairs apart, and the four twisted pairs fanning
-   out (T568 colours: orange, green, blue, brown, each twisted with
-   its white-striped partner). A fiber strand glows below with
-   pulses of light running along it.
+   A tangle of real network cables, held together by a black zip tie
+   and lit like a studio product shot:
+   - three Cat 6 patch cables (two white, one orange) with clear RJ-45
+     plugs: you can see the 8 wires in T568B order and the gold contacts
+   - a black coax cable with a metal F-connector
+   - a lime-green OM5 fiber cable with an LC connector
+   Each jacket carries the printing real cable has along it.
 
-   It only loads on wide screens. Phones, and browsers without
-   WebGL, keep the drawn SVG scene. With reduced motion turned on,
-   the scene is drawn once and stays still.
+   It only loads on wide screens. Phones, and browsers without WebGL,
+   keep the drawn SVG scene. With reduced motion turned on, the scene
+   is drawn once and stays still.
    ========================================================= */
 
 const frame = document.getElementById('hero-frame');
@@ -25,115 +27,129 @@ if (wide && canvas) {
 }
 
 async function start() {
-  let THREE;
+  let THREE, renderer;
   try {
     THREE = await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js');
-  } catch {
-    return; // offline or blocked: the drawn scene stays
-  }
-
-  let renderer;
-  try {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   } catch {
-    return; // no WebGL: the drawn scene stays
+    return; // offline, blocked or no WebGL: the drawn scene stays
   }
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
-  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
 
-  const scene = new THREE.Scene(); // no background: the SVG sky shows through
-  const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
-  camera.position.set(0, 0, 14);
-
-  /* ---------- Light ----------
-     The shiny jacket reflects a copy of the dusk sky, so it matches the page.
-     Two lights on top: a cool one from above and a warm "sunset" one from below. */
-  const sky = gradientTexture(THREE, ['#1e2a52', '#46598f', '#a996bd', '#efbf9d', '#ece5e1']);
-  const skyScene = new THREE.Scene();
-  skyScene.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), new THREE.MeshBasicMaterial({ map: sky, side: THREE.BackSide })));
-  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(skyScene, 0.03).texture;
-
-  const cool = new THREE.DirectionalLight("#ffffff", 2.2);
-  cool.position.set(-3, 6, 6);
-  const warm = new THREE.DirectionalLight("#ffd2ae", 0.8);
-  warm.position.set(5, -3, 6);
-  scene.add(cool, warm, new THREE.HemisphereLight('#c9d4ff', '#ffcfae', 0.6));
-
-  // Everything that sways together
-  const cable = new THREE.Group();
-  const SHIFT_X = 2.3; // moves the whole cable right, leaving room for the paragraph on the left
-  cable.position.x = SHIFT_X;
-  scene.add(cable);
-
-  /* ---------- The jacket ----------
-     A tube that sweeps in from off-screen right and ends in a clean cut near the middle. */
+  const scene = new THREE.Scene(); // no background: the charcoal hero shows through
+  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
+  camera.position.set(0, 0, 15);
   const v = (x, y, z) => new THREE.Vector3(x, y, z);
-  const jacketPath = new THREE.CatmullRomCurve3([v(8.5, 2.6, -0.6), v(5.2, 2.4, -0.3), v(3.6, 1.7, 0), v(2.2, 1.3, 0.3), v(0.6, 1.3, 0.5)]);
-  const JACKET_R = 0.52;
-  const jacketMat = new THREE.MeshPhysicalMaterial({ color: "#ffffff", roughness: 0.32, envMapIntensity: 0.35, clearcoat: 1, clearcoatRoughness: 0.12, side: THREE.DoubleSide });
-  cable.add(new THREE.Mesh(new THREE.TubeGeometry(jacketPath, 140, JACKET_R, 40, false), jacketMat));
 
-  // The cut end: where the cable ends, and which way it points
-  const cutAt = jacketPath.getPointAt(1);
-  const outward = jacketPath.getTangentAt(1);         // points out of the cut
-  const facing = new THREE.Quaternion().setFromUnitVectors(v(0, 0, 1), outward);
+  /* ---------- Studio light ----------
+     Shiny plastic needs something to reflect. This builds a tiny photo studio (dark walls,
+     two soft white light boxes and a warm one) and uses it as the reflection for every material. */
+  const studio = new THREE.Scene();
+  studio.add(new THREE.Mesh(new THREE.BoxGeometry(20, 20, 20), new THREE.MeshBasicMaterial({ color: '#1d1e22', side: THREE.BackSide })));
+  const softbox = (w, h, colour, x, y, z) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: colour, side: THREE.DoubleSide }));
+    m.position.set(x, y, z);
+    m.lookAt(0, 0, 0);
+    studio.add(m);
+  };
+  softbox(10, 4, '#ffffff', 0, 9, 3);      // big light above
+  softbox(3, 10, '#f2f4ff', -9, 1, 4);     // strip light on the left
+  softbox(3, 8, '#ffb070', 9, -2, -2);     // warm light behind on the right
+  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(studio, 0.04).texture;
 
-  // Inside of the jacket (dark) and the cut edge of the plastic wall (light grey)
-  const inside = new THREE.Mesh(new THREE.CircleGeometry(JACKET_R - 0.03, 40), new THREE.MeshStandardMaterial({ color: '#39404d', roughness: 0.9 }));
-  inside.position.copy(cutAt).addScaledVector(outward, -0.25);
-  inside.quaternion.copy(facing);
-  const edge = new THREE.Mesh(new THREE.RingGeometry(JACKET_R - 0.05, JACKET_R, 40), new THREE.MeshStandardMaterial({ color: '#cfd6e2', roughness: 0.6 }));
-  edge.position.copy(cutAt);
-  edge.quaternion.copy(facing);
-  cable.add(inside, edge);
+  const key = new THREE.DirectionalLight('#ffffff', 2.4);
+  key.position.set(-4, 6, 8);
+  const rim = new THREE.DirectionalLight('#cfd8ff', 1.4);
+  rim.position.set(5, 3, -6);
+  const glow = new THREE.PointLight('#ff8a3d', 18, 6, 1.6);   // the warm glow around the knot, like the photo
+  scene.add(key, rim, glow);
 
-  // The plastic cross (spline) inside Cat 6 that keeps the four pairs apart
-  const crossMat = new THREE.MeshStandardMaterial({ color: '#e9ecf1', roughness: 0.5 });
-  const cross = new THREE.Group();
-  cross.add(new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.05, 0.5), crossMat), new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.86, 0.5), crossMat));
-  cross.position.copy(cutAt).addScaledVector(outward, 0.05);
-  cross.quaternion.copy(facing);
-  cable.add(cross);
+  // Everything that moves together
+  const bundle = new THREE.Group();
+  bundle.position.set(3.3, 0.15, 0);   // right of centre, leaving room for the words on the left
+  bundle.scale.setScalar(0.6);
+  scene.add(bundle);
 
-  /* ---------- The four twisted pairs ----------
-     Each pair follows a path out of the cut end. Its two wires wind around that path
-     like a spiral staircase. Every pair twists at a different rate (turns per unit of length),
-     which is what stops neighbouring pairs from leaking into each other (crosstalk). */
-  const WIRE_R = 0.06;
-  const pairs = [
-    // colour,   corner of the cut it leaves from, where it ends,  turns per unit
-    ['#e8742a', [0.2, 0.2],   v(-1.6, 2.3, 0.3),   3.4],
-    ['#2f9e44', [-0.2, 0.2],  v(-2.4, 1.6, 0.9),  2.6],
-    ['#1c6dd0', [-0.2, -0.2], v(-2.3, 0.8, 1.2),  3.9],
-    ['#8b5a2b', [0.2, -0.2],  v(-1.1, 0.45, 0.8), 2.2],
+  /* ---------- The knot ----------
+     Every cable passes through the zip tie at K, side by side, all running along the same
+     direction (axis). Around the knot each cable wanders off on its own path to its plug. */
+  const K = v(-0.2, -0.7, 0);
+  const axis = v(0.35, 1, 0.15).normalize();
+  const across = new THREE.Vector3().crossVectors(axis, v(0, 0, 1)).normalize();
+  const depth = new THREE.Vector3().crossVectors(axis, across).normalize();
+  glow.position.copy(K).add(v(0.4, 0, 1.2));
+  bundle.add(glow);
+  // Where cable number i sits inside the tie (a small ring of 5 slots)
+  const slot = (i, along) => {
+    const a = (i / 5) * Math.PI * 2;
+    return K.clone()
+      .addScaledVector(across, Math.cos(a) * 0.3)
+      .addScaledVector(depth, Math.sin(a) * 0.3)
+      .addScaledVector(axis, along);
+  };
+
+  // Zip tie: a flat black band round the bundle, the square head, and the cut-off tail
+  const nylon = new THREE.MeshStandardMaterial({ color: '#141416', roughness: 0.45 });
+  const tie = new THREE.Group();
+  const band = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.045, 10, 64), nylon);
+  band.scale.set(1, 1, 2.6);                       // flattens the round ring into a band
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.22, 0.24), nylon);
+  head.position.set(0.62, 0, 0);
+  const tail = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.1, 0.18), nylon);
+  tail.position.set(0.68, -0.62, 0);
+  tail.rotation.z = 0.25;
+  tie.add(band, head, tail);
+  tie.position.copy(K);
+  tie.quaternion.setFromUnitVectors(v(0, 0, 1), axis);
+  bundle.add(tie);
+
+  /* ---------- The cables ----------
+     Each one: where it comes from (off the bottom of the screen), a few points it bends through,
+     its slot in the tie, then more bends out to where its plug ends up. */
+  const cables = [
+    { kind: 'cat6', colour: '#f4f3ef', ink: '#55575c', r: 0.17, slot: 0,
+      before: [v(-3.2, -7, 1), v(-1.6, -3.4, 0.8)],
+      after:  [v(0.9, 1.5, -0.6), v(0.2, 2.8, -0.2), v(-1.2, 3.0, 0.6), v(-1.6, 3.9, 0.8)] },
+    { kind: 'cat6', colour: '#e8742a', ink: '#5c2408', r: 0.17, slot: 1,
+      before: [v(-0.6, -7, -1.2), v(-0.7, -3.6, -0.6)],
+      after:  [v(1.1, 1.0, 0.4), v(2.6, 1.6, 0.8), v(3.2, 2.9, 0.2), v(2.3, 3.6, 0.4)] },
+    { kind: 'cat6', colour: '#eceae4', ink: '#55575c', r: 0.17, slot: 2,
+      before: [v(1.6, -7, 0.4), v(0.8, -3.8, 0.6)],
+      after:  [v(0.6, 1.2, 1.4), v(-0.6, 0.4, 2.0), v(-0.9, -1.8, 2.2), v(-0.4, -3.2, 2.4)] },
+    { kind: 'coax', colour: '#1b1c1f', ink: '#b9bcc4', r: 0.2, slot: 3,
+      before: [v(3.6, -7, -1), v(1.9, -3.2, -0.8)],
+      after:  [v(0.4, 1.6, -1.2), v(-1.8, 1.8, -0.4), v(-3.0, 0.9, 0.6), v(-3.7, 1.4, 1.0)] },
+    { kind: 'fiber', colour: '#9be03c', ink: '#2c4a0c', r: 0.1, slot: 4,
+      before: [v(-4.2, -7, 0), v(-2.4, -3.0, 0.3)],
+      after:  [v(1.4, 0.6, 1.0), v(2.8, -0.6, 1.4), v(2.6, -2.0, 1.8), v(1.6, -2.6, 2.2)] },
   ];
-  const side = new THREE.Vector3().crossVectors(outward, v(0, 1, 0)).normalize(); // across the cut
-  const up = new THREE.Vector3().crossVectors(side, outward).normalize();         // up the cut
-  const copper = new THREE.MeshStandardMaterial({ color: '#d98a4e', metalness: 1, roughness: 0.3 });
+  const printText = {
+    cat6: 'CAT.6 UTP PATCH CABLE 24AWGx4P TIA/EIA-568-B.2 60°C 30V VW-1',
+    coax: 'RG-6/U 18AWG 75 OHM QUAD SHIELD CATV',
+    fiber: 'OM5 50/125µm MULTIMODE DUPLEX OFNR',
+  };
 
-  for (const [colour, [a, b], end, turns] of pairs) {
-    const leave = cutAt.clone().addScaledVector(side, a).addScaledVector(up, b);
-    const path = new THREE.CatmullRomCurve3([
-      leave.clone().addScaledVector(outward, -0.4),                            // starts inside the jacket
-      leave.clone().addScaledVector(outward, 0.5),
-      leave.clone().lerp(end, 0.6).add(v(0, (end.y - leave.y) * 0.15, 0)),    // bends outward a little
-      end,
-    ]);
-    const solid = new THREE.MeshPhysicalMaterial({ color: colour, roughness: 0.35, clearcoat: 0.6 });
-    const striped = new THREE.MeshPhysicalMaterial({ map: stripeTexture(THREE, colour, path.getLength()), roughness: 0.35, clearcoat: 0.6 });
-    cable.add(wire(THREE, path, turns, 0, solid, copper), wire(THREE, path, turns, Math.PI, striped, copper));
+  for (const c of cables) {
+    const path = new THREE.CatmullRomCurve3([...c.before, slot(c.slot, -0.9), slot(c.slot, 0.9), ...c.after], false, 'centripetal');
+    const length = path.getLength();
+    const map = printTexture(THREE, printText[c.kind], c.colour, c.ink);
+    map.repeat.set(length / (Math.PI * 2 * c.r * 16), 1); // 16 = the texture's width-to-height ratio, so the letters aren't stretched
+    const jacket = new THREE.MeshPhysicalMaterial({
+      map,
+      roughness: c.kind === 'coax' ? 0.45 : 0.32,
+      clearcoat: c.kind === 'coax' ? 0.3 : 0.8,
+      clearcoatRoughness: 0.2,
+    });
+    bundle.add(new THREE.Mesh(new THREE.TubeGeometry(path, 320, c.r, 20, false), jacket));
+
+    // The plug sits on the end of the cable, pointing the way the cable was heading
+    const plug = c.kind === 'cat6' ? rj45(THREE) : c.kind === 'coax' ? fConnector(THREE) : lcConnector(THREE);
+    plug.position.copy(path.getPointAt(1));
+    plug.quaternion.setFromUnitVectors(v(0, 0, 1), path.getTangentAt(1));
+    bundle.add(plug);
   }
-
-  /* ---------- The fiber strand ----------
-     A thin glass core with a soft glow around it. The pulses are a bright dash
-     painted on the core's texture, slid along it every frame. */
-  const fiberPath = new THREE.CatmullRomCurve3([v(9, -1.0, -0.8), v(4.2, -1.4, -0.4), v(1.7, -1.6, 0), v(-1.9, -1.85, 0.2), v(-9, -2.0, 0)]);
-  const pulses = pulseTexture(THREE);
-  cable.add(
-    new THREE.Mesh(new THREE.TubeGeometry(fiberPath, 200, 0.045, 8, false), new THREE.MeshBasicMaterial({ map: pulses })),
-    new THREE.Mesh(new THREE.TubeGeometry(fiberPath, 200, 0.16, 12, false),
-      new THREE.MeshBasicMaterial({ color: '#4ade80', transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false })),
-  );
 
   /* ---------- Size, motion, and only working while on screen ---------- */
   const fit = () => {
@@ -149,92 +165,134 @@ async function start() {
     const t = clock.getElapsedTime();
     // Stands still if the visitor asked for less motion or pressed the pause switch
     if (!still && !document.documentElement.classList.contains('paused')) {
-      cable.rotation.y = Math.sin(t * 0.25) * 0.06;  // a slow sway
-      cable.position.y = Math.sin(t * 0.5) * 0.06;   // and a gentle float
-      pulses.offset.x = (t * 0.18) % 1;              // light running along the fiber
+      bundle.rotation.y = -0.35 + Math.sin(t * 0.22) * 0.28;   // turns slowly, like a product on a turntable
+      bundle.rotation.x = Math.sin(t * 0.17) * 0.05;
+      bundle.position.y = 0.15 + Math.sin(t * 0.5) * 0.08;      // and floats
+    } else {
+      bundle.rotation.y = -0.35;
     }
     renderer.render(scene, camera);
   };
 
   new ResizeObserver(() => { fit(); draw(); }).observe(frame);
-
   if (!still) {
     // Stop animating when the hero is scrolled away, to save battery
     new IntersectionObserver(([entry]) => renderer.setAnimationLoop(entry.isIntersecting ? draw : null)).observe(frame);
   }
   draw();
-  frame.classList.add('has-3d'); // fades the 3D in and the drawn cable out
+  frame.classList.add('has-3d'); // fades the 3D in and the drawn scene out
 }
 
-/* ---------- Helpers ---------- */
+/* ---------- The plugs ----------
+   Each one is built pointing along +Z, with its back (where the cable goes in) at z = 0. */
 
-// One wire of a pair: a tube that spirals around the pair's path, with a copper tip at the end
-function wire(THREE, path, turnsPerUnit, phase, material, tipMaterial) {
-  const STEPS = 220, OFFSET = 0.062; // OFFSET ≈ wire radius, so the two wires touch
-  const frames = path.computeFrenetFrames(STEPS, false);
-  const length = path.getLength();
-  const points = [];
-  for (let i = 0; i <= STEPS; i++) {
-    const t = i / STEPS;
-    const angle = t * length * turnsPerUnit * Math.PI * 2 + phase;
-    points.push(path.getPointAt(t)
-      .addScaledVector(frames.normals[i], Math.cos(angle) * OFFSET)
-      .addScaledVector(frames.binormals[i], Math.sin(angle) * OFFSET));
-  }
-  const group = new THREE.Group();
-  group.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), STEPS, 0.06, 8, false), material));
-  const tip = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 8), tipMaterial);
-  tip.position.copy(points[points.length - 1]);
-  group.add(tip);
-  return group;
+// RJ-45: a clear plastic body and latch, the 8 wires inside in T568B order, and 8 gold contacts at the tip
+function rj45(THREE) {
+  const W = 0.72, H = 0.42, L = 1.25;
+  const plug = new THREE.Group();
+  const clear = new THREE.MeshPhysicalMaterial({
+    color: '#eef6fa', transparent: true, opacity: 0.32, roughness: 0.04,
+    clearcoat: 1, envMapIntensity: 1.6, depthWrite: false,
+  });
+  const body = new THREE.Mesh(new THREE.BoxGeometry(W, H, L), clear);
+  body.position.z = L / 2;
+  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(body.geometry),
+    new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.55 }));
+  edges.position.copy(body.position);
+  const latch = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.05, 0.8), clear);
+  latch.position.set(0, -H / 2 - 0.08, 0.55);
+  latch.rotation.x = 0.22;
+  plug.add(body, edges, latch);
+
+  // T568B, pin 1 to 8
+  const order = [['#f4f4f0', '#e8742a'], ['#e8742a'], ['#f4f4f0', '#2f9e44'], ['#2563eb'],
+                 ['#f4f4f0', '#2563eb'], ['#2f9e44'], ['#f4f4f0', '#8b5a2b'], ['#8b5a2b']];
+  const gold = new THREE.MeshStandardMaterial({ color: '#e2b24a', metalness: 1, roughness: 0.22 });
+  order.forEach((colours, i) => {
+    const x = -W / 2 + 0.08 + i * ((W - 0.16) / 7);
+    const mat = new THREE.MeshStandardMaterial({ color: colours[colours.length - 1], roughness: 0.4 });
+    if (colours.length === 2) mat.map = bandTexture(THREE, colours[1]);   // white wire with a coloured stripe
+    const wire = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, L * 0.8, 8), mat);
+    wire.rotation.x = Math.PI / 2;
+    wire.position.set(x, 0.02, L * 0.42);
+    const contact = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.1, 0.3), gold);
+    contact.position.set(x, H / 2 - 0.07, L - 0.2);
+    plug.add(wire, contact);
+  });
+  return plug;
 }
 
-// A vertical colour ramp, for the sky reflection
-function gradientTexture(THREE, colours) {
+// F-connector (coax): a silver hex nut and sleeve, with the copper centre wire poking out
+function fConnector(THREE) {
+  const plug = new THREE.Group();
+  const steel = new THREE.MeshStandardMaterial({ color: '#d7dbe0', metalness: 1, roughness: 0.25 });
+  const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.55, 32), steel);
+  sleeve.rotation.x = Math.PI / 2;
+  sleeve.position.z = 0.27;
+  const nut = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.42, 6), steel);
+  nut.rotation.x = Math.PI / 2;
+  nut.position.z = 0.75;
+  const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.5, 8),
+    new THREE.MeshStandardMaterial({ color: '#d98a4e', metalness: 1, roughness: 0.3 }));
+  pin.rotation.x = Math.PI / 2;
+  pin.position.z = 1.1;
+  plug.add(sleeve, nut, pin);
+  return plug;
+}
+
+// LC connector (fiber): a lime boot and housing, a latch on top, and the white ceramic ferrule that holds the glass
+function lcConnector(THREE) {
+  const plug = new THREE.Group();
+  const lime = new THREE.MeshPhysicalMaterial({ color: '#9be03c', roughness: 0.35, clearcoat: 0.6 });
+  const boot = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.11, 0.6, 20), lime);
+  boot.rotation.x = -Math.PI / 2;
+  boot.position.z = 0.3;
+  const housing = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 0.6), lime);
+  housing.position.z = 0.9;
+  const latch = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.04, 0.5), lime);
+  latch.position.set(0, 0.2, 0.85);
+  latch.rotation.x = -0.25;
+  const ferrule = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.32, 16),
+    new THREE.MeshStandardMaterial({ color: '#f5f2ea', roughness: 0.3 }));
+  ferrule.rotation.x = Math.PI / 2;
+  ferrule.position.z = 1.35;
+  plug.add(boot, housing, latch, ferrule);
+  return plug;
+}
+
+/* ---------- Textures, drawn on small canvases ---------- */
+
+// The printing along a jacket. The canvas runs along the cable (left to right = along its length);
+// its height wraps round the cable, so the text sits on one side, like real cable printing.
+function printTexture(THREE, text, base, ink) {
   const c = document.createElement('canvas');
-  c.width = 4; c.height = 256;
+  c.width = 2048; c.height = 128;
   const g = c.getContext('2d');
-  const ramp = g.createLinearGradient(0, 0, 0, 256);
-  colours.forEach((col, i) => ramp.addColorStop(i / (colours.length - 1), col));
-  g.fillStyle = ramp;
-  g.fillRect(0, 0, 4, 256);
+  g.fillStyle = base;
+  g.fillRect(0, 0, c.width, c.height);
+  g.fillStyle = ink;
+  g.font = '600 30px "Archivo", Arial, sans-serif';
+  g.textBaseline = 'middle';
+  g.fillText(text, 60, 64);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.anisotropy = 4;
   return tex;
 }
 
-// White insulation with coloured bands: the "white-orange", "white-green"... wire of each pair
-function stripeTexture(THREE, colour, length) {
+// White insulation with a coloured stripe: the "white-orange", "white-green"... wires
+function bandTexture(THREE, colour) {
   const c = document.createElement('canvas');
-  c.width = 32; c.height = 4;
+  c.width = 4; c.height = 32;
   const g = c.getContext('2d');
-  g.fillStyle = '#f7f7f4';
-  g.fillRect(0, 0, 32, 4);
+  g.fillStyle = '#f4f4f0';
+  g.fillRect(0, 0, 4, 32);
   g.fillStyle = colour;
-  g.fillRect(0, 0, 12, 4);
+  g.fillRect(0, 0, 4, 12);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.repeat.set(Math.round(length * 7), 1);
-  return tex;
-}
-
-// Green glass with bright dashes of light, repeated along the strand
-function pulseTexture(THREE) {
-  const c = document.createElement('canvas');
-  c.width = 256; c.height = 4;
-  const g = c.getContext('2d');
-  g.fillStyle = '#22c55e';
-  g.fillRect(0, 0, 256, 4);
-  const dash = g.createLinearGradient(0, 0, 48, 0);
-  dash.addColorStop(0, '#22c55e');
-  dash.addColorStop(0.7, '#ffffff');
-  dash.addColorStop(1, '#22c55e');
-  g.fillStyle = dash;
-  g.fillRect(0, 0, 48, 4);
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.repeat.set(4, 1);
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(1, 6);
   return tex;
 }
