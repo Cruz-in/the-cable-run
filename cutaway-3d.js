@@ -205,19 +205,21 @@ async function start(stage) {
 
   /* ---------- Scroll ----------
      progress goes from 0 (the middle of the picture is just coming up from the bottom of the screen)
-     to 1 (the middle of the picture is a third of the way down the screen). */
+     to 1 (the middle of the picture is a fifth of the way down the screen). */
   const clamp01 = (n) => Math.min(1, Math.max(0, n));
   const ease = (n) => 1 - Math.pow(1 - n, 3);   // fast start, soft stop
   const progress = () => {
     if (still) return 1;
     const { top, height } = stage.getBoundingClientRect();
-    return clamp01((innerHeight - (top + height / 2)) / (innerHeight * 0.65));
+    return clamp01((innerHeight - (top + height / 2)) / (innerHeight * 0.8));
   };
 
   const clock = new THREE.Clock();
+  let p = still ? 1 : 0;   // what's shown: follows the scroll slowly, so it glides instead of jumping with each flick
   const draw = () => {
-    const t = clock.getElapsedTime();
-    const p = progress();
+    const dt = Math.min(clock.getDelta(), 0.1);
+    const t = clock.elapsedTime;
+    p += (progress() - p) * (1 - Math.exp(-dt * 1.6));   // 1.6 = how quickly it catches up (lower is slower)
 
     // 1. Slide in from the right over the first 40% of the scroll
     holder.position.x = 14 * (1 - ease(clamp01(p / 0.4)));
@@ -242,9 +244,9 @@ async function start(stage) {
     }
 
     if (!still && !document.documentElement.classList.contains('paused')) {
-      cable.rotation.x = t * 0.22;                          // a slow roll, so the surfaces catch the light
-      holder.rotation.y = 0.5 + Math.sin(t * 0.3) * 0.06;   // and a gentle turn
-      for (const L of layers) if (L.glow) L.tex.offset.y = -t * 0.35;   // pulses of light run along the fiber's core
+      cable.rotation.x = t * 0.14;                          // a slow roll, so the surfaces catch the light
+      holder.rotation.y = 0.5 + Math.sin(t * 0.2) * 0.06;   // and a gentle turn
+      for (const L of layers) if (L.glow) L.tex.offset.y = -t * 0.22;   // pulses of light run along the fiber's core
     }
     renderer.render(scene, camera);
     placePins(shown.map((n) => n.toFixed(2)));
