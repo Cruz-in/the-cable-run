@@ -44,3 +44,9 @@
 
 - Theme: the four T568B pair colours. Orange = copper, brown = coax, green = fiber, blue = wireless. Every other section takes one of the four as its accent. Bright versions decorate; darker "-text" versions are used for any coloured text (7:1).
 - Motion: hovers no longer snap. Rows slide over and grow a pair-coloured bar, cards lift on a spring curve with a coloured strip sweeping across the top, links get a sweeping highlight, quiz answers slide open. Easing tokens: --ease-spring (overshoot) and --ease-smooth. All movement is inside prefers-reduced-motion: no-preference.
+
+## 2026-12-16 — Design pass and full-screen hero
+
+- Archivo replaces Outfit (wide letters for headlines, narrow for the cable print); patch-panel grey replaces cream.
+- The plain cable carries printed jacket text, and each section is labelled by its length mark along a 100 m run (100 m = the copper Ethernet limit) instead of 01/02 numbers.
+- Hero is now one full screen: headline, one paragraph, Start reading, and the pause switch. The app-window frame, cards, icon rail, chapter tab and badge were removed as clutter (and the intro card was hiding the paragraph). The header floats over the page from the start.
