@@ -167,17 +167,20 @@ async function start() {
       shader.vertexShader = 'uniform vec3 uSwing;\nuniform vec3 uKnot;\n' + shader.vertexShader.replace('#include <begin_vertex>',
         '#include <begin_vertex>\nfloat bendD = min(distance(position, uKnot) / 4.0, 1.5);\ntransformed += uSwing * pow(bendD, 1.5);');
     };
-    bundle.add(new THREE.Mesh(new THREE.TubeGeometry(path, wide ? 320 : 140, c.r, wide ? 20 : 10, false), jacket));
+    // The cable and its plug go in their own group, so the whole cable can rise into place on its own
+    const group = new THREE.Group();
+    bundle.add(group);
+    group.add(new THREE.Mesh(new THREE.TubeGeometry(path, wide ? 320 : 140, c.r, wide ? 20 : 10, false), jacket));
 
     // The plug sits on the end of the cable, pointing the way the cable was heading
     const plug = c.kind === 'cat6' ? rj45(THREE) : c.kind === 'coax' ? fConnector(THREE) : lcConnector(THREE);
     plug.position.copy(path.getPointAt(1));
     plug.quaternion.setFromUnitVectors(v(0, 0, 1), plugDir);
-    bundle.add(plug);
+    group.add(plug);
 
     // Each cable gets its own spring: a different stiffness and lean direction, so they move one by one.
     swingers.push({
-      swing: swing.value, plug, plugHome: plug.position.clone(), plugBend: bend(plug.position.distanceTo(K)),
+      group, swing: swing.value, plug, plugHome: plug.position.clone(), plugBend: bend(plug.position.distanceTo(K)),
       vel: new THREE.Vector3(), stiff: [9, 22, 13, 30, 7][i],
       // Its own slow idle drift (speed and starting point)
       drift: 0.5 + i * 0.23, phase: i * 1.9,
@@ -205,9 +208,25 @@ async function start() {
     }, { passive: true });
   }
 
+  /* ---------- Arrival ----------
+     When the hero first appears, the cables pop up from below the screen one at a time, each
+     overshooting a little and settling, then the zip tie snaps on round them. */
+  const STAGGER = 0.22, RISE = 0.75, DROP = 14;   // seconds between cables, seconds per cable, how far below they start
+  const popOut = (x) => 1 + 1.8 * Math.pow(x - 1, 3) + 0.8 * Math.pow(x - 1, 2);   // overshoots a little (about 2%), then settles
+  const clamp01 = (n) => Math.min(1, Math.max(0, n));
+  let arriveStart = null;
+  const arrive = (t) => {
+    if (still) return;                       // less motion: they're simply there
+    if (arriveStart === null) arriveStart = t;
+    const since = t - arriveStart;
+    swingers.forEach((s, i) => { s.group.position.y = -DROP * (1 - popOut(clamp01((since - i * STAGGER) / RISE))); });
+    tie.scale.setScalar(Math.max(0.001, popOut(clamp01((since - swingers.length * STAGGER - 0.2) / 0.4))));
+  };
+
   const clock = new THREE.Clock();
   const draw = () => {
     const t = clock.getElapsedTime();
+    arrive(t);
     // Stands still if the visitor asked for less motion or pressed the pause switch
     if (!still && !document.documentElement.classList.contains('paused')) {
       lean.x += (aim.x - lean.x) * 0.05;   // 5% of the way each frame: a slow, smooth follow
