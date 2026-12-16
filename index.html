@@ -149,18 +149,27 @@
           <canvas id="hero-3d" aria-hidden="true"></canvas>
 
           <h1 id="hero-title">Follow the cable.</h1>
-          <p id="hero-lede">
-            Every text, stream and online game is a stream of 1s and 0s. The <strong>Physical Layer</strong> moves them
-            as electricity through copper, light through glass and radio waves through the air.
-          </p>
-
-          <div id="hero-actions">
-            <a id="hero-start" href="#layers">Start reading</a>
-            <!-- Freezes every animation on the page. Only shown when JavaScript is on, because that's what makes it work. -->
-            <button id="motion-toggle" type="button" aria-pressed="false">
-              <span class="visually-hidden">Pause motion</span>
-              <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path class="icon-pause" d="M7 4v12M13 4v12" /><path class="icon-play" d="M6 4l10 6-10 6z" /></svg>
-            </button>
+          <!-- The bottom of the screen: the intro on the left, three facts about the cable on the right -->
+          <div id="hero-foot">
+            <div id="hero-text">
+              <p id="hero-lede">
+                Every text, stream and online game is a stream of 1s and 0s. The <strong>Physical Layer</strong> moves them
+                as electricity through copper, light through glass and radio waves through the air.
+              </p>
+              <div id="hero-actions">
+                <a id="hero-start" href="#layers">Start reading</a>
+                <!-- Freezes every animation on the page. Only shown when JavaScript is on, because that's what makes it work. -->
+                <button id="motion-toggle" type="button" aria-pressed="false">
+                  <span class="visually-hidden">Pause motion</span>
+                  <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path class="icon-pause" d="M7 4v12M13 4v12" /><path class="icon-play" d="M6 4l10 6-10 6z" /></svg>
+                </button>
+              </div>
+            </div>
+            <ul id="hero-facts" role="list">
+              <li><a class="fact" href="#copper"><span class="fact-n">4</span><span class="fact-label">twisted pairs in Cat 6</span></a></li>
+              <li><a class="fact" href="#cat-heading"><span class="fact-n">100</span><span class="fact-label">metre limit for twisted pair</span></a></li>
+              <li><a class="fact" href="#layers"><span class="fact-n">3</span><span class="fact-label">ways to carry a bit</span></a></li>
+            </ul>
           </div>
         </div>
       </div>
