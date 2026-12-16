@@ -738,9 +738,10 @@ section { scroll-margin-top: 16px; }
   top: 0;
   display: grid;
   place-items: center;
-  width: 26px;
-  height: 26px;
-  margin: -54px 0 0 -13px;                       /* sits above the point it marks */
+  --pin: 26px;                                   /* the ring's size */
+  width: var(--pin);
+  height: var(--pin);
+  margin: calc(-28px - var(--pin)) 0 0 calc(var(--pin) / -2);   /* sits above the point it marks, on a 28px line */
   border: 2px solid var(--dot);
   border-radius: 50%;
   background: rgba(20, 21, 24, 0.9);
@@ -758,6 +759,11 @@ section { scroll-margin-top: 16px; }
   height: 28px;
   translate: -50% 2px;
   background: linear-gradient(var(--dot), rgba(255, 255, 255, 0.15));
+}
+
+/* Phones: bigger rings and numbers, so they're easy to read on a small screen */
+@media (max-width: 600px) {
+  .xsec-pins li { --pin: 34px; font-size: 1rem; }
 }
 
 /* A marker underneath the cable: the ring below, its line going up */
