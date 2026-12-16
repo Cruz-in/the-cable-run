@@ -21,6 +21,7 @@
   </script>
   <script src="script.js" defer></script>
   <script type="module" src="hero-3d.js"></script>
+  <script type="module" src="coax-3d.js"></script>
 </head>
 <body>
 
@@ -552,20 +553,30 @@
             <p class="lead">It is the cable behind cable TV, satellite dishes and most cable internet modems.</p>
           </header>
 
-          <figure class="card xsec reveal">
-            <svg class="xsec-art" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
-              <circle cx="100" cy="100" r="96" fill="#1f2733" />
-              <circle cx="100" cy="100" r="80" fill="#a9b1bb" />
-              <circle cx="100" cy="100" r="80" fill="none" stroke="#7d8692" stroke-width="6" stroke-dasharray="3 4" />
-              <circle cx="100" cy="100" r="66" fill="#f4f1ea" />
-              <circle cx="100" cy="100" r="16" fill="#c4722e" />
-            </svg>
-            <figcaption class="card-label">Coax, cut open</figcaption>
-            <ol class="key" role="list">
-              <li><span class="dot" style="--dot: #c4722e"></span><strong>Centre conductor:</strong> solid copper (or copper-clad steel) that carries the signal</li>
-              <li><span class="dot" style="--dot: #f4f1ea"></span><strong>Dielectric:</strong> plastic foam that keeps the conductor exactly centred</li>
-              <li><span class="dot" style="--dot: #a9b1bb"></span><strong>Shield:</strong> aluminium foil and braided metal; blocks EMI and carries the return current</li>
-              <li><span class="dot" style="--dot: #1f2733"></span><strong>Jacket:</strong> tough outer plastic, often rated for outdoor use</li>
+          <figure class="card xsec reveal" id="coax-figure">
+            <!-- The stage: coax-3d.js draws a 3D cable here, each layer stripped back a step, with numbered
+                 markers that follow the layers. Without WebGL the flat cross-section below stays. -->
+            <div class="xsec-stage" id="coax-stage">
+              <svg class="xsec-art" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+                <circle cx="100" cy="100" r="96" fill="#1f2733" />
+                <circle cx="100" cy="100" r="82" fill="#b8733a" />
+                <circle cx="100" cy="100" r="82" fill="none" stroke="#8a5225" stroke-width="6" stroke-dasharray="3 4" />
+                <circle cx="100" cy="100" r="72" fill="#cfd4da" />
+                <circle cx="100" cy="100" r="66" fill="#f4f1ea" />
+                <circle cx="100" cy="100" r="16" fill="#c4722e" />
+              </svg>
+              <canvas id="coax-3d" aria-hidden="true"></canvas>
+              <ol class="xsec-pins" aria-hidden="true">
+                <li style="--dot: #c4722e">1</li><li style="--dot: #f4f1ea">2</li><li style="--dot: #cfd4da">3</li><li style="--dot: #b8733a">4</li><li style="--dot: #5b5f68">5</li>
+              </ol>
+            </div>
+            <figcaption class="card-label">Coax, cut open: each layer stripped back a step, from the centre out</figcaption>
+            <ol class="key key--numbered" role="list">
+              <li><span class="dot" style="--dot: #c4722e">1</span><strong>Centre conductor:</strong> solid copper (or copper-clad steel) that carries the signal</li>
+              <li><span class="dot" style="--dot: #f4f1ea">2</span><strong>Dielectric:</strong> plastic foam that keeps the conductor exactly centred</li>
+              <li><span class="dot" style="--dot: #cfd4da">3</span><strong>Foil shield:</strong> thin aluminium foil wrapped all the way round; blocks high-frequency interference</li>
+              <li><span class="dot" style="--dot: #b8733a">4</span><strong>Braided shield:</strong> woven metal wires (aluminium or copper); blocks lower-frequency EMI and carries the return current</li>
+              <li><span class="dot" style="--dot: #5b5f68">5</span><strong>Jacket:</strong> tough outer plastic, often rated for outdoor use</li>
             </ol>
           </figure>
         </div>

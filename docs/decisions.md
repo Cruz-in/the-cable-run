@@ -87,3 +87,9 @@
 - The hand-placed paths crossed through each other. Now untangle() runs once on load: each cable becomes a chain of points 0.12 apart (plus points where its plug sits), and 30 rounds of "push overlapping points apart, then smooth" separate them. Points in the zip tie and far below the screen are pinned. Measured: tightest gap between any two cables 0.046 units (positive = no overlap), about 65 ms once on desktop.
 - The ring of slots in the tie widened (0.30 to 0.36) so the thickest cables fit side by side; the tie band grew to match.
 - Sway: all cables now lean the same direction, so neighbours bend together instead of into each other. They still move one by one through different spring stiffness and a small per-cable drift.
+
+## 2026-12-16 — 3D coax cut-away
+
+- The flat coax cross-section became a 3D stepped cut-away (coax-3d.js), modelled on the two reference photos Cruz sent: the cable runs in from the right edge of its card and is stripped back one layer at a time: jacket, braided shield, foil shield, dielectric, centre conductor. Radii to scale for RG-6.
+- The key now lists five layers (shield split into foil and braid, as RG-6 has both), numbered from the centre out, and numbered markers follow each layer in 3D. The markers are aria-hidden; the key is the accessible text.
+- Loads only when the coax section is within 400 px of the screen, renders only while visible, 1x pixels on phones, still with reduced motion. Without WebGL the flat drawing (updated to five rings) stays.

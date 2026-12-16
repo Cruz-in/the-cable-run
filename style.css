@@ -710,6 +710,67 @@ section { scroll-margin-top: 16px; }
 .xsec-art { width: 100%; max-width: 170px; height: auto; }
 .xsec .card-label { margin: 0; }
 
+/* The coax cut-away: coax-3d.js draws the cable on #coax-3d and adds .has-3d to the stage.
+   Until then (or without WebGL) the flat drawing shows. */
+#coax-figure { overflow: clip; }                 /* the cable runs off the card's right edge */
+.xsec-stage { position: relative; }
+#coax-3d, .xsec-pins { display: none; }
+.has-3d #coax-3d {
+  display: block;
+  width: calc(100% + 28px);                      /* reach past the card's padding to its edge */
+  aspect-ratio: 16 / 10;
+}
+.has-3d .xsec-art { display: none; }
+.has-3d .xsec-pins { display: block; }
+
+/* Numbered markers on the 3D layers: a ring with the layer's number, on a short line down to the layer */
+.xsec-pins { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; }
+.xsec-pins li {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin: -54px 0 0 -13px;                       /* sits above the point it marks */
+  border: 2px solid var(--dot);
+  border-radius: 50%;
+  background: rgba(20, 21, 24, 0.9);
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+.xsec-pins li::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 1.5px;
+  height: 28px;
+  translate: -50% 2px;
+  background: linear-gradient(var(--dot), rgba(255, 255, 255, 0.15));
+}
+
+/* The key's dots carry the same numbers */
+.key--numbered li { padding-left: 38px; }
+.key--numbered .dot {
+  display: grid;
+  place-items: center;
+  top: 5px;
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--dot);
+  background: var(--tint);
+  box-shadow: none;
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+@media (max-width: 759px) {
+  .has-3d #coax-3d { width: calc(100% + 20px); }  /* the card's padding is smaller on phones */
+}
+
 .key { margin: 0; padding: 0; list-style: none; }
 .key li { position: relative; padding: 6px 0 6px 28px; font-size: 0.9375rem; }
 .dot {
