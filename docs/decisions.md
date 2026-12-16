@@ -66,3 +66,8 @@
 
 - The 3D tangle now loads on phones too, smaller and centred between the headline and the paragraph. To keep it light there: 1x pixel ratio, no antialiasing, low-power GPU hint, simpler tubes (140x10 segments instead of 320x20).
 - The bundle leans gently towards the cursor or finger: the pointer position is only stored when it moves, and each frame eases 5% of the way towards it. Off for reduced motion and when paused; nothing renders while the hero is off screen.
+
+## 2026-12-16 — Cables bend one by one
+
+- Each cable now bends on its own instead of the bundle turning as one solid block. A small vertex-shader change moves each point of a cable by its "swing", scaled by its distance from the zip tie (the tie stays fixed, the ends move most). Plugs follow in JS.
+- Each cable has its own spring (different stiffness and lean direction). Scroll movement reaches each cable 4 frames after the previous one, so they swing one after another; the cursor sets where they lean.
