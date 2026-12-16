@@ -233,7 +233,7 @@ async function start(stage) {
       // The step runs from this layer's left end to where the next layer outside it starts covering it
       // (the outermost: a short way). Some layers are marked at their tip, from underneath, so their
       // marker doesn't sit on top of the next one's (a fiber's core inside its cladding, the copper ends).
-      const atTip = L.tipPin;
+      const atTip = Boolean(L.tipPin);   // must be true/false: toggle(name, undefined) flips the class every frame
       const covers = layers.slice(i + 1).map((O) => O.from).filter((from) => from > L.from + 0.3);
       const stepEnd = atTip ? L.from + 0.1 : covers.length ? Math.min(...covers) : L.from + 1.2;
       pins[i].classList.toggle('below', atTip);
