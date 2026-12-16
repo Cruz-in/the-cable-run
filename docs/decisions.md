@@ -81,3 +81,9 @@
 - Hover curve is now --ease-glide, cubic-bezier(0.16, 1, 0.3, 1), the curve from Cruzs Treaty One site: starts at once, glides to a soft stop. It replaces the ease-in-out curve on hovers. Link and fact underlines now fade in instead of appearing.
 - Scroll sway made subtle: push 0.03 (capped at 30 px a frame) and damping raised to 1.7 x sqrt(stiffness), just under critical, so a scroll gives one soft swing that settles instead of repeated flapping.
 - Scroll sway removed at Cruzs request. The cables still lean towards the cursor and drift on their own at rest.
+
+## 2026-12-16 — Cables no longer clip through each other
+
+- The hand-placed paths crossed through each other. Now untangle() runs once on load: each cable becomes a chain of points 0.12 apart (plus points where its plug sits), and 30 rounds of "push overlapping points apart, then smooth" separate them. Points in the zip tie and far below the screen are pinned. Measured: tightest gap between any two cables 0.046 units (positive = no overlap), about 65 ms once on desktop.
+- The ring of slots in the tie widened (0.30 to 0.36) so the thickest cables fit side by side; the tie band grew to match.
+- Sway: all cables now lean the same direction, so neighbours bend together instead of into each other. They still move one by one through different spring stiffness and a small per-cable drift.

@@ -89,20 +89,20 @@ async function start() {
   const slot = (i, along) => {
     const a = (i / 5) * Math.PI * 2;
     return K.clone()
-      .addScaledVector(across, Math.cos(a) * 0.3)
-      .addScaledVector(depth, Math.sin(a) * 0.3)
+      .addScaledVector(across, Math.cos(a) * 0.36)
+      .addScaledVector(depth, Math.sin(a) * 0.36)
       .addScaledVector(axis, along);
   };
 
   // Zip tie: a flat black band round the bundle, the square head, and the cut-off tail
   const nylon = new THREE.MeshStandardMaterial({ color: '#141416', roughness: 0.45 });
   const tie = new THREE.Group();
-  const band = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.045, 10, 64), nylon);
+  const band = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.045, 10, 64), nylon);
   band.scale.set(1, 1, 2.6);                       // flattens the round ring into a band
   const head = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.22, 0.24), nylon);
-  head.position.set(0.62, 0, 0);
+  head.position.set(0.68, 0, 0);
   const tail = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.1, 0.18), nylon);
-  tail.position.set(0.68, -0.62, 0);
+  tail.position.set(0.74, -0.62, 0);
   tail.rotation.z = 0.25;
   tie.add(band, head, tail);
   tie.position.copy(K);
@@ -143,8 +143,16 @@ async function start() {
   const bend = (d) => Math.pow(Math.min(d / 4, 1.5), 1.5);   // 0 at the tie, growing towards the ends
   const swingers = [];
 
+  // The paths above are rough. untangle() pushes the cables (and plugs) apart wherever two of them
+  // would pass through each other, then the real cables are built along the cleaned-up paths.
+  const plugSize = { cat6: 0.42, coax: 0.36, fiber: 0.24 };   // roughly the half-width of each plug
+  const routes = untangle(THREE, cables.map((c) => ({
+    curve: new THREE.CatmullRomCurve3([...c.before, slot(c.slot, -0.9), slot(c.slot, 0.9), ...c.after], false, 'centripetal'),
+    r: c.r, plugR: plugSize[c.kind],
+  })), K, axis);
+
   for (const [i, c] of cables.entries()) {
-    const path = new THREE.CatmullRomCurve3([...c.before, slot(c.slot, -0.9), slot(c.slot, 0.9), ...c.after], false, 'centripetal');
+    const { path, plugDir } = routes[i];
     const length = path.getLength();
     const map = printTexture(THREE, printText[c.kind], c.colour, c.ink);
     map.repeat.set(length / (Math.PI * 2 * c.r * 16), 1); // 16 = the texture's width-to-height ratio, so the letters aren't stretched
@@ -166,15 +174,14 @@ async function start() {
     // The plug sits on the end of the cable, pointing the way the cable was heading
     const plug = c.kind === 'cat6' ? rj45(THREE) : c.kind === 'coax' ? fConnector(THREE) : lcConnector(THREE);
     plug.position.copy(path.getPointAt(1));
-    plug.quaternion.setFromUnitVectors(v(0, 0, 1), path.getTangentAt(1));
+    plug.quaternion.setFromUnitVectors(v(0, 0, 1), plugDir);
     bundle.add(plug);
 
     // Each cable gets its own spring: a different stiffness and lean direction, so they move one by one.
     swingers.push({
       swing: swing.value, plug, plugHome: plug.position.clone(), plugBend: bend(plug.position.distanceTo(K)),
       vel: new THREE.Vector3(), stiff: [9, 22, 13, 30, 7][i],
-      // Each cable's own direction, and its own slow idle drift (speed and starting point)
-      dir: [v(-1, 0.6, 0.5), v(1.2, -0.3, -0.6), v(-0.4, -1, 0.9), v(1, 0.8, 0.3), v(0.3, -0.7, -1.1)][i],
+      // Its own slow idle drift (speed and starting point)
       drift: 0.5 + i * 0.23, phase: i * 1.9,
     });
   }
@@ -217,17 +224,19 @@ async function start() {
       for (const s of swingers) {
         // Where the cable wants to rest: leaning a little towards the cursor, each in its own way
         // plus its own slow drift, so even at rest no two cables move together
+        // Every cable leans the same way, so neighbours bend together instead of into each other.
+        // They still move one by one: each spring has its own stiffness, and its own small drift.
         target.set(
-          lean.x * 0.8 * Math.abs(s.dir.x) + Math.sin(t * s.drift + s.phase) * 0.25,
-          -lean.y * 0.6 + Math.sin(t * s.drift * 0.7 + s.phase * 2) * 0.18,
-          lean.x * s.dir.z * 0.5,
+          lean.x * 0.6 + Math.sin(t * s.drift + s.phase) * 0.07,
+          -lean.y * 0.4 + Math.sin(t * s.drift * 0.7 + s.phase * 2) * 0.05,
+          0,
         );
         // Spring: pull towards the rest spot and lose a little speed (damping)
         // Damping near "critical" (2 x the square root of the stiffness): a push makes one soft swing
         // that settles, instead of flapping back and forth like an inflatable tube man
         force.copy(target).sub(s.swing).multiplyScalar(s.stiff).addScaledVector(s.vel, -1.7 * Math.sqrt(s.stiff));
         s.vel.addScaledVector(force, dt);
-        s.swing.addScaledVector(s.vel, dt).clampLength(0, 1.8);   // a limit, so they can never swing into each other
+        s.swing.addScaledVector(s.vel, dt).clampLength(0, 0.8);   // a limit, so they can never swing into each other
         s.plug.position.copy(s.plugHome).addScaledVector(s.swing, s.plugBend);
       }
     } else {
@@ -243,6 +252,75 @@ async function start() {
   }
   draw();
   frame.classList.add('has-3d'); // fades the 3D in and the drawn scene out
+}
+
+/* ---------- Untangling ----------
+   Each cable becomes a chain of points about 0.12 apart, plus a few extra points sticking out
+   of its end where the plug will be. Then, 30 times over:
+   1. any two points on different cables that are closer than their combined thickness are
+      pushed apart (half each),
+   2. every loose point moves a little towards the middle of its two neighbours, which keeps
+      the cable smooth instead of kinked.
+   Points inside the zip tie and points far below the screen are pinned and never move.
+   A final push pass makes sure nothing overlaps at the end. */
+function untangle(THREE, cables, K, axis) {
+  const GAP = 0.05;                                   // extra air between cables
+  const rel = new THREE.Vector3(), push = new THREE.Vector3(), mid = new THREE.Vector3();
+  const chains = cables.map(({ curve, r, plugR }) => {
+    const pts = curve.getSpacedPoints(Math.ceil(curve.getLength() / 0.12));
+    const end = pts.length;                            // where the cable stops and the plug begins
+    const dir = curve.getTangentAt(1);
+    for (let k = 1; k <= 3; k++) pts.push(pts[end - 1].clone().addScaledVector(dir, k * 0.35));
+    const radius = pts.map((_, i) => (i >= end - 1 ? plugR : r));
+    const pinned = pts.map((p) => {
+      rel.copy(p).sub(K);
+      const along = rel.dot(axis);
+      const inTie = Math.abs(along) < 0.9 && rel.addScaledVector(axis, -along).length() < 0.6;
+      return inTie || p.y < -6;
+    });
+    const first = pts.findIndex((p) => p.y >= -6);    // points before this are far below the screen
+    return { pts, radius, pinned, end, first };
+  });
+
+  const separate = () => {
+    for (let a = 0; a < chains.length; a++) for (let b = a + 1; b < chains.length; b++) {
+      const A = chains[a], B = chains[b];
+      for (let i = A.first; i < A.pts.length; i++) {
+        const p = A.pts[i];
+        for (let j = B.first; j < B.pts.length; j++) {
+          const q = B.pts[j];
+          // Quick check first: points more than 1 unit apart on any one axis can't touch
+          const dx = p.x - q.x, dy = p.y - q.y, dz = p.z - q.z;
+          if (dx > 1 || dx < -1 || dy > 1 || dy < -1 || dz > 1 || dz < -1) continue;
+          const need = A.radius[i] + B.radius[j] + GAP;
+          const d2 = dx * dx + dy * dy + dz * dz;
+          if (d2 >= need * need) continue;
+          const d = Math.sqrt(d2);
+          push.set(dx, dy, dz);
+          if (d < 1e-4) push.set(0, 0, 1); else push.divideScalar(d);
+          // Split the push between the two points, or give it all to the one that is free to move
+          const freeA = !A.pinned[i], freeB = !B.pinned[j];
+          const share = (need - d) / ((freeA ? 1 : 0) + (freeB ? 1 : 0) || 1);
+          if (freeA) A.pts[i].addScaledVector(push, share);
+          if (freeB) B.pts[j].addScaledVector(push, -share);
+        }
+      }
+    }
+  };
+  const smooth = () => {
+    for (const C of chains) for (let i = 1; i < C.pts.length - 1; i++) {
+      if (C.pinned[i]) continue;
+      mid.copy(C.pts[i - 1]).add(C.pts[i + 1]).multiplyScalar(0.5);
+      C.pts[i].lerp(mid, 0.3);
+    }
+  };
+  for (let it = 0; it < 30; it++) { separate(); smooth(); }
+  for (let it = 0; it < 4; it++) separate();
+
+  return chains.map((C) => ({
+    path: new THREE.CatmullRomCurve3(C.pts.slice(0, C.end)),
+    plugDir: C.pts[C.pts.length - 1].clone().sub(C.pts[C.end - 1]).normalize(),
+  }));
 }
 
 /* ---------- The plugs ----------
