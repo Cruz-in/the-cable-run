@@ -55,3 +55,9 @@
 
 - Based on a product photo Cruz liked (tangled cables, zip tie, clear plugs). The photo used SATA cables, which are for hard drives, so the 3D uses networking cables instead: Cat 6 patch cables with clear RJ-45 plugs (8 wires in T568B order, gold contacts), coax with an F-connector, and OM5 fiber with an LC connector. Jackets carry real-style printing.
 - Wide screens get a dark studio backdrop; phones keep the drawn scene.
+
+## 2026-12-16 — Dark theme across the whole site
+
+- Cruz liked the dark studio landing page, so every section now uses the same charcoal: page #141518, panels #1e1f23, white headings, #e4e6ea body text. The Ethernet colours stay as accents, lightened for text so they pass 7:1 on dark.
+- Phones get the studio backdrop in the hero too (the drawn cable stays, the dusk sky is hidden).
+- Contrast scan: 731 text elements, all pass AAA after fixing the PoE bars and the "swapped" note.

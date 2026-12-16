@@ -13,25 +13,27 @@
 
 /* ---------- 1. Tokens ---------- */
 :root {
-  /* Neutrals (every text pair is checked to at least 7:1, WCAG AAA) */
-  --page: #e3e7eb;      /* the background the panels float on: patch-panel grey */
-  --panel: #ffffff;
-  --tint: #eef1f4;      /* soft fills inside panels */
-  --card: #ffffff;
-  --ink: #0d1420;       /* headings */
-  --text: #1c2533;      /* body */
-  --muted: #3b4656;     /* secondary text */
-  --line: #dbe1e7;
-  --link: #1d3fa8;
-  --focus: #0d1420;
+  /* Neutrals: a dark charcoal theme, like the studio backdrop of the landing page.
+     Every text pair is checked to at least 7:1 (WCAG AAA). */
+  --page: #141518;      /* the background the panels float on */
+  --panel: #1e1f23;
+  --tint: #27292e;      /* soft fills inside panels */
+  --card: #232529;
+  --ink: #ffffff;       /* headings */
+  --text: #e4e6ea;      /* body */
+  --muted: #b4b9c2;     /* secondary text */
+  --line: #34373e;
+  --link: #9dbcff;
+  --on-ink: #141518;    /* text on anything filled with --ink (white pills, active tabs) */
+  --focus: #ffffff;
 
   /* The theme: the four pair colours inside every Ethernet cable (T568B order).
      The bright one decorates (lines, bars, dots); the "-text" one is dark enough
      for text (at least 7:1 on the light panels). */
-  --orange: #e8742a;  --orange-text: #8a3210;
-  --green:  #2f9e44;  --green-text:  #134d22;
-  --blue:   #2563eb;  --blue-text:   #1d3fa8;
-  --brown:  #8b5a2b;  --brown-text:  #5c3a17;
+  --orange: #e8742a;  --orange-text: #fbc6a0;
+  --green:  #2f9e44;  --green-text:  #7fd99a;
+  --blue:   #2563eb;  --blue-text:   #9dbcff;
+  --brown:  #8b5a2b;  --brown-text:  #d9a877;
 
   /* Each medium takes one pair colour: copper orange, coax brown, fiber green, wireless blue */
   --copper: var(--orange-text);
@@ -130,7 +132,7 @@ section { scroll-margin-top: 16px; }
   z-index: 100;
   padding: 12px 18px;
   background: var(--ink);
-  color: #fff;
+  color: var(--on-ink);
   font-weight: 600;
   border-radius: 999px;
 }
@@ -170,7 +172,7 @@ section { scroll-margin-top: 16px; }
   border-radius: var(--r-panel);
 }
 
-.room { --accent: #3a4350; }
+.room { --accent: #8b93a1; }
 .room--copper { --accent: var(--copper-hi); }
 .room--coax   { --accent: var(--brown); }
 .room--noise  { --accent: var(--noise-hi); }
@@ -238,7 +240,7 @@ section { scroll-margin-top: 16px; }
 #brand,
 #nav-list,
 #nav-quiz {
-  background: rgba(255, 255, 255, 0.94);
+  background: rgba(30, 31, 35, 0.94);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
   border-radius: 999px;
@@ -287,7 +289,7 @@ section { scroll-margin-top: 16px; }
   transition: background-color 0.2s var(--ease-out), color 0.2s var(--ease-out);
 }
 .nav-link:hover { background: var(--tint); color: var(--ink); }
-.nav-link[aria-current="true"] { background: var(--ink); color: #fff; }
+.nav-link[aria-current="true"] { background: var(--ink); color: var(--on-ink); }
 
 #nav-quiz {
   display: inline-flex;
@@ -300,7 +302,7 @@ section { scroll-margin-top: 16px; }
   font-weight: 500;
   text-decoration: none;
 }
-#nav-quiz:hover { background: var(--ink); color: #fff; }
+#nav-quiz:hover { background: var(--ink); color: var(--on-ink); }
 
 .arrow { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
@@ -324,7 +326,7 @@ section { scroll-margin-top: 16px; }
   border: 0;
   border-radius: 0;
   box-shadow: none;
-  background: #121a38;
+  background: #17181b;
 }
 
 #hero-screen {
@@ -336,8 +338,11 @@ section { scroll-margin-top: 16px; }
   min-height: 100vh;
   min-height: 100svh;          /* the visible screen height on phones, ignoring the address bar */
   padding: 104px 24px 40px;    /* the top clears the floating header */
-  background: #121a38;         /* the top of the sky; shows while the scene loads */
+  /* A dark photo-studio backdrop with a soft pool of light behind the cables */
+  background: radial-gradient(ellipse 70% 55% at 60% 45%, #3a3b41 0, #26272b 45%, #17181b 100%);
 }
+/* Phones keep the drawn cable, but on the studio backdrop instead of the dusk sky */
+#hero-scene > :not(defs, #scene-objects) { display: none; }
 
 /* Phones: the scene is drawn at its own shape near the bottom, centred on the cable's cut end */
 #hero-scene {
@@ -444,7 +449,7 @@ section { scroll-margin-top: 16px; }
   padding: 0 28px;
   border-radius: 999px;
   background: #fff;
-  color: var(--ink);
+  color: var(--on-ink);
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
@@ -468,7 +473,7 @@ section { scroll-margin-top: 16px; }
 }
 .js #motion-toggle { display: grid; }
 #motion-toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-#motion-toggle[aria-pressed="true"] { background: #fff; color: var(--ink); }
+#motion-toggle[aria-pressed="true"] { background: #fff; color: var(--on-ink); }
 #motion-toggle .icon-play { display: none; }
 #motion-toggle[aria-pressed="true"] .icon-pause { display: none; }
 #motion-toggle[aria-pressed="true"] .icon-play { display: inline; fill: currentColor; stroke: none; }
@@ -500,6 +505,7 @@ section { scroll-margin-top: 16px; }
     display: flex;
     background: radial-gradient(ellipse 55% 60% at 68% 45%, #3a3b41 0, #26272b 45%, #17181b 100%);
   }
+  #hero-scene > :not(defs, #scene-objects) { display: revert; }   /* the drawn scene is hidden once the 3D loads anyway */
   #hero-title { z-index: 1; font-size: clamp(4.25rem, 8.6vw, 9.5rem); }
   #hero-foot {
     grid-template-columns: minmax(18rem, 24rem) auto;
@@ -840,8 +846,8 @@ tbody tr:hover { background: var(--tint); }
   background: var(--ink);
   box-shadow: inset 0 0 0 3px var(--copper-hi);
 }
-#stack-here .stack-name { color: #fff; font-size: 1.125rem; }
-#stack-here .stack-eg { color: #d6dce5; }
+#stack-here .stack-name { color: var(--on-ink); font-size: 1.125rem; }
+#stack-here .stack-eg { color: #3b4656; }
 
 /* The letter A as a byte */
 #byte-bits {
@@ -861,7 +867,7 @@ tbody tr:hover { background: var(--tint); }
   color: var(--muted);
   font: 600 clamp(1.25rem, 3vw, 1.75rem) var(--mono);
 }
-.bit-on .bit { background: var(--ink); color: #fff; }
+.bit-on .bit { background: var(--ink); color: var(--on-ink); }
 .place { display: block; margin-top: 4px; font-size: 0.8125rem; color: var(--muted); }
 
 #byte-wave { display: block; width: 100%; height: 64px; margin: 18px 0; }
@@ -893,7 +899,7 @@ tbody tr:hover { background: var(--tint); }
 .diff-tag { fill: #8a2a14; font: 600 12px var(--font); }
 .diff-a, .diff-b, .diff-out { fill: none; stroke-width: 3; stroke-linejoin: round; }
 .diff-a { stroke: var(--copper-hi); }
-.diff-b { stroke: #3b4656; }
+.diff-b { stroke: #b4b9c2; }
 .diff-out { stroke: #2f9e44; stroke-width: 3.5; }
 
 /* PoE: a staircase, because each standard delivers more power */
@@ -901,7 +907,7 @@ tbody tr:hover { background: var(--tint); }
 .poe-step { padding: 18px 22px; border-radius: var(--r-card); color: #fff; }
 .poe-step:nth-child(1) { background: #5c210a; width: 70%; }
 .poe-step:nth-child(2) { background: #6f280c; width: 85%; }
-.poe-step:nth-child(3) { background: var(--copper); width: 100%; }
+.poe-step:nth-child(3) { background: #8a3210; width: 100%; }
 .poe-watts { display: block; font-size: 2.25rem; font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; }
 .poe-label { display: block; margin-top: 6px; font-size: 0.9375rem; color: #ffffff; }
 
@@ -930,8 +936,8 @@ tbody tr:hover { background: var(--tint); }
 .wire { height: 14px; border-radius: 99px; background: var(--wire); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.2); }
 .wire--striped { background: repeating-linear-gradient(90deg, #fff 0 6px, var(--wire) 6px 12px); }
 .pin-n { font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
-.pin--swapped { background: #fbeee4; border-radius: 12px; border-top-color: transparent; }
-.swap-note { font-size: 0.8125rem; font-weight: 600; color: var(--copper); }
+.pin--swapped { background: rgba(232, 116, 42, 0.16); border-radius: 12px; border-top-color: transparent; }
+.swap-note { font-size: 0.8125rem; font-weight: 600; color: var(--orange-text); }
 
 /* Noise ladder: each pill fills further as the medium resists noise better */
 #ladder { display: grid; gap: 8px; margin: 24px 0 0; padding: 0; list-style: none; }
@@ -941,12 +947,12 @@ tbody tr:hover { background: var(--tint); }
   padding: 10px 18px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--bar) calc(var(--score) * 20%), #fff 0);
+  background: linear-gradient(90deg, var(--bar) calc(var(--score) * 20%), var(--card) 0);
 }
-.rung:nth-child(1) { --bar: #f6cfc4; }
-.rung:nth-child(2) { --bar: #f8dcc6; }
-.rung:nth-child(3) { --bar: #ece6c6; }
-.rung:nth-child(4) { --bar: #d7e6cf; }
+.rung:nth-child(1) { --bar: #5a2620; }
+.rung:nth-child(2) { --bar: #5a3a20; }
+.rung:nth-child(3) { --bar: #4a4622; }
+.rung:nth-child(4) { --bar: #29452a; }
 .rung:nth-child(5) { --bar: #c4ece5; }
 
 @media (min-width: 760px) { .rung { grid-template-columns: 6rem 1fr; align-items: center; } }
@@ -985,7 +991,7 @@ tbody tr:hover { background: var(--tint); }
   height: 36px;
   border-radius: 50%;
   background: var(--ink);
-  color: #fff;
+  color: var(--on-ink);
   font-weight: 600;
 }
 .nic-step:not(:last-child)::after {
@@ -1028,7 +1034,7 @@ tbody tr:hover { background: var(--tint); }
 .scenario-title { margin: 0 0 8px; font-size: clamp(1.5rem, 2.6vw, 2rem); letter-spacing: -0.025em; }
 .scenario-pick { margin: 0 0 16px; font-weight: 500; }
 .scenario-why { margin: 0; display: grid; gap: 0 32px; }
-.scenario-why div { padding: 12px 0; border-top: 1px solid #d3dae2; }
+.scenario-why div { padding: 12px 0; border-top: 1px solid var(--line); }
 .scenario-why dt { font-weight: 600; color: var(--ink); }
 .scenario-why dd { margin: 0; }
 
@@ -1055,7 +1061,7 @@ tbody tr:hover { background: var(--tint); }
   transition: border-color 0.2s var(--ease-out), background-color 0.2s var(--ease-out);
 }
 .question:hover { border-color: var(--ink); }
-.question[open] { background: #fff; border-color: var(--line); box-shadow: var(--shadow); }
+.question[open] { background: var(--card); border-color: var(--line); box-shadow: var(--shadow); }
 .question summary {
   position: relative;
   min-height: 60px;
@@ -1077,12 +1083,12 @@ tbody tr:hover { background: var(--tint); }
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--tint);
   border: 1px solid var(--line);
   font-size: 1.25rem;
   font-weight: 400;
 }
-.question[open] summary::after { content: "\2212"; background: var(--ink); color: #fff; border-color: var(--ink); }
+.question[open] summary::after { content: "\2212"; background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
 .question p { margin: 0; padding: 0 24px 20px; }
 
 /* Sources */
@@ -1091,12 +1097,12 @@ tbody tr:hover { background: var(--tint); }
 
 
 /* ---------- 13. Footer ---------- */
-#footer-wrap { background: #0d1420; color: #e6eaf0; padding-block: 64px; }
+#footer-wrap { background: #0c0d0f; color: #e6eaf0; padding-block: 64px; }
 #footer-title { margin: 0 0 8px; font-size: 1.75rem; font-weight: 600; color: #fff; }
 #footer-about { max-width: 40rem; margin: 0 0 24px; color: #c9d0da; }
 #footer-links { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 #site-footer .nav-link { color: #e6eaf0; background: #1a2333; }
-#site-footer .nav-link:hover { background: #fff; color: var(--ink); }
+#site-footer .nav-link:hover { background: #fff; color: var(--on-ink); }
 #site-footer :focus-visible { outline-color: #fff; }
 
 
@@ -1189,18 +1195,18 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(34% 30% at 12% 18%, #f5cfb3 0, transparent 70%),   /* orange */
-    radial-gradient(30% 28% at 88% 30%, #c9d8f7 0, transparent 70%),   /* blue */
-    radial-gradient(36% 32% at 70% 82%, #c8e8cf 0, transparent 70%),   /* green */
-    radial-gradient(30% 26% at 20% 78%, #e5d2bd 0, transparent 70%),   /* brown */
+    radial-gradient(34% 30% at 12% 18%, rgba(232, 116, 42, 0.16) 0, transparent 70%),   /* orange */
+    radial-gradient(30% 28% at 88% 30%, rgba(37, 99, 235, 0.15) 0, transparent 70%),    /* blue */
+    radial-gradient(36% 32% at 70% 82%, rgba(47, 158, 68, 0.13) 0, transparent 70%),    /* green */
+    radial-gradient(30% 26% at 20% 78%, rgba(139, 90, 43, 0.16) 0, transparent 70%),    /* brown */
     var(--page);
 }
 
 .wrap {
   isolation: isolate;
-  background: rgba(255, 255, 255, 0.76);
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  box-shadow: inset 0 1px 0 #fff, 0 40px 80px -60px rgba(40, 40, 80, 0.35);
+  background: rgba(30, 31, 35, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 40px 80px -50px rgba(0, 0, 0, 0.7);
 }
 .room--fiber .wrap { background: rgba(7, 25, 15, 0.96); border-color: rgba(74, 222, 128, 0.25); box-shadow: inset 0 1px 0 rgba(74, 222, 128, 0.3); }
 #footer-wrap { border-color: #0d1420; }
@@ -1247,22 +1253,22 @@ body::before {
 .scenario,
 .question,
 .tier {
-  background: rgba(255, 255, 255, 0.62);
-  border: 1px solid rgba(255, 255, 255, 0.95);
-  box-shadow: inset 0 1px 0 #fff, 0 24px 48px -32px rgba(30, 30, 70, 0.4);
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 24px 48px -32px rgba(0, 0, 0, 0.6);
 }
 .room--fiber :is(.card, .table-wrap, .term, .use) {
   background: rgba(15, 48, 56, 0.6);
   border-color: rgba(74, 222, 128, 0.18);
   box-shadow: inset 0 1px 0 rgba(74, 222, 128, 0.15), 0 24px 48px -32px rgba(0, 0, 0, 0.6);
 }
-.question[open] { background: rgba(255, 255, 255, 0.9); }
+.question[open] { background: rgba(255, 255, 255, 0.07); }
 
 /* Lift a little on hover */
 .card, .term, .use, .scenario, .tier { transition: transform 0.4s var(--ease-out), box-shadow 0.4s var(--ease-out); }
 .card:hover, .term:hover, .use:hover, .tier:hover {
   transform: translateY(-4px);
-  box-shadow: inset 0 1px 0 #fff, 0 36px 60px -34px rgba(30, 30, 70, 0.5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 36px 60px -30px rgba(0, 0, 0, 0.8);
 }
 
 
@@ -1277,10 +1283,10 @@ body::before {
   right: 0;
 }
 .js #brand, .js #nav-list, .js #nav-quiz {
-  background: rgba(255, 255, 255, 0.78);
-  -webkit-backdrop-filter: blur(20px) saturate(1.6);
-  backdrop-filter: blur(20px) saturate(1.6);
-  border: 1px solid rgba(255, 255, 255, 0.8);
+  background: rgba(30, 31, 35, 0.72);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  backdrop-filter: blur(20px) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 /* Phones: only the scrolling row of section links, to save space */
 @media (max-width: 759px) {
@@ -1594,7 +1600,7 @@ html.paused *::after { animation-play-state: paused; }
 #speed, #reflection           { --accent: var(--brown); }
 
 /* Text selection in the pair colours too */
-::selection { background: #f5cfb3; color: var(--ink); }
+::selection { background: #f5cfb3; color: var(--on-ink); }
 
 /* <details> answers open smoothly instead of jumping (newer browsers; others just open) */
 :root { interpolate-size: allow-keywords; }
