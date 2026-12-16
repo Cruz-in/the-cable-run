@@ -72,3 +72,4 @@
 - Each cable now bends on its own instead of the bundle turning as one solid block. A small vertex-shader change moves each point of a cable by its "swing", scaled by its distance from the zip tie (the tie stays fixed, the ends move most). Plugs follow in JS.
 - Each cable has its own spring (different stiffness and lean direction). Scroll movement reaches each cable 4 frames after the previous one, so they swing one after another; the cursor sets where they lean.
 - Turned up: scroll push x2.7, looser damping, a hand-picked stiffness, direction and scroll delay per cable (0 to 20 frames), and each cable has its own slow idle drift so they never move in step. Swing is capped so a fast scroll cannot tangle them.
+- Scroll push lowered to 0.07 (cursor and idle drift unchanged). Every cable now starts far below the screen (y = -20), so the cut ends are never in view on any screen size.

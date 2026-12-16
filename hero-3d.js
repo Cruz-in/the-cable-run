@@ -114,19 +114,19 @@ async function start() {
      its slot in the tie, then more bends out to where its plug ends up. */
   const cables = [
     { kind: 'cat6', colour: '#f4f3ef', ink: '#55575c', r: 0.17, slot: 0,
-      before: [v(-3.2, -7, 1), v(-1.6, -3.4, 0.8)],
+      before: [v(-3.2, -20, 1), v(-3.2, -7, 1), v(-1.6, -3.4, 0.8)],
       after:  [v(0.9, 1.5, -0.6), v(0.2, 2.8, -0.2), v(-1.2, 3.0, 0.6), v(-1.6, 3.9, 0.8)] },
     { kind: 'cat6', colour: '#e8742a', ink: '#5c2408', r: 0.17, slot: 1,
-      before: [v(-0.6, -7, -1.2), v(-0.7, -3.6, -0.6)],
+      before: [v(-0.6, -20, -1.2), v(-0.6, -7, -1.2), v(-0.7, -3.6, -0.6)],
       after:  [v(1.1, 1.0, 0.4), v(2.6, 1.6, 0.8), v(3.2, 2.9, 0.2), v(2.3, 3.6, 0.4)] },
     { kind: 'cat6', colour: '#eceae4', ink: '#55575c', r: 0.17, slot: 2,
-      before: [v(1.6, -7, 0.4), v(0.8, -3.8, 0.6)],
+      before: [v(1.6, -20, 0.4), v(1.6, -7, 0.4), v(0.8, -3.8, 0.6)],
       after:  [v(0.6, 1.2, 1.4), v(-0.6, 0.4, 2.0), v(-0.9, -1.8, 2.2), v(-0.4, -3.2, 2.4)] },
     { kind: 'coax', colour: '#1b1c1f', ink: '#b9bcc4', r: 0.2, slot: 3,
-      before: [v(3.6, -7, -1), v(1.9, -3.2, -0.8)],
+      before: [v(3.6, -20, -1), v(3.6, -7, -1), v(1.9, -3.2, -0.8)],
       after:  [v(0.4, 1.6, -1.2), v(-1.8, 1.8, -0.4), v(-3.0, 0.9, 0.6), v(-3.7, 1.4, 1.0)] },
     { kind: 'fiber', colour: '#9be03c', ink: '#2c4a0c', r: 0.1, slot: 4,
-      before: [v(-4.2, -7, 0), v(-2.4, -3.0, 0.3)],
+      before: [v(-4.2, -20, 0), v(-4.2, -7, 0), v(-2.4, -3.0, 0.3)],
       after:  [v(1.4, 0.6, 1.0), v(2.8, -0.6, 1.4), v(2.6, -2.0, 1.8), v(1.6, -2.6, 2.2)] },
   ];
   const printText = {
@@ -231,7 +231,7 @@ async function start() {
         // Spring: pull towards the rest spot, lose a little speed (damping), and take this cable's
         // (delayed) share of the scroll as a push
         force.copy(target).sub(s.swing).multiplyScalar(s.stiff).addScaledVector(s.vel, -2);
-        s.vel.addScaledVector(force, dt).addScaledVector(s.dir, kicks[s.lag] * 0.16);
+        s.vel.addScaledVector(force, dt).addScaledVector(s.dir, kicks[s.lag] * 0.07);
         s.swing.addScaledVector(s.vel, dt).clampLength(0, 1.8);   // a limit, so a fast scroll can't tie them in knots
         s.plug.position.copy(s.plugHome).addScaledVector(s.swing, s.plugBend);
       }
