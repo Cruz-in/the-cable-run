@@ -20,6 +20,8 @@
     } catch (e) {}
   </script>
   <script src="script.js" defer></script>
+  <!-- Start downloading the 3D library now, alongside the page, instead of after it -->
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" crossorigin>
   <script type="module" src="hero-3d.js"></script>
   <script type="module" src="cutaway-3d.js"></script>
 </head>

@@ -21,11 +21,9 @@ const canvas = document.getElementById('hero-3d');
 const wide = matchMedia('(min-width: 960px)').matches;   // ponytail: decided once on load
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-if (canvas) {
-  // Wait for the rest of the page first, so the 3D never slows down the text
-  if (document.readyState === 'complete') start();
-  else addEventListener('load', start, { once: true });
-}
+// Start straight away. The page's text is already on screen by the time this module runs, and the
+// <link rel="modulepreload"> in index.html has been downloading Three.js alongside everything else.
+if (canvas) start();
 
 async function start() {
   let THREE, renderer;
