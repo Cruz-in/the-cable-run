@@ -71,7 +71,7 @@ async function start() {
   // Phones: centred, between the headline and the paragraph.
   const home = wide ? v(3.3, 0.15, 0) : v(0.1, 0.7, 0);
   bundle.position.copy(home);
-  bundle.scale.setScalar(wide ? 0.6 : 0.32);
+  bundle.scale.setScalar(wide ? 0.6 : 0.44);   // phones: as big as fits between the headline and the text
   scene.add(bundle);
 
   /* ---------- The knot ----------
