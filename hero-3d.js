@@ -12,7 +12,7 @@
    It sways a little towards the cursor (or finger). To stay light:
    phones draw fewer pixels and simpler tubes, the cursor is only read
    when it moves, and nothing renders while the hero is off screen.
-   Browsers without WebGL keep the drawn SVG scene. With reduced motion
+   Browsers without WebGL just show the studio backdrop. With reduced motion
    turned on, the scene is drawn once and stays still.
    ========================================================= */
 
@@ -31,7 +31,7 @@ async function start() {
     THREE = await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js');
     renderer = new THREE.WebGLRenderer({ canvas, antialias: wide, alpha: true, powerPreference: 'low-power' });
   } catch {
-    return; // offline, blocked or no WebGL: the drawn scene stays
+    return; // offline, blocked or no WebGL: the studio backdrop stays, with no cables
   }
   renderer.setPixelRatio(wide ? Math.min(devicePixelRatio, 1.5) : 1); // phones: 1 pixel per CSS pixel, a big saving on 3x screens
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -249,7 +249,7 @@ async function start() {
     new IntersectionObserver(([entry]) => renderer.setAnimationLoop(entry.isIntersecting ? draw : null)).observe(frame);
   }
   draw();
-  frame.classList.add('has-3d'); // fades the 3D in and the drawn scene out
+  frame.classList.add('has-3d'); // fades the 3D in
 }
 
 /* ---------- Untangling ----------

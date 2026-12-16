@@ -343,23 +343,9 @@ section { scroll-margin-top: 16px; }
   /* A dark photo-studio backdrop with a soft pool of light behind the cables */
   background: radial-gradient(ellipse 70% 55% at 60% 45%, #3a3b41 0, #26272b 45%, #17181b 100%);
 }
-/* Phones keep the drawn cable, but on the studio backdrop instead of the dusk sky */
-#hero-scene > :not(defs, #scene-objects) { display: none; }
-
-/* Phones: the scene is drawn at its own shape near the bottom, centred on the cable's cut end */
-#hero-scene {
-  position: absolute;
-  z-index: -1;
-  top: 110px;
-  left: calc(50% - 860px * 640 / 1200);
-  width: 860px;
-  height: calc(860px * 760 / 1200);
-}
-/* The 3D cables (hero-3d.js) fade in over the drawn cable, on every screen size */
+/* The 3D cables (hero-3d.js) fade in over the studio backdrop, on every screen size */
 #hero-3d { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.5s var(--ease-out); }
-#hero-scene { transition: opacity 0.5s var(--ease-out); }
 .has-3d #hero-3d { opacity: 1; }
-.has-3d #hero-scene { opacity: 0; }
 
 #hero-title {
   position: relative;
@@ -395,7 +381,7 @@ section { scroll-margin-top: 16px; }
   margin-top: auto;            /* pushes it to the bottom of the screen */
   padding-top: 32px;
 }
-/* A dark fade up from the bottom edge, so white text stays readable over the pale ground */
+/* A dark fade up from the bottom edge, so white text stays readable over the cables */
 #hero-screen::after {
   content: "";
   position: absolute;
@@ -474,7 +460,7 @@ section { scroll-margin-top: 16px; }
   padding: 0;
   border: 1px solid rgba(255, 255, 255, 0.55);
   border-radius: 50%;
-  background: rgba(13, 20, 32, 0.55);   /* dark glass, so the white icon shows on the dark sky and the pale ground */
+  background: rgba(13, 20, 32, 0.55);   /* dark glass, so the white icon shows over the cables */
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
   color: #fff;
@@ -500,17 +486,13 @@ section { scroll-margin-top: 16px; }
     min-height: 640px;
     padding: clamp(110px, 16vh, 170px) clamp(24px, 6vw, 96px) 48px;
   }
-  #hero-scene { inset: 0; width: 100%; height: 100%; }
-
-  /* The 3D cable (hero-3d.js) fades in over the drawn sky, and the drawn cable fades out.
-     It sits in front of the headline; the paragraph and buttons sit in front of it. */
+  /* The 3D cable (hero-3d.js) sits in front of the headline; the paragraph and buttons sit in front of it. */
 
   /* A dark photo-studio backdrop with a soft pool of light behind the cables */
   #hero-screen {
     display: flex;
     background: radial-gradient(ellipse 55% 60% at 68% 45%, #3a3b41 0, #26272b 45%, #17181b 100%);
   }
-  #hero-scene > :not(defs, #scene-objects) { display: revert; }   /* the drawn scene is hidden once the 3D loads anyway */
   #hero-title { z-index: 1; font-size: clamp(4.25rem, 8.6vw, 9.5rem); }
   #hero-foot {
     grid-template-columns: minmax(18rem, 24rem) auto;
@@ -1251,11 +1233,9 @@ tbody tr:hover { background: var(--tint); }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
 
-  /* Light pulses travel down the fiber, in the margin and in the hero */
+  /* Light pulses travel down the fiber in the margin */
   .run--fiber { animation: light-travels 1.4s linear infinite; }
   @keyframes light-travels { to { background-position: 0 180px; } }
-  .fiber-pulse { animation: pulse-travels 2.4s linear infinite; }
-  @keyframes pulse-travels { to { stroke-dashoffset: -460; } }
 
   /* Noisy copper jitters */
   .run--noise { animation: jitter 0.45s steps(3) infinite; }
@@ -1281,11 +1261,6 @@ tbody tr:hover { background: var(--tint); }
   .js .bar-fill { scale: 0 1; transition: scale 1.2s var(--ease-out) 0.2s; }
   .js .is-visible .bar-fill { scale: 1 1; }
 }
-
-/* The hero fiber: glow, core and pulse */
-.fiber-glow { fill: none; stroke: var(--fiber-hi); stroke-width: 18; stroke-opacity: 0.25; stroke-linecap: round; }
-.fiber-core { fill: none; stroke: #bff6ee; stroke-width: 3; stroke-linecap: round; }
-.fiber-pulse { fill: none; stroke: #ffffff; stroke-width: 6; stroke-linecap: round; stroke-dasharray: 36 424; }
 
 /* Small phones: tighter cards and pin rows so nothing is cut off */
 @media (max-width: 480px) {

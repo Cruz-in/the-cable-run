@@ -85,70 +85,7 @@
       <div class="wrap" id="hero-frame">
 
         <div id="hero-screen">
-          <!-- The scene behind everything: a white cable sweeps in and splits into its four
-               twisted pairs, while a fiber strand glows below it. Pure SVG, decorative only. -->
-          <svg id="hero-scene" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-            <defs>
-              <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#121a38" />
-                <stop offset="0.45" stop-color="#2a3866" />
-                <stop offset="0.78" stop-color="#8d7fb0" />
-                <stop offset="1" stop-color="#efbf9d" />
-              </linearGradient>
-              <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
-                <stop offset="0" stop-color="#ffd2ae" stop-opacity="0.85" />
-                <stop offset="1" stop-color="#ffd2ae" stop-opacity="0" />
-              </radialGradient>
-              <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#ece5e1" />
-                <stop offset="1" stop-color="#cbc3c6" />
-              </linearGradient>
-            </defs>
-
-            <rect width="1200" height="760" fill="url(#sky)" />
-            <ellipse cx="880" cy="590" rx="440" ry="170" fill="url(#glow)" />
-            <path d="M0 600C260 570 520 585 760 600S1100 610 1200 596V760H0Z" fill="url(#floor)" />
-
-            <!-- The cable, its pairs and the fiber. When the 3D version loads (hero-3d.js),
-                 this group fades out and the 3D cable takes its place. -->
-            <g id="scene-objects">
-              <!-- Fiber strand: a soft glow, a bright core, and pulses of light moving along it -->
-              <g id="scene-fiber">
-                <path class="fiber-glow" d="M1220 470C1040 500 960 560 760 566S420 590 160 600" />
-                <path class="fiber-core" d="M1220 470C1040 500 960 560 760 566S420 590 160 600" />
-                <path class="fiber-pulse" d="M1220 470C1040 500 960 560 760 566S420 590 160 600" />
-              </g>
-
-              <!-- The four pairs fanning out of the cut end. Each pair = a solid stroke with a white dashed
-                   stroke on top, which reads as two wires twisted together. -->
-              <g id="scene-pairs" fill="none" stroke-width="12" stroke-linecap="round">
-                <path stroke="#e8742a" d="M645 306C590 290 520 262 430 262" />
-                <path stroke="#fff" stroke-dasharray="6 14" d="M645 306C590 290 520 262 430 262" />
-                <path stroke="#2f9e44" d="M645 324C580 326 500 316 400 334" />
-                <path stroke="#fff" stroke-dasharray="6 14" d="M645 324C580 326 500 316 400 334" />
-                <path stroke="#1c6dd0" d="M645 342C585 362 515 382 430 404" />
-                <path stroke="#fff" stroke-dasharray="6 14" d="M645 342C585 362 515 382 430 404" />
-                <path stroke="#8b5a2b" d="M645 358C605 392 560 430 500 456" />
-                <path stroke="#fff" stroke-dasharray="6 14" d="M645 358C605 392 560 430 500 456" />
-                <g fill="#e0a05a" stroke="none">
-                  <circle cx="430" cy="262" r="6" /><circle cx="400" cy="334" r="6" /><circle cx="430" cy="404" r="6" /><circle cx="500" cy="456" r="6" />
-                </g>
-              </g>
-
-              <!-- The cable jacket: the same path drawn four times, wide to thin, so it looks like a glossy tube -->
-              <g id="scene-cable" fill="none" stroke-linecap="butt">
-                <path stroke="#8d9ab6" stroke-width="112" d="M1260 210C1080 210 980 330 820 336S700 330 640 332" />
-                <path stroke="#dfe5ef" stroke-width="102" d="M1260 210C1080 210 980 330 820 336S700 330 640 332" />
-                <path stroke="#f8fafc" stroke-width="68" d="M1260 210C1080 210 980 330 820 336S700 330 640 332" />
-                <path stroke="#ffffff" stroke-width="12" stroke-opacity="0.95" d="M1260 186C1080 186 980 306 820 312S700 306 640 308" />
-              </g>
-              <!-- Cut end of the jacket, seen at an angle -->
-              <ellipse cx="640" cy="332" rx="22" ry="56" fill="#c2cbdb" />
-              <ellipse cx="640" cy="332" rx="15" ry="45" fill="#e9edf3" />
-            </g>
-          </svg>
-
-          <!-- 3D version of the cable (Three.js). Empty until hero-3d.js draws into it on wide screens. -->
+          <!-- The 3D cables (Three.js). Empty until hero-3d.js draws into it; the studio backdrop shows until then. -->
           <canvas id="hero-3d" aria-hidden="true"></canvas>
 
           <h1 id="hero-title">Follow the cable.</h1>
