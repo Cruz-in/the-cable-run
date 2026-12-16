@@ -716,6 +716,11 @@ section { scroll-margin-top: 16px; }
 /* While the cable animates, the picture pins near the top of the screen and the track around it
    gets taller, so the animation plays out over a long stretch of scrolling (cutaway-3d.js adds .scrub) */
 .xsec-track.scrub > .xsec-stage { position: sticky; top: max(88px, 14vh); }
+/* On wide screens the section's intro sits beside the cut-away, so it pins at the same height and the two
+   scroll together. (On phones the intro is above the picture, so it scrolls normally.) */
+@media (min-width: 960px) {
+  .split:has(.xsec-track.scrub) > .intro { position: sticky; top: max(88px, 14vh); }
+}
 .xsec-3d, .xsec-pins { display: none; }
 .has-3d .xsec-3d { display: block; max-width: none; }   /* cutaway-3d.js sizes it to reach the screen's right edge */
 .has-3d .xsec-art { display: none; }
