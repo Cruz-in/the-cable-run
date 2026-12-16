@@ -556,19 +556,21 @@
           <figure class="card xsec reveal" id="coax-figure">
             <!-- The stage: cutaway-3d.js draws a 3D cable here, each layer stripped back a step, with numbered
                  markers that follow the layers. Without WebGL the flat cross-section below stays. -->
-            <div class="xsec-stage" id="coax-stage" data-cable="coax">
-              <svg class="xsec-art" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
-                <circle cx="100" cy="100" r="96" fill="#1f2733" />
-                <circle cx="100" cy="100" r="82" fill="#b8733a" />
-                <circle cx="100" cy="100" r="82" fill="none" stroke="#8a5225" stroke-width="6" stroke-dasharray="3 4" />
-                <circle cx="100" cy="100" r="72" fill="#cfd4da" />
-                <circle cx="100" cy="100" r="66" fill="#f4f1ea" />
-                <circle cx="100" cy="100" r="16" fill="#c4722e" />
-              </svg>
-              <canvas class="xsec-3d" aria-hidden="true"></canvas>
-              <ol class="xsec-pins" aria-hidden="true">
-                <li style="--dot: #c4722e">1</li><li style="--dot: #f4f1ea">2</li><li style="--dot: #cfd4da">3</li><li style="--dot: #b8733a">4</li><li style="--dot: #5b5f68">5</li>
-              </ol>
+            <div class="xsec-track">
+              <div class="xsec-stage" id="coax-stage" data-cable="coax">
+                <svg class="xsec-art" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+                  <circle cx="100" cy="100" r="96" fill="#1f2733" />
+                  <circle cx="100" cy="100" r="82" fill="#b8733a" />
+                  <circle cx="100" cy="100" r="82" fill="none" stroke="#8a5225" stroke-width="6" stroke-dasharray="3 4" />
+                  <circle cx="100" cy="100" r="72" fill="#cfd4da" />
+                  <circle cx="100" cy="100" r="66" fill="#f4f1ea" />
+                  <circle cx="100" cy="100" r="16" fill="#c4722e" />
+                </svg>
+                <canvas class="xsec-3d" aria-hidden="true"></canvas>
+                <ol class="xsec-pins" aria-hidden="true">
+                  <li style="--dot: #c4722e">1</li><li style="--dot: #f4f1ea">2</li><li style="--dot: #cfd4da">3</li><li style="--dot: #b8733a">4</li><li style="--dot: #5b5f68">5</li>
+                </ol>
+              </div>
             </div>
             <figcaption class="card-label">Coax, cut open: each layer stripped back a step, from the centre out</figcaption>
             <ol class="key key--numbered" role="list">
@@ -688,18 +690,20 @@
 
           <figure class="card card--dark xsec reveal" id="fiber-figure">
             <!-- Same as the coax: cutaway-3d.js draws the cable stripped back to the bare glass -->
-            <div class="xsec-stage" id="fiber-stage" data-cable="fiber">
-              <svg class="xsec-art" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
-                <circle cx="100" cy="100" r="96" fill="#f2c94c" />
-                <circle cx="100" cy="100" r="84" fill="#e8c66a" />
-                <circle cx="100" cy="100" r="70" fill="#e9e4d6" />
-                <circle cx="100" cy="100" r="56" fill="#a8dcf0" />
-                <circle cx="100" cy="100" r="12" fill="#7dffaa" />
-              </svg>
-              <canvas class="xsec-3d" aria-hidden="true"></canvas>
-              <ol class="xsec-pins" aria-hidden="true">
-                <li style="--dot: #7dffaa">1</li><li style="--dot: #a8dcf0">2</li><li style="--dot: #e9e4d6">3</li><li style="--dot: #e8c66a">4</li><li style="--dot: #f2c94c">5</li>
-              </ol>
+            <div class="xsec-track">
+              <div class="xsec-stage" id="fiber-stage" data-cable="fiber">
+                <svg class="xsec-art" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+                  <circle cx="100" cy="100" r="96" fill="#f2c94c" />
+                  <circle cx="100" cy="100" r="84" fill="#e8c66a" />
+                  <circle cx="100" cy="100" r="70" fill="#e9e4d6" />
+                  <circle cx="100" cy="100" r="56" fill="#a8dcf0" />
+                  <circle cx="100" cy="100" r="12" fill="#7dffaa" />
+                </svg>
+                <canvas class="xsec-3d" aria-hidden="true"></canvas>
+                <ol class="xsec-pins" aria-hidden="true">
+                  <li style="--dot: #7dffaa">1</li><li style="--dot: #a8dcf0">2</li><li style="--dot: #e9e4d6">3</li><li style="--dot: #e8c66a">4</li><li style="--dot: #f2c94c">5</li>
+                </ol>
+              </div>
             </div>
             <figcaption class="card-label">A single-mode fiber cable stripped back to the glass (not to scale: the glass is really far thinner)</figcaption>
             <ol class="key key--numbered" role="list">

@@ -73,6 +73,7 @@ for (const stage of document.querySelectorAll('.xsec-stage[data-cable]')) {
 
 async function start(stage) {
   const canvas = stage.querySelector('.xsec-3d');
+  const track = stage.parentElement;   // the taller box the picture pins inside while you scroll
   let THREE, renderer;
   try {
     THREE = await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js');
@@ -201,17 +202,22 @@ async function start(stage) {
     camera.lookAt(-0.9, 0, 0);
     camera.updateProjectionMatrix();
     Object.assign(view, { w: canvasW, h });   // projected points come out relative to the canvas
+    // Room to scroll while the picture stays pinned: about one screen
+    if (!still) track.style.height = `${h + innerHeight * 0.9}px`;
   };
 
   /* ---------- Scroll ----------
-     progress goes from 0 (the middle of the picture is just coming up from the bottom of the screen)
-     to 1 (the middle of the picture is a fifth of the way down the screen). */
+     progress goes from 0 (the top of the picture is coming up from the bottom of the screen)
+     to 1 (you've scrolled all the way through the pinned stretch and the picture starts moving on).
+     The slide-in happens on the way up; the stripping happens while the picture is pinned. */
   const clamp01 = (n) => Math.min(1, Math.max(0, n));
   const ease = (n) => 1 - Math.pow(1 - n, 3);   // fast start, soft stop
   const progress = () => {
     if (still) return 1;
-    const { top, height } = stage.getBoundingClientRect();
-    return clamp01((innerHeight - (top + height / 2)) / (innerHeight * 0.8));
+    const start = innerHeight * 0.85;                        // track's top here: begin
+    const pinAt = parseFloat(getComputedStyle(stage).top);   // where the picture pins
+    const { top, height } = track.getBoundingClientRect();
+    return clamp01((start - top) / (start - pinAt + height - stage.offsetHeight));
   };
 
   const clock = new THREE.Clock();
@@ -219,7 +225,7 @@ async function start(stage) {
   const draw = () => {
     const dt = Math.min(clock.getDelta(), 0.1);
     const t = clock.elapsedTime;
-    p += (progress() - p) * (1 - Math.exp(-dt * 1.6));   // 1.6 = how quickly it catches up (lower is slower)
+    p += (progress() - p) * (1 - Math.exp(-dt * 4));   // 4 = how quickly it catches up (lower is slower)
 
     // 1. Slide in from the right over the first 40% of the scroll
     holder.position.x = 14 * (1 - ease(clamp01(p / 0.4)));
@@ -258,6 +264,7 @@ async function start(stage) {
     new IntersectionObserver(([entry]) => renderer.setAnimationLoop(entry.isIntersecting ? draw : null)).observe(stage);
   }
   draw();
+  if (!still) track.classList.add('scrub');
   stage.classList.add('has-3d');   // swaps the flat drawing for the 3D cable and shows the markers
 }
 
