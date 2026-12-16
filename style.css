@@ -706,7 +706,7 @@ section { scroll-margin-top: 16px; }
 .anatomy dd { margin: 0; }
 
 /* Cross-section cards (coax, fiber) */
-.xsec { display: grid; gap: 20px; }
+.xsec { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }   /* minmax(0): the wide 3D canvas can't stretch the card */
 .xsec-art { width: 100%; max-width: 170px; height: auto; }
 .xsec .card-label { margin: 0; }
 
@@ -719,6 +719,10 @@ section { scroll-margin-top: 16px; }
 .xsec-3d, .xsec-pins { display: none; }
 .has-3d .xsec-3d { display: block; max-width: none; }   /* cutaway-3d.js sizes it to reach the screen's right edge */
 .has-3d .xsec-art { display: none; }
+/* With JavaScript on, the flat drawing stays hidden while the 3D loads, and the space the 3D will fill is
+   kept empty so nothing jumps. If the 3D can't load, cutaway-3d.js adds .no-3d and the drawing comes back. */
+.js .xsec-stage:not(.has-3d, .no-3d) { aspect-ratio: 1 / 0.62; }
+.js .xsec-stage:not(.has-3d, .no-3d) .xsec-art { display: none; }
 .has-3d .xsec-pins { display: block; }
 
 /* Numbered markers on the 3D layers: a ring with the layer's number, on a short line down to the layer */

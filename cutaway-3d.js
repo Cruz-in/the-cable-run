@@ -130,7 +130,8 @@ async function start(stage) {
     THREE = await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js');
     renderer = new THREE.WebGLRenderer({ canvas, antialias: wide, alpha: true, powerPreference: 'low-power' });
   } catch {
-    return; // offline, blocked or no WebGL: the flat drawing stays
+    stage.classList.add('no-3d');   // offline, blocked or no WebGL: show the flat drawing instead
+    return;
   }
   renderer.setPixelRatio(wide ? Math.min(devicePixelRatio, 1.5) : 1);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
