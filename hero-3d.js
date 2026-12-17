@@ -176,13 +176,17 @@ async function start() {
     // The plug sits on the end of the cable, pointing the way the cable was heading
     const plug = c.kind === 'cat6' ? rj45(THREE) : c.kind === 'coax' ? fConnector(THREE) : lcConnector(THREE);
     plug.position.copy(path.getPointAt(1));
-    // (its top side turned towards the viewer, the same way it's held while the cable grows in, so it never rolls over)
-    plug.quaternion.setFromRotationMatrix(new THREE.Matrix4().lookAt(plugDir, v(0, 0, 0), v(0, 0, 1)));
+    // Its roll (which way its top faces) comes from the cable's own frame: a "sideways" direction that Three.js
+    // works out at every point along the cable to build the tube, and that turns smoothly without twisting.
+    // The plug is held the same way while the cable grows in, so it never spins or rolls over.
+    const frames = path.computeFrenetFrames(SEGS, false);
+    const sideAt = (k) => frames.normals[Math.round(k * SEGS)];
+    plug.quaternion.setFromRotationMatrix(new THREE.Matrix4().lookAt(plugDir, v(0, 0, 0), sideAt(1)));
     bundle.add(plug);
 
     // Each cable gets its own spring: a different stiffness and lean direction, so they move one by one.
     swingers.push({
-      path, tube, SEGS, ROUND, plugEnd: plug.quaternion.clone(),
+      path, tube, SEGS, ROUND, sideAt, plugEnd: plug.quaternion.clone(),
       // How far along the cable it first comes on screen: the growing starts just below the bottom edge
       start: firstVisible(path, screenBottom),
       swing: swing.value, plug, plugHome: plug.position.clone(), plugBend: bend(plug.position.distanceTo(K)),
@@ -218,9 +222,9 @@ async function start() {
      path, with its plug riding the tip, one cable after another. They never move through each other,
      because each one only ever fills in its own final shape. Then the zip tie closes round them. */
   const STAGGER = 0.35, GROW = 2.4;                // seconds between cables, seconds for each cable to grow
-  const glide = (x) => 1 - Math.pow(1 - x, 3);   // steady at first, slowing gently to a stop
+  const glide = (x) => 0.5 - 0.5 * Math.cos(Math.PI * x);   // eases in and out: an even pace, gentle start and stop
   const ahead = new THREE.Quaternion(), heading = new THREE.Vector3(), facing = new THREE.Matrix4();
-  const ORIGIN = v(0, 0, 0), TOWARDS_US = v(0, 0, 1);
+  const ORIGIN = v(0, 0, 0);
   const clamp01 = (n) => Math.min(1, Math.max(0, n));
   let arriveStart = null, lastSince = 0;
   const arrive = (t) => {
@@ -239,8 +243,9 @@ async function start() {
       // head of a snake. Near the end it turns to its final angle.
       s.plugHome.copy(s.path.getPointAt(k));
       heading.copy(s.path.getPointAt(Math.min(1, k + 0.03))).sub(s.path.getPointAt(Math.max(0, k - 0.005))).normalize();
-      // Point the plug along the cable, keeping its top side turned towards the viewer, so it never spins on its own axis
-      ahead.setFromRotationMatrix(facing.lookAt(heading, ORIGIN, TOWARDS_US)).slerp(s.plugEnd, clamp01((grown - 0.8) / 0.2));
+      // Point the plug along the cable, its top side turned the way the cable's own frame says, so it never spins
+      const leadK = Math.min(1, k + 0.03);
+      ahead.setFromRotationMatrix(facing.lookAt(heading, ORIGIN, s.sideAt(leadK))).slerp(s.plugEnd, clamp01((grown - 0.8) / 0.2));
       if (grown === 0) s.plug.quaternion.copy(ahead);   // not started yet: start already facing the right way
       else s.plug.quaternion.slerp(ahead, turn);
       s.plugBend = bend(s.plugHome.distanceTo(K));
