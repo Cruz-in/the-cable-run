@@ -395,7 +395,9 @@ function untangle(THREE, cables, K, axis) {
   for (let it = 0; it < 4; it++) separate();
 
   return chains.map((C) => ({
-    path: new THREE.CatmullRomCurve3(C.pts.slice(0, C.end)),
+    // The final curve runs through every third point only. Pushing cables apart nudges single points, which
+    // leaves small zigzags where they crowd together; a curve through fewer points glides past them.
+    path: new THREE.CatmullRomCurve3(C.pts.slice(0, C.end).filter((_, i) => i % 3 === 0 || i === C.end - 1)),
     plugDir: C.pts[C.pts.length - 1].clone().sub(C.pts[C.end - 1]).normalize(),
   }));
 }
