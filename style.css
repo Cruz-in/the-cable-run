@@ -786,7 +786,26 @@ section { scroll-margin-top: 16px; }
   transition: opacity 0.35s var(--ease-glide), visibility 0.35s;
 }
 .xsec-now p.on { opacity: 1; visibility: visible; }
-.xsec-now strong { display: block; margin-bottom: 4px; color: var(--ink); font-size: 1.125rem; }
+.xsec-now strong { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; color: var(--ink); font-size: 1.125rem; }
+.xsec-now .dot {                 /* the number badge: a ring in the part's colour, white number (readable on every colour) */
+  position: static;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--dot);
+  background: var(--tint);
+  box-shadow: none;
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+/* While the caption is on, the markers on the cable are plain rings (the number is in the caption);
+   the one for the current part fills in its colour and grows. With reduced motion the full key shows
+   instead, so the markers keep their numbers to match it. */
+.key-live .xsec-pins li { color: transparent; }
+.key-live .xsec-pins li.now { background: var(--dot); }
 .xsec-pins li.now { scale: 1.2; }
 .xsec-pins li { transition: opacity 0.3s var(--ease-glide), scale 0.4s var(--ease-spring); }
 .key-live .key--numbered {        /* same as .visually-hidden */
@@ -867,6 +886,42 @@ thead th { color: var(--muted); font-size: 0.875rem; font-weight: 600; white-spa
 #cat-table tbody tr:not(.era-row) th { box-shadow: inset 4px 0 0 var(--era); }
 #cat-table tbody td:nth-child(2) { color: var(--ink); font-weight: 600; }   /* the top speed stands out */
 #cat-table .era-row:hover { background: none; }
+
+/* Phones: no sideways scrolling. Each row becomes its own block: the row's name on top, then every value
+   with its column name beside it (the column names come from data-label on each cell, so the HTML stays
+   one normal table). */
+@media (max-width: 699px) {
+  .table-wrap { overflow-x: visible; }
+  table { min-width: 0; }
+  :is(table, caption, tbody, tr, th, td) { display: block; }
+  thead {                       /* hidden visually; each cell shows its own column name instead */
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  caption { padding-bottom: 4px; }
+  tbody tr { padding: 14px 20px 12px; border-top: 1px solid var(--line); }
+  tbody th, td { padding: 0; border-top: 0; white-space: normal; }
+  tbody th { margin-bottom: 6px; font-size: 1.0625rem; }
+  td {
+    display: grid;
+    grid-template-columns: minmax(6.5rem, 38%) minmax(0, 1fr);
+    gap: 12px;
+    padding: 5px 0;
+  }
+  td { overflow-wrap: anywhere; }   /* long words wrap instead of poking out */
+  td::before { content: attr(data-label); color: var(--muted); font-size: 0.875rem; }
+  /* The row hover slide from the wide layout would push the labels about here */
+  .table-wrap tbody tr:hover td:first-child { padding-left: 0; box-shadow: none; }
+  /* Cat table: the era colour runs down the whole block, not just the name */
+  #cat-table tbody tr:not(.era-row) { box-shadow: inset 4px 0 0 var(--era); }
+  #cat-table tbody tr:not(.era-row) th { box-shadow: none; }
+  #cat-table .era-row { padding-bottom: 0; border-top: 0; }
+  #cat-table .era-row th { padding: 10px 0 0; margin: 0; }
+}
 tbody th { color: var(--ink); font-weight: 600; white-space: nowrap; }
 tbody tr { transition: background-color 0.2s var(--ease-out); }
 tbody tr:hover { background: var(--tint); }

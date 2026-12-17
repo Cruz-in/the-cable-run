@@ -230,7 +230,8 @@ async function start(stage) {
      While the picture is pinned, a caption under the cable shows only the part you're looking at:
      the outside first (the jacket), then one layer further in with each stretch of scrolling.
      It copies its text from the full key below the picture, which screen readers still read whole.
-     The number stays on the cable's marker only (that marker grows), so the caption doesn't repeat it.
+     The number sits in the caption; while the caption is on, the markers on the cable drop their numbers
+     and become plain rings in each part's colour, and the current one fills in (CSS: .key-live).
      Every part is built into the caption at once, stacked in the same spot, so the caption is always as
      tall as the longest part and the page never jumps as they swap. */
   const keyItems = [...stage.closest('figure').querySelectorAll('.key--numbered li')];
@@ -244,9 +245,9 @@ async function start(stage) {
       part.innerHTML = item.innerHTML;            // our own markup from the page, not user input
       const dot = part.querySelector('.dot');
       part.style.setProperty('--dot', dot.style.getPropertyValue('--dot'));   // the part's colour, for the bar beside it
-      dot.remove();
       const name = part.querySelector('strong');
       name.textContent = name.textContent.replace(/:$/, '');
+      name.prepend(dot);   // the number badge sits beside the part's name
       now.append(part);
       parts.push(part);
     }
