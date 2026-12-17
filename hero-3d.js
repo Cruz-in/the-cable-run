@@ -336,7 +336,7 @@ function firstVisible(path, bottom) {
       pushed apart (half each),
    2. every loose point moves a little towards the middle of its two neighbours, which keeps
       the cable smooth instead of kinked.
-   Points inside the zip tie and points far below the screen are pinned and never move.
+   Points under the zip tie band and far below the screen are pinned and never move; near the band they're partly free.
    A final push pass makes sure nothing overlaps at the end. */
 function untangle(THREE, cables, K, axis) {
   const GAP = 0.05;                                   // extra air between cables
@@ -347,18 +347,27 @@ function untangle(THREE, cables, K, axis) {
     const dir = curve.getTangentAt(1);
     for (let k = 1; k <= 3; k++) pts.push(pts[end - 1].clone().addScaledVector(dir, k * 0.35));
     const radius = pts.map((_, i) => (i >= end - 1 ? plugR : r));
-    const pinned = pts.map((p) => {
+    // How free each point is to move, 0 to 1. Under the band it's held still (0); from there it loosens
+    // gradually over the next 0.6, so the cable eases out of the tie instead of bending at a sharp line.
+    const free = pts.map((p) => {
+      if (p.y < -6) return 0;
       rel.copy(p).sub(K);
       const along = rel.dot(axis);
-      // Only the short stretch under the band is held; either side is free to curve away gradually (a longer
-      // held stretch left a sharp corner where it ended)
-      const inTie = Math.abs(along) < 0.3 && rel.addScaledVector(axis, -along).length() < 0.6;
-      return inTie || p.y < -6;
+      if (rel.addScaledVector(axis, -along).length() >= 0.6) return 1;
+      return Math.min(1, Math.max(0, (Math.abs(along) - 0.15) / 0.6));
     });
+    const pinned = free.map((f) => f === 0);
     const first = pts.findIndex((p) => p.y >= -6);    // points before this are far below the screen
-    return { pts, radius, pinned, end, first };
+    return { pts, radius, pinned, free, end, first };
   });
 
+  // Move a point by the push, and its neighbours along the cable by less and less, so a push makes a
+  // smooth bulge in the cable rather than a dent at one point (which showed up as a small kink)
+  const SPREAD = [0.2, 0.5, 0.8, 1, 0.8, 0.5, 0.2];
+  const nudge = (C, i, amount) => SPREAD.forEach((w, k) => {
+    const n = i + k - 3;
+    if (n >= 0 && n < C.pts.length) C.pts[n].addScaledVector(push, amount * w * C.free[n]);
+  });
   const separate = () => {
     for (let a = 0; a < chains.length; a++) for (let b = a + 1; b < chains.length; b++) {
       const A = chains[a], B = chains[b];
@@ -378,26 +387,27 @@ function untangle(THREE, cables, K, axis) {
           // Split the push between the two points, or give it all to the one that is free to move
           const freeA = !A.pinned[i], freeB = !B.pinned[j];
           const share = (need - d) / ((freeA ? 1 : 0) + (freeB ? 1 : 0) || 1);
-          if (freeA) A.pts[i].addScaledVector(push, share);
-          if (freeB) B.pts[j].addScaledVector(push, -share);
+          if (freeA) nudge(A, i, share);
+          if (freeB) nudge(B, j, -share);
         }
       }
     }
   };
+  // Pull each point towards the average of its neighbours, two either side (the nearer ones count more).
+  // Looking two points out, not one, irons out lumps that stretch over a few points as well as single dents.
   const smooth = () => {
-    for (const C of chains) for (let i = 1; i < C.pts.length - 1; i++) {
+    for (const C of chains) for (let i = 2; i < C.pts.length - 2; i++) {
       if (C.pinned[i]) continue;
-      mid.copy(C.pts[i - 1]).add(C.pts[i + 1]).multiplyScalar(0.5);
-      C.pts[i].lerp(mid, 0.3);
+      mid.copy(C.pts[i - 1]).add(C.pts[i + 1]).multiplyScalar(4)
+        .add(C.pts[i - 2]).add(C.pts[i + 2]).multiplyScalar(0.1);
+      C.pts[i].lerp(mid, 0.3 * C.free[i]);
     }
   };
-  for (let it = 0; it < 30; it++) { separate(); smooth(); }
+  for (let it = 0; it < 60; it++) { separate(); smooth(); }
   for (let it = 0; it < 4; it++) separate();
 
   return chains.map((C) => ({
-    // The final curve runs through every third point only. Pushing cables apart nudges single points, which
-    // leaves small zigzags where they crowd together; a curve through fewer points glides past them.
-    path: new THREE.CatmullRomCurve3(C.pts.slice(0, C.end).filter((_, i) => i % 3 === 0 || i === C.end - 1)),
+    path: new THREE.CatmullRomCurve3(C.pts.slice(0, C.end)),
     plugDir: C.pts[C.pts.length - 1].clone().sub(C.pts[C.end - 1]).normalize(),
   }));
 }
