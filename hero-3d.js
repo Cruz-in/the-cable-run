@@ -68,10 +68,11 @@ async function start() {
   // Everything that moves together
   const bundle = new THREE.Group();
   // Wide screens: right of centre, leaving room for the words on the left.
-  // Phones: centred, between the headline and the paragraph.
+  // Phones: sized and placed to fit between the headline and the paragraph (worked out below, once the
+  // cable paths are known).
   const home = wide ? v(3.3, 0.15, 0) : v(0.1, 0.7, 0);
   bundle.position.copy(home);
-  bundle.scale.setScalar(wide ? 0.6 : 0.44);   // phones: as big as fits between the headline and the text
+  bundle.scale.setScalar(wide ? 0.6 : 0.44);
   scene.add(bundle);
 
   /* ---------- The knot ----------
@@ -159,8 +160,6 @@ async function start() {
      as one solid block. The plug is moved the same way, in JavaScript. */
   const bend = (d) => Math.pow(Math.min(d / 4, 1.5), 1.5);   // 0 at the tie, growing towards the ends
   const swingers = [];
-  // The bottom edge of the screen, measured in the bundle's own units (it's placed and sized differently on phones)
-  const screenBottom = (-camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) - home.y) / bundle.scale.y;
 
   // The paths above are rough. untangle() pushes the cables (and plugs) apart wherever two of them
   // would pass through each other, then the real cables are built along the cleaned-up paths.
@@ -169,6 +168,38 @@ async function start() {
     curve: new THREE.CatmullRomCurve3([...c.before, slot(c.slot, -0.9), slot(c.slot, 0.9), ...c.after], false, 'centripetal'),
     r: c.r, plugR: plugSize[c.kind],
   })), K, axis);
+
+  // Phones: make the bundle as big as fits, with every plug inside the screen's sides, its top tucking behind
+  // the headline (which sits in front, with a dark halo) and its lowest plug above the paragraph. Measured from the page itself,
+  // so it suits any phone. (The cables' tails still run off the bottom, behind the dark fade.)
+  const halfH = camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));   // half the screen's height, in scene units
+  if (!wide) {
+    const W = frame.clientWidth, H = frame.clientHeight;
+    const halfW = halfH * (W / H);
+    const screenEl = document.getElementById('hero-screen');
+    const pageY = (el) => { let y = 0; for (let e = el; e && e !== screenEl; e = e.offsetParent) y += e.offsetTop; return y; };
+    const toY = (px) => halfH - (px / H) * 2 * halfH;   // px down the hero to scene units (0 is the middle)
+    const title = document.getElementById('hero-title');
+    const top = toY(pageY(title));
+    const bottom = toY(pageY(document.getElementById('hero-lede')) - 12);
+    // The furthest reach of each cable: where its plug starts, and its tip (the longest plug is 1.6 long)
+    const xs = [], ys = [];
+    for (const { path, plugDir } of routes) {
+      const end = path.getPointAt(1), tip = end.clone().addScaledVector(plugDir, 1.6);
+      xs.push(end.x, tip.x); ys.push(end.y, tip.y);
+    }
+    const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    const byWidth = 2 * halfW * 0.86 / (x1 - x0);   // 0.86 leaves room for the plugs' width
+    const byHeight = (top - bottom) / (y1 - y0);
+    // On a short phone the gap is tiny, so never shrink below 70% of the width that fits: there the lower
+    // plugs drop behind the dark fade under the paragraph instead
+    const s = Math.min(byWidth, Math.max(byHeight, byWidth * 0.7));
+    bundle.scale.setScalar(s);
+    home.set(-s * (x0 + x1) / 2, top - s * y1, 0);   // the top lines up with the headline
+    bundle.position.copy(home);
+  }
+  // The bottom edge of the screen, in the bundle's own units: each cable starts growing in from just below it
+  const screenBottom = (-halfH - home.y) / bundle.scale.y;
 
   for (const [i, c] of cables.entries()) {
     const { path, plugDir } = routes[i];

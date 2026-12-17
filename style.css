@@ -392,6 +392,16 @@ section { scroll-margin-top: 16px; }
   pointer-events: none;
 }
 
+/* Phones: the plugs tuck behind the headline (it sits above the 3D, with a dark halo), and the fade
+   behind the paragraph is darker, so the white words never sit on a bright white cable */
+@media (max-width: 959px) {
+  #hero-title { z-index: 3; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.7), 0 0 24px rgba(0, 0, 0, 0.75); }
+  #hero-screen::after {
+    height: 60%;
+    background: linear-gradient(to top, rgba(18, 19, 22, 0.96) 0, rgba(18, 19, 22, 0.85) 55%, rgba(18, 19, 22, 0) 100%);
+  }
+}
+
 #hero-actions {
   display: flex;
   justify-content: center;
