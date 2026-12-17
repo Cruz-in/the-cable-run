@@ -92,14 +92,33 @@ async function start() {
       .addScaledVector(axis, along);
   };
 
-  // Zip tie: a flat black band round the bundle, the square head, and the cut-off tail
-  const nylon = new THREE.MeshStandardMaterial({ color: '#141416', roughness: 0.45 });
+  // Zip tie: a flat nylon band round the bundle, the square head it locks into, and the cut-off tail.
+  // A real tie has fine ridges across the strap (the ratchet teeth). A tiny drawn stripe, repeated and
+  // used as a bump map, gives the band and tail that texture without loading any image.
+  const ridges = (count, alongV) => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 32;
+    const g = c.getContext('2d');
+    const tooth = alongV ? g.createLinearGradient(0, 0, 0, 32) : g.createLinearGradient(0, 0, 32, 0);
+    tooth.addColorStop(0, '#222'); tooth.addColorStop(0.75, '#ddd'); tooth.addColorStop(1, '#222');   // slope up, sharp drop
+    g.fillStyle = tooth; g.fillRect(0, 0, 32, 32);
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(alongV ? 1 : count, alongV ? count : 1);
+    return tex;
+  };
+  // Black nylon: slightly glossy, not shiny like plastic wrap. It sits right in the warm glow at the knot,
+  // so it's very dark: the glow shows only as highlights on the ridges, and the tie still reads as black.
+  const nylon = (bumpMap) => new THREE.MeshPhysicalMaterial({
+    color: '#040405', roughness: 0.42, clearcoat: 0.2, clearcoatRoughness: 0.4,
+    bumpMap, bumpScale: 1.2,
+  });
   const tie = new THREE.Group();
-  const band = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.045, 10, 64), nylon);
+  const band = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.045, 12, 96), nylon(ridges(140, false)));
   band.scale.set(1, 1, 2.6);                       // flattens the round ring into a band
-  const head = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.22, 0.24), nylon);
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.22, 0.24), nylon(null));
   head.position.set(0.68, 0, 0);
-  const tail = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.1, 0.18), nylon);
+  const tail = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.1, 0.18), nylon(ridges(24, true)));
   tail.position.set(0.74, -0.62, 0);
   tail.rotation.z = 0.25;
   tie.add(band, head, tail);
@@ -331,7 +350,9 @@ function untangle(THREE, cables, K, axis) {
     const pinned = pts.map((p) => {
       rel.copy(p).sub(K);
       const along = rel.dot(axis);
-      const inTie = Math.abs(along) < 0.9 && rel.addScaledVector(axis, -along).length() < 0.6;
+      // Only the short stretch under the band is held; either side is free to curve away gradually (a longer
+      // held stretch left a sharp corner where it ended)
+      const inTie = Math.abs(along) < 0.3 && rel.addScaledVector(axis, -along).length() < 0.6;
       return inTie || p.y < -6;
     });
     const first = pts.findIndex((p) => p.y >= -6);    // points before this are far below the screen
