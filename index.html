@@ -5,6 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>The Cable Field Guide: the Physical Layer, explained</title>
   <meta name="description" content="A field guide to Layer 1 of the OSI model: twisted pair, coax, fiber and Wi-Fi compared, RJ-45 wiring, and which cable to use where.">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <!-- What a shared link shows in a preview card (messages, social sites, portfolio links) -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="The Cable Field Guide">
+  <meta property="og:description" content="Twisted pair, coax, fiber and Wi-Fi compared: how the Physical Layer moves bits, and which cable to use where.">
+  <meta property="og:url" content="https://cruz-in.github.io/the-cable-run/">
   <!-- Outfit: a geometric typeface from Google Fonts. If it can't load, the system font is used instead -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -54,7 +60,7 @@
       <!-- Three floating pills: brand, section links, and the quiz -->
       <ul id="nav-list" role="list">
         <li><a class="nav-link" href="#bits">Bits</a></li>
-        <li><a class="nav-link" href="#copper">Copper</a></li>
+        <li><a class="nav-link" href="#copper">Twisted pair</a></li>
         <li><a class="nav-link" href="#coax">Coax</a></li>
         <li><a class="nav-link" href="#fiber">Fiber</a></li>
         <li><a class="nav-link" href="#wireless">Wireless</a></li>
@@ -88,21 +94,21 @@
             <details class="menu-group">
               <summary>The basics <span class="menu-count">4</span></summary>
               <ul role="list">
-                <li><a class="menu-sub" href="#layers">The OSI stack</a></li>
-                <li><a class="menu-sub" href="#bits">Bits and bytes</a></li>
-                <li><a class="menu-sub" href="#signals">Three kinds of signal</a></li>
-                <li><a class="menu-sub" href="#speed">Bandwidth and throughput</a></li>
+                <li><a class="menu-sub" href="#layers">OSI stack</a></li>
+                <li><a class="menu-sub" href="#bits">Bits</a></li>
+                <li><a class="menu-sub" href="#signals">Signals</a></li>
+                <li><a class="menu-sub" href="#speed">Speed</a></li>
               </ul>
             </details>
           </li>
           <li>
             <details class="menu-group">
-              <summary>Twisted pair <span class="menu-count">4</span></summary>
+              <summary>Copper cable <span class="menu-count">4</span></summary>
               <ul role="list">
-                <li><a class="menu-sub" href="#copper">Inside the cable</a></li>
-                <li><a class="menu-sub" href="#cat-heading">Cat 5 to Cat 8</a></li>
-                <li><a class="menu-sub" href="#wiring">RJ-45 and T568A/B</a></li>
-                <li><a class="menu-sub" href="#interference">Noise and interference</a></li>
+                <li><a class="menu-sub" href="#copper">Twisted pair</a></li>
+                <li><a class="menu-sub" href="#cat-heading">Categories</a></li>
+                <li><a class="menu-sub" href="#wiring">RJ-45 wiring</a></li>
+                <li><a class="menu-sub" href="#interference">Noise</a></li>
               </ul>
             </details>
           </li>
@@ -163,7 +169,7 @@
             <ul id="hero-facts" role="list">
               <li><a class="fact" href="#copper"><span class="fact-n">4</span><span class="fact-label">twisted pairs in Cat 6</span></a></li>
               <li><a class="fact" href="#cat-heading"><span class="fact-n">100</span><span class="fact-label">metre limit for twisted pair</span></a></li>
-              <li><a class="fact" href="#layers"><span class="fact-n">3</span><span class="fact-label">ways to carry a bit</span></a></li>
+              <li><a class="fact" href="#signals"><span class="fact-n">3</span><span class="fact-label">ways to carry a bit</span></a></li>
             </ul>
           </div>
         </div>
@@ -863,7 +869,7 @@
               <li><span class="dot" style="--dot: #7dffaa">1</span><strong>Core:</strong> ultra-pure glass that carries the light. Single-mode cores are about 9&nbsp;µm across, roughly a tenth of a hair, so light can take only one path and pulses stay sharp for tens of kilometres. Multimode cores are 50 or 62.5&nbsp;µm: light bounces along many paths, which smears the pulses after a few hundred metres.</li>
               <li><span class="dot" style="--dot: #a8dcf0">2</span><strong>Cladding:</strong> glass around the core, 125&nbsp;µm across, made to bend light slightly less (a lower refractive index). Light that meets the edge at a shallow angle reflects back into the core every time: total internal reflection. Core and cladding are one strand of glass and can't be separated.</li>
               <li><span class="dot" style="--dot: #e9e4d6">3</span><strong>Coating:</strong> soft plastic (usually 250&nbsp;µm, or a thicker 900&nbsp;µm buffer) that protects the glass from scratches and moisture. Bare glass is strong, but one tiny scratch lets it crack. It is stripped off before splicing or fitting a connector.</li>
-              <li><span class="dot" style="--dot: #e8c66a">4</span><strong>Strength fibres:</strong> aramid yarn (the material in Kevlar) that takes the pull when the cable is installed, so the glass itself is never stretched. It is clamped into the connector, so a tug on the cable never reaches the fiber.</li>
+              <li><span class="dot" style="--dot: #e8c66a">4</span><strong>Strength fibers:</strong> aramid yarn (the material in Kevlar) that takes the pull when the cable is installed, so the glass itself is never stretched. It is clamped into the connector, so a tug on the cable never reaches the fiber.</li>
               <li><span class="dot" style="--dot: #f2c94c">5</span><strong>Jacket:</strong> the colour-coded outer layer. Yellow usually means single-mode; orange is older multimode (OM1, OM2), aqua is OM3 and most OM4, and lime green is OM5. It is printed with the fiber type and a fire rating such as OFNR (riser).</li>
             </ol>
           </figure>
@@ -893,7 +899,7 @@
             <rect class="modes-clad" x="0" y="26" width="480" height="52" rx="26" />
             <rect class="modes-core" x="0" y="47" width="480" height="10" />
             <path class="modes-ray" d="M0 52H480" />
-            <text class="modes-label" x="0" y="112">Multimode: wide core, many paths that arrive at different times</text>
+            <text class="modes-label" x="0" y="112">Multimode: wide core, many paths</text>
             <rect class="modes-clad" x="0" y="124" width="480" height="60" rx="30" />
             <rect class="modes-core" x="0" y="134" width="480" height="40" />
             <path class="modes-ray" d="M0 154L40 136L110 172L180 136L250 172L320 136L390 172L460 136L480 145" />
@@ -992,13 +998,13 @@
             <text class="fig-label" x="0" y="34">Laptop</text>
             <text class="fig-label" x="0" y="84">Phone</text>
             <text class="fig-label" x="0" y="134">TV</text>
-            <path class="fig-lane" d="M70 30H480M70 80H480M70 130H480" />
-            <rect class="fig-slot fig-slot--a" x="74" y="18" width="92" height="24" rx="6" />
-            <rect class="fig-slot fig-slot--b" x="186" y="68" width="64" height="24" rx="6" />
-            <rect class="fig-slot fig-slot--c" x="270" y="118" width="104" height="24" rx="6" />
+            <path class="fig-lane" d="M92 30H480M92 80H480M92 130H480" />
+            <rect class="fig-slot fig-slot--a" x="96" y="18" width="84" height="24" rx="6" />
+            <rect class="fig-slot fig-slot--b" x="198" y="68" width="60" height="24" rx="6" />
+            <rect class="fig-slot fig-slot--c" x="276" y="118" width="100" height="24" rx="6" />
             <rect class="fig-slot fig-slot--a" x="394" y="18" width="80" height="24" rx="6" />
-            <path class="fig-axis" d="M70 158H476M470 153l6 5-6 5" />
-            <text class="fig-small" x="70" y="170">time</text>
+            <path class="fig-axis" d="M92 158H476M470 153l6 5-6 5" />
+            <text class="fig-small" x="92" y="172">time</text>
           </svg>
           <figcaption class="card-foot">One channel, three devices: only one sends at a time. The gaps are each device listening for a quiet moment before it takes its turn (CSMA/CA). Add more devices and everyone's turns come less often.</figcaption>
         </figure>
@@ -1316,13 +1322,14 @@
       <p id="footer-about">A guide to Layer 1 of the OSI model: how bits move through copper, glass and air. Physical Layer Summative Project, Networking Essentials.</p>
       <nav aria-label="Footer">
         <ul id="footer-links" role="list">
-          <li><a class="nav-link" href="#layers">The stack</a></li>
+          <li><a class="nav-link" href="#layers">OSI stack</a></li>
+          <li><a class="nav-link" href="#bits">Bits</a></li>
           <li><a class="nav-link" href="#signals">Signals</a></li>
           <li><a class="nav-link" href="#speed">Speed</a></li>
           <li><a class="nav-link" href="#copper">Twisted pair</a></li>
           <li><a class="nav-link" href="#wiring">RJ-45 wiring</a></li>
           <li><a class="nav-link" href="#coax">Coax</a></li>
-          <li><a class="nav-link" href="#interference">Interference</a></li>
+          <li><a class="nav-link" href="#interference">Noise</a></li>
           <li><a class="nav-link" href="#fiber">Fiber</a></li>
           <li><a class="nav-link" href="#wireless">Wireless</a></li>
           <li><a class="nav-link" href="#hardware">Network cards</a></li>

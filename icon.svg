@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Tab icon: the twisted pair from the header logo, on a dark tile so it shows on light and dark tabs -->
+  <rect width="32" height="32" rx="8" fill="#141518"/>
+  <path d="M12 4C12 10 20 10 20 16S12 22 12 28" fill="none" stroke="#e8742a" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M20 4C20 10 12 10 12 16S20 22 20 28" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>
+</svg>

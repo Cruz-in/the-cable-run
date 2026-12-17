@@ -117,7 +117,7 @@ if (game) {
   const paint = (select) => {
     const wire = select.previousElementSibling;
     const [, colour, striped] = WIRES[select.value] || [];
-    wire.style.setProperty('--wire', colour || 'transparent');
+    select.closest('li').style.setProperty('--wire', colour || 'transparent');   // on the row: the swatch and (on phones) the drop-down use it
     wire.classList.toggle('wire--striped', Boolean(striped));
   };
   const clearMarks = () => {
