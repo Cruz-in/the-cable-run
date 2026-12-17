@@ -140,6 +140,8 @@ async function start() {
      as one solid block. The plug is moved the same way, in JavaScript. */
   const bend = (d) => Math.pow(Math.min(d / 4, 1.5), 1.5);   // 0 at the tie, growing towards the ends
   const swingers = [];
+  // The bottom edge of the screen, measured in the bundle's own units (it's placed and sized differently on phones)
+  const screenBottom = (-camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) - home.y) / bundle.scale.y;
 
   // The paths above are rough. untangle() pushes the cables (and plugs) apart wherever two of them
   // would pass through each other, then the real cables are built along the cleaned-up paths.
@@ -167,20 +169,22 @@ async function start() {
       shader.vertexShader = 'uniform vec3 uSwing;\nuniform vec3 uKnot;\n' + shader.vertexShader.replace('#include <begin_vertex>',
         '#include <begin_vertex>\nfloat bendD = min(distance(position, uKnot) / 4.0, 1.5);\ntransformed += uSwing * pow(bendD, 1.5);');
     };
-    // The cable and its plug go in their own group, so the whole cable can rise into place on its own
-    const group = new THREE.Group();
-    bundle.add(group);
-    group.add(new THREE.Mesh(new THREE.TubeGeometry(path, wide ? 320 : 140, c.r, wide ? 20 : 10, false), jacket));
+    const SEGS = wide ? 320 : 140, ROUND = wide ? 20 : 10;   // pieces along the cable, and around it
+    const tube = new THREE.Mesh(new THREE.TubeGeometry(path, SEGS, c.r, ROUND, false), jacket);
+    bundle.add(tube);
 
     // The plug sits on the end of the cable, pointing the way the cable was heading
     const plug = c.kind === 'cat6' ? rj45(THREE) : c.kind === 'coax' ? fConnector(THREE) : lcConnector(THREE);
     plug.position.copy(path.getPointAt(1));
     plug.quaternion.setFromUnitVectors(v(0, 0, 1), plugDir);
-    group.add(plug);
+    bundle.add(plug);
 
     // Each cable gets its own spring: a different stiffness and lean direction, so they move one by one.
     swingers.push({
-      group, swing: swing.value, plug, plugHome: plug.position.clone(), plugBend: bend(plug.position.distanceTo(K)),
+      path, tube, SEGS, ROUND, plugEnd: plug.quaternion.clone(),
+      // How far along the cable it first comes on screen: the growing starts just below the bottom edge
+      start: firstVisible(path, screenBottom),
+      swing: swing.value, plug, plugHome: plug.position.clone(), plugBend: bend(plug.position.distanceTo(K)),
       vel: new THREE.Vector3(), stiff: [9, 22, 13, 30, 7][i],
       // Its own slow idle drift (speed and starting point)
       drift: 0.5 + i * 0.23, phase: i * 1.9,
@@ -209,18 +213,32 @@ async function start() {
   }
 
   /* ---------- Arrival ----------
-     When the hero first appears, the cables rise from below the screen one at a time and glide
-     to a stop, then the zip tie closes round them. */
-  const STAGGER = 0.4, RISE = 1.8, DROP = 14;   // seconds between cables, seconds per cable, how far below they start
-  const glide = (x) => 1 - Math.pow(1 - x, 4);   // quick start, long soft stop, no bounce
+     When the hero first appears, each cable grows up out of the bottom of the screen along its own
+     path, with its plug riding the tip, one cable after another. They never move through each other,
+     because each one only ever fills in its own final shape. Then the zip tie closes round them. */
+  const STAGGER = 0.35, GROW = 2.4;                // seconds between cables, seconds for each cable to grow
+  const glide = (x) => 1 - Math.pow(1 - x, 3);   // steady at first, slowing gently to a stop
+  const ahead = new THREE.Quaternion();
   const clamp01 = (n) => Math.min(1, Math.max(0, n));
   let arriveStart = null;
   const arrive = (t) => {
     if (still) return;                       // less motion: they're simply there
     if (arriveStart === null) arriveStart = t;
     const since = t - arriveStart;
-    swingers.forEach((s, i) => { s.group.position.y = -DROP * (1 - glide(clamp01((since - i * STAGGER) / RISE))); });
-    tie.scale.setScalar(Math.max(0.001, glide(clamp01((since - (swingers.length - 1) * STAGGER - RISE * 0.6) / 0.9))));
+    swingers.forEach((s, i) => {
+      const grown = glide(clamp01((since - i * STAGGER) / GROW));
+      if (s.grown === 1) return;                 // finished: nothing more to do
+      s.grown = grown;
+      const k = s.start + (1 - s.start) * grown;   // how far along its path the tip is (0 to 1)
+      s.tube.geometry.setDrawRange(0, Math.ceil(k * s.SEGS) * s.ROUND * 6);   // draw the tube only up to the tip
+      // The plug rides the tip, pointing the way the cable is heading, and turns to its final angle at the end
+      s.plugHome.copy(s.path.getPointAt(k));
+      ahead.setFromUnitVectors(v(0, 0, 1), s.path.getTangentAt(k));
+      s.plug.quaternion.copy(ahead).slerp(s.plugEnd, clamp01((grown - 0.85) / 0.15));
+      s.plugBend = bend(s.plugHome.distanceTo(K));
+      s.plug.position.copy(s.plugHome);
+    });
+    tie.scale.setScalar(Math.max(0.001, glide(clamp01((since - (swingers.length - 1) * STAGGER - GROW * 0.7) / 1))));
   };
 
   const clock = new THREE.Clock();
@@ -269,6 +287,12 @@ async function start() {
   }
   draw();
   frame.classList.add('has-3d'); // fades the 3D in
+}
+
+// How far along a cable's path (0 to 1) it first rises above the bottom edge of the screen
+function firstVisible(path, bottom) {
+  for (let u = 0; u < 1; u += 0.01) if (path.getPointAt(u).y > bottom) return Math.max(0, u - 0.02);
+  return 0;
 }
 
 /* ---------- Untangling ----------
