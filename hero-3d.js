@@ -176,7 +176,8 @@ async function start() {
     // The plug sits on the end of the cable, pointing the way the cable was heading
     const plug = c.kind === 'cat6' ? rj45(THREE) : c.kind === 'coax' ? fConnector(THREE) : lcConnector(THREE);
     plug.position.copy(path.getPointAt(1));
-    plug.quaternion.setFromUnitVectors(v(0, 0, 1), plugDir);
+    // (its top side turned towards the viewer, the same way it's held while the cable grows in, so it never rolls over)
+    plug.quaternion.setFromRotationMatrix(new THREE.Matrix4().lookAt(plugDir, v(0, 0, 0), v(0, 0, 1)));
     bundle.add(plug);
 
     // Each cable gets its own spring: a different stiffness and lean direction, so they move one by one.
@@ -226,18 +227,18 @@ async function start() {
     if (still) return;                       // less motion: they're simply there
     if (arriveStart === null) arriveStart = t;
     const since = t - arriveStart;
-    const turn = 1 - Math.exp(-(since - lastSince) * 4);   // how much of the way the plug turns this frame: smooth, never a snap
+    const turn = 1 - Math.exp(-(since - lastSince) * 25);   // a very light smoothing, just enough to iron out tiny kinks
     lastSince = since;
     swingers.forEach((s, i) => {
       if (s.settled) return;                     // finished and facing its final way: nothing more to do
       const grown = glide(clamp01((since - i * STAGGER) / GROW));
       const k = s.start + (1 - s.start) * grown;   // how far along its path the tip is (0 to 1)
       s.tube.geometry.setDrawRange(0, Math.ceil(k * s.SEGS) * s.ROUND * 6);   // draw the tube only up to the tip
-      // The plug rides the tip. It aims along the cable's average direction over the last short stretch
-      // (not the exact direction at the tip, which jumps at tight bends), and turns towards that a little
-      // each frame, so it swings round bends smoothly. Near the end it turns to its final angle.
+      // The plug leads the cable: it looks a little way ahead along the path, to where the cable is about
+      // to go, and points there. So it starts turning into a bend just before the cable does, like the
+      // head of a snake. Near the end it turns to its final angle.
       s.plugHome.copy(s.path.getPointAt(k));
-      heading.copy(s.plugHome).sub(s.path.getPointAt(Math.max(0, k - 0.07))).normalize();
+      heading.copy(s.path.getPointAt(Math.min(1, k + 0.03))).sub(s.path.getPointAt(Math.max(0, k - 0.005))).normalize();
       // Point the plug along the cable, keeping its top side turned towards the viewer, so it never spins on its own axis
       ahead.setFromRotationMatrix(facing.lookAt(heading, ORIGIN, TOWARDS_US)).slerp(s.plugEnd, clamp01((grown - 0.8) / 0.2));
       if (grown === 0) s.plug.quaternion.copy(ahead);   // not started yet: start already facing the right way
