@@ -193,7 +193,7 @@ async function start() {
     bundle.add(tube);
 
     // The plug sits on the end of the cable, pointing the way the cable was heading
-    const plug = c.kind === 'cat6' ? rj45(THREE) : c.kind === 'coax' ? fConnector(THREE) : lcConnector(THREE);
+    const plug = c.kind === 'cat6' ? rj45(THREE, c.colour) : c.kind === 'coax' ? fConnector(THREE) : lcConnector(THREE);
     plug.position.copy(path.getPointAt(1));
     // Its roll (which way its top faces) comes from the cable's own frame: a "sideways" direction that Three.js
     // works out at every point along the cable to build the tube, and that turns smoothly without twisting.
@@ -405,77 +405,160 @@ function untangle(THREE, cables, K, axis) {
 /* ---------- The plugs ----------
    Each one is built pointing along +Z, with its back (where the cable goes in) at z = 0. */
 
-// RJ-45: a clear plastic body and latch, the 8 wires inside in T568B order, and 8 gold contacts at the tip
-function rj45(THREE) {
+// Shared shapes for the plugs
+// A box with softly rounded edges, like moulded plastic. Centred, its length along Z.
+function roundedBox(THREE, w, h, d, r) {
+  const x = w / 2 - r, y = h / 2 - r;            // the bevel adds r on every side
+  const s = new THREE.Shape();
+  s.moveTo(-x, -y); s.lineTo(x, -y); s.lineTo(x, y); s.lineTo(-x, y); s.closePath();
+  const g = new THREE.ExtrudeGeometry(s, { depth: d - 2 * r, bevelEnabled: true, bevelSize: r, bevelThickness: r, bevelSegments: 3 });
+  g.center();
+  return g;
+}
+// A round part made on a lathe: profile is [radius, z] pairs from back to front, spun round the Z axis
+function turned(THREE, profile, mat, segs = 48) {
+  const g = new THREE.LatheGeometry(profile.map(([r, z]) => new THREE.Vector2(r, z)), segs);
+  g.rotateX(Math.PI / 2);                         // a lathe spins round Y; this turns it to run along Z
+  return new THREE.Mesh(g, mat);
+}
+// A part rotated to lie along Z, then placed
+const along = (mesh, z, y = 0, x = 0) => { mesh.rotation.x = Math.PI / 2; mesh.position.set(x, y, z); return mesh; };
+
+// RJ-45 (like the photo of the clear plug): moulded clear plastic with the cable jacket going in at the back,
+// the strain-relief wedge that clamps it, the 8 wires in T568B order, 8 gold contact blades sitting in
+// ribbed slots and biting down into the wires, and the latch hinged at the front.
+function rj45(THREE, jacketColour) {
   const W = 0.72, H = 0.42, L = 1.25;
   const plug = new THREE.Group();
   const clear = new THREE.MeshPhysicalMaterial({
-    color: '#eef6fa', transparent: true, opacity: 0.32, roughness: 0.04,
+    color: '#eef6fa', transparent: true, opacity: 0.3, roughness: 0.04,
     clearcoat: 1, envMapIntensity: 1.6, depthWrite: false,
   });
-  const body = new THREE.Mesh(new THREE.BoxGeometry(W, H, L), clear);
+  const frosted = clear.clone();                  // the thicker moulded parts look whiter
+  frosted.opacity = 0.55; frosted.roughness = 0.2;
+  const body = new THREE.Mesh(roundedBox(THREE, W, H, L, 0.035), clear);
   body.position.z = L / 2;
-  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(body.geometry),
-    new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.55 }));
-  edges.position.copy(body.position);
-  const latch = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.05, 0.8), clear);
-  latch.position.set(0, -H / 2 - 0.08, 0.55);
-  latch.rotation.x = 0.22;
-  plug.add(body, edges, latch);
+  plug.add(body);
+
+  // The cable jacket runs a third of the way in, and the wedge on top presses down on it
+  const jacket = along(new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.42, 24),
+    new THREE.MeshStandardMaterial({ color: jacketColour, roughness: 0.45 })), 0.21);
+  const wedge = new THREE.Mesh(roundedBox(THREE, 0.42, 0.06, 0.2, 0.02), frosted);
+  wedge.position.set(0, H / 2 - 0.03, 0.3);
+  plug.add(jacket, wedge);
 
   // T568B, pin 1 to 8
   const order = [['#f4f4f0', '#e8742a'], ['#e8742a'], ['#f4f4f0', '#2f9e44'], ['#2563eb'],
                  ['#f4f4f0', '#2563eb'], ['#2f9e44'], ['#f4f4f0', '#8b5a2b'], ['#8b5a2b']];
-  const gold = new THREE.MeshStandardMaterial({ color: '#e2b24a', metalness: 1, roughness: 0.22 });
+  const gold = new THREE.MeshStandardMaterial({ color: '#e7b850', metalness: 1, roughness: 0.18 });
+  const pitch = (W - 0.16) / 7;
+  const wireStart = 0.4, wireEnd = L - 0.06;
   order.forEach((colours, i) => {
-    const x = -W / 2 + 0.08 + i * ((W - 0.16) / 7);
+    const x = -W / 2 + 0.08 + i * pitch;
     const mat = new THREE.MeshStandardMaterial({ color: colours[colours.length - 1], roughness: 0.4 });
     if (colours.length === 2) mat.map = bandTexture(THREE, colours[1]);   // white wire with a coloured stripe
-    const wire = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, L * 0.8, 8), mat);
-    wire.rotation.x = Math.PI / 2;
-    wire.position.set(x, 0.02, L * 0.42);
-    const contact = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.1, 0.3), gold);
-    contact.position.set(x, H / 2 - 0.07, L - 0.2);
-    plug.add(wire, contact);
+    plug.add(along(new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, wireEnd - wireStart, 10), mat),
+      (wireStart + wireEnd) / 2, 0.02, x));
+    // The gold blade: flush with the top, reaching down into its wire
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.16, 0.3), gold);
+    blade.position.set(x, H / 2 - 0.08, L - 0.2);
+    plug.add(blade);
   });
+  // The plastic ribs between the blades (9 of them, one either side of each)
+  for (let i = 0; i <= 8; i++) {
+    const rib = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.09, 0.4), frosted);
+    rib.position.set(-W / 2 + 0.08 + (i - 0.5) * pitch, H / 2 - 0.045, L - 0.22);
+    plug.add(rib);
+  }
+
+  // The latch: fixed at the front underneath, angling back and away, with a ridged grip at its free end
+  const hinge = new THREE.Group();
+  hinge.position.set(0, -H / 2, L - 0.12);
+  hinge.rotation.x = -0.2;                        // its back end drops away from the body
+  const tab = new THREE.Mesh(roundedBox(THREE, 0.3, 0.05, 0.85, 0.015), frosted);
+  tab.position.set(0, -0.03, -0.42);
+  const grip = new THREE.Mesh(roundedBox(THREE, 0.3, 0.05, 0.07, 0.015), frosted);
+  grip.position.set(0, -0.07, -0.8);
+  hinge.add(tab, grip);
+  plug.add(hinge);
   return plug;
 }
 
-// F-connector (coax): a silver hex nut and sleeve, with the copper centre wire poking out
+// Diamond knurling, the criss-cross grip cut into a metal nut, as a bump map
+function knurlTexture(THREE, around, lengthways) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, 64, 64);
+  g.strokeStyle = '#000'; g.lineWidth = 7;
+  g.beginPath(); g.moveTo(0, 0); g.lineTo(64, 64); g.moveTo(64, 0); g.lineTo(0, 64); g.stroke();   // tiles into a diamond grid
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(around, lengthways);
+  return tex;
+}
+
+// F-connector (coax): a turned metal body with a ridged crimp sleeve at the back, a diamond-knurled
+// coupling nut, and a hollow front with the white insulation inside and the copper centre wire poking out
 function fConnector(THREE) {
   const plug = new THREE.Group();
-  const steel = new THREE.MeshStandardMaterial({ color: '#d7dbe0', metalness: 1, roughness: 0.25 });
-  const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.55, 32), steel);
-  sleeve.rotation.x = Math.PI / 2;
-  sleeve.position.z = 0.27;
-  const nut = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.42, 6), steel);
-  nut.rotation.x = Math.PI / 2;
-  nut.position.z = 0.75;
-  const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.5, 8),
-    new THREE.MeshStandardMaterial({ color: '#d98a4e', metalness: 1, roughness: 0.3 }));
-  pin.rotation.x = Math.PI / 2;
-  pin.position.z = 1.1;
-  plug.add(sleeve, nut, pin);
+  const steel = new THREE.MeshStandardMaterial({ color: '#cfd3d8', metalness: 1, roughness: 0.28, side: THREE.DoubleSide });
+  // Sleeve, collar and front nose in one turned piece (the nose is a tube: out, over the lip, and back in)
+  plug.add(turned(THREE, [[0.19, 0], [0.22, 0.03], [0.22, 0.48], [0.26, 0.5], [0.26, 0.57],
+    [0.2, 0.57], [0.2, 1.0], [0.2, 1.22], [0.185, 1.25], [0.165, 1.25], [0.165, 1.02]], steel));
+  // Ridges round the crimp sleeve
+  for (let z = 0.09; z < 0.45; z += 0.07) {
+    const ridge = new THREE.Mesh(new THREE.TorusGeometry(0.222, 0.016, 8, 40), steel);   // a torus already circles the Z axis
+    ridge.position.z = z;
+    plug.add(ridge);
+  }
+  // The coupling nut: chamfered at both ends, knurled all round
+  const knurled = steel.clone();
+  knurled.bumpMap = knurlTexture(THREE, 34, 7);
+  knurled.bumpScale = 2;
+  plug.add(turned(THREE, [[0.26, 0.57], [0.31, 0.59], [0.33, 0.63], [0.33, 0.94], [0.31, 0.98], [0.26, 1.0]], knurled));
+  // Inside the nose: the white insulation, and the copper centre wire through it
+  plug.add(along(new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.165, 0.03, 32),
+    new THREE.MeshStandardMaterial({ color: '#f1efe8', roughness: 0.5 })), 1.17));
+  const copper = new THREE.MeshStandardMaterial({ color: '#d98a4e', metalness: 1, roughness: 0.25 });
+  plug.add(along(new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.42, 12), copper), 1.36));
   return plug;
 }
 
-// LC connector (fiber): a lime boot and housing, a latch on top, and the white ceramic ferrule that holds the glass
+// LC connector (fiber): a ribbed, tapered lime boot, a metal crimp ring, the moulded housing with its
+// latch lever and ridged thumb grip, and the white ceramic ferrule whose polished tip holds the glass
 function lcConnector(THREE) {
   const plug = new THREE.Group();
-  const lime = new THREE.MeshPhysicalMaterial({ color: '#9be03c', roughness: 0.35, clearcoat: 0.6 });
-  const boot = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.11, 0.6, 20), lime);
-  boot.rotation.x = -Math.PI / 2;
-  boot.position.z = 0.3;
-  const housing = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 0.6), lime);
-  housing.position.z = 0.9;
-  const latch = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.04, 0.5), lime);
-  latch.position.set(0, 0.2, 0.85);
-  latch.rotation.x = -0.25;
-  const ferrule = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.32, 16),
-    new THREE.MeshStandardMaterial({ color: '#f5f2ea', roughness: 0.3 }));
-  ferrule.rotation.x = Math.PI / 2;
-  ferrule.position.z = 1.35;
-  plug.add(boot, housing, latch, ferrule);
+  const lime = new THREE.MeshPhysicalMaterial({ color: '#9be03c', roughness: 0.35, clearcoat: 0.6, side: THREE.DoubleSide });
+  // The boot gets wider towards the housing, with ribs so it can flex
+  const boot = [];
+  for (let i = 0; i <= 9; i++) boot.push([0.105 + i * 0.006 + (i % 2 ? 0.014 : 0), i * 0.055]);
+  boot.push([0.165, 0.55], [0.165, 0.62]);
+  plug.add(turned(THREE, boot, lime));
+  const metal = new THREE.MeshStandardMaterial({ color: '#d4d7db', metalness: 1, roughness: 0.25 });
+  plug.add(along(new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.05, 32), metal), 0.645));
+  const housing = new THREE.Mesh(roundedBox(THREE, 0.3, 0.3, 0.6, 0.03), lime);
+  housing.position.z = 0.97;
+  plug.add(housing);
+  // The latch lever: fixed at the front, angled up and back, ridged where your thumb presses
+  const hinge = new THREE.Group();
+  hinge.position.set(0, 0.15, 1.2);
+  hinge.rotation.x = 0.28;                        // its back end lifts off the housing
+  const lever = new THREE.Mesh(roundedBox(THREE, 0.13, 0.04, 0.55, 0.012), lime);
+  lever.position.set(0, 0.02, -0.27);
+  hinge.add(lever);
+  for (let k = 0; k < 3; k++) {
+    const ridge = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.02, 0.025), lime);
+    ridge.position.set(0, 0.05, -0.42 - k * 0.05);
+    hinge.add(ridge);
+  }
+  plug.add(hinge);
+  // Metal collar, then the ceramic ferrule with a domed, polished end, and the glass in its centre
+  plug.add(along(new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.06, 24), metal), 1.3));
+  plug.add(turned(THREE, [[0, 1.27], [0.062, 1.27], [0.062, 1.55], [0.05, 1.59], [0.02, 1.6], [0, 1.6]],
+    new THREE.MeshPhysicalMaterial({ color: '#f5f2ea', roughness: 0.22, clearcoat: 0.5 }), 32));
+  plug.add(along(new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.004, 12),
+    new THREE.MeshPhysicalMaterial({ color: '#e6fbff', roughness: 0, clearcoat: 1, envMapIntensity: 2 })), 1.602));
   return plug;
 }
 
