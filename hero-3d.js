@@ -1,5 +1,5 @@
 /* =========================================================
-   The Cable Run: 3D hero (Three.js)
+   The Cable Field Guide: 3D hero (Three.js)
 
    A tangle of real network cables, held together by a black zip tie
    and lit like a studio product shot:

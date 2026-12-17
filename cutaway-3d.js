@@ -1,5 +1,5 @@
 /* =========================================================
-   The Cable Run: 3D cable cut-aways (Three.js)
+   The Cable Field Guide: 3D cable cut-aways (Three.js)
    Used twice: the coax section and the fiber section.
 
    Driven by scrolling:
@@ -225,6 +225,28 @@ async function start(stage) {
      The top edge of a round cable stays the top edge however it rolls, so markers follow the slide
      and tilt but not the roll. */
   const pins = [...stage.querySelectorAll('.xsec-pins li')];
+
+  /* ---------- The key, one part at a time ----------
+     While the picture is pinned, a caption under the cable shows only the part you're looking at:
+     the outside first (the jacket), then one layer further in with each stretch of scrolling.
+     It copies its text from the full key below the picture, which screen readers still read whole. */
+  const keyItems = [...stage.closest('figure').querySelectorAll('.key--numbered li')];
+  let now = null, shownPart = -1;
+  if (!still && keyItems.length) {
+    now = document.createElement('p');
+    now.className = 'xsec-now';
+    now.setAttribute('aria-hidden', 'true');
+    stage.append(now);
+  }
+  const showPart = (i) => {
+    if (!now || i === shownPart) return;
+    shownPart = i;
+    now.innerHTML = keyItems[i].innerHTML;   // our own markup from the page, not user input
+    now.classList.remove('swap');
+    void now.offsetWidth;                    // restart the fade-in
+    now.classList.add('swap');
+    pins.forEach((pin, k) => pin.classList.toggle('now', k === i));
+  };
   const spot = new THREE.Vector3();
   const view = { w: 1, h: 1 };
   const placePins = (shown) => {
@@ -264,8 +286,8 @@ async function start(stage) {
     camera.lookAt(-0.9, 0, 0);
     camera.updateProjectionMatrix();
     Object.assign(view, { w: canvasW, h });   // projected points come out relative to the canvas
-    // Room to scroll while the picture stays pinned: about one screen
-    if (!still) track.style.height = `${h + innerHeight * 0.9}px`;
+    // Room to scroll while the picture stays pinned: about one screen (the stage includes the caption under it)
+    if (!still) track.style.height = `${stage.offsetHeight + innerHeight * 0.9}px`;
   };
 
   /* ---------- Scroll ----------
@@ -316,6 +338,13 @@ async function start(stage) {
     }
     renderer.render(scene, camera);
     placePins(shown.map((n) => n.toFixed(2)));
+
+    // Which part the caption describes: the outermost while the cable slides in, then the rest of the
+    // scroll (to 90%, so the last part shows before the picture moves on) is split evenly, one step further
+    // in each time (Cat 6: jacket, pairs, spline, copper)
+    const steps = layers.length - 1;
+    const step = p < 0.4 ? 0 : Math.min(steps, 1 + Math.floor(((p - 0.4) / 0.5) * steps));
+    showPart(steps - step);
   };
 
   fit();
@@ -324,7 +353,10 @@ async function start(stage) {
     new IntersectionObserver(([entry]) => renderer.setAnimationLoop(entry.isIntersecting ? draw : null)).observe(stage);
   }
   draw();
-  if (!still) track.classList.add('scrub');
+  if (!still) {
+    track.classList.add('scrub');
+    stage.closest('figure').classList.add('key-live');   // the full key hides visually; the caption takes over
+  }
   stage.classList.add('has-3d');   // swaps the flat drawing for the 3D cable and shows the markers
 }
 

@@ -1,4 +1,4 @@
-# The Cable Run
+# The Cable Field Guide
 
 A one-page guide to the Physical Layer of the OSI model: how bits travel as electricity through copper,
 as light through glass fiber, and as radio waves through the air. Built for a Networking Essentials

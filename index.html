@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>The Cable Run: a guide to the Physical Layer</title>
-  <meta name="description" content="Follow one cable from copper to glass to radio: how the Physical Layer of the OSI model sends, carries and receives bits.">
+  <title>The Cable Field Guide: the Physical Layer, explained</title>
+  <meta name="description" content="A field guide to Layer 1 of the OSI model: twisted pair, coax, fiber and Wi-Fi compared, RJ-45 wiring, and which cable to use where.">
   <!-- Outfit: a geometric typeface from Google Fonts. If it can't load, the system font is used instead -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -32,7 +32,7 @@
   <!-- Loading intro (decorative, CSS only): the word "Follow" typed out in binary while a cable
        draws across the screen, then the screen wipes away to reveal the page. Skipped with reduced motion. -->
   <div id="intro" aria-hidden="true">
-    <p id="intro-bits"><span>01000110</span> <span>01101111</span> <span>01101100</span> <span>01101100</span> <span>01101111</span> <span>01110111</span></p>
+    <p id="intro-bits"><span>01000011</span> <span>01100001</span> <span>01100010</span> <span>01101100</span> <span>01100101</span> <span>01110011</span></p>
     <div id="intro-line"></div>
     <p id="intro-count"></p>
   </div>
@@ -49,7 +49,7 @@
           <path d="M4 0C4 8 12 8 12 16S4 24 4 32" />
           <path d="M12 0C12 8 4 8 4 16S12 24 12 32" />
         </svg>
-        The Cable Run
+        The Cable Field Guide
       </a>
       <!-- Three floating pills: brand, section links, and the quiz -->
       <ul id="nav-list" role="list">
@@ -88,19 +88,21 @@
           <!-- The 3D cables (Three.js). Empty until hero-3d.js draws into it; the studio backdrop shows until then. -->
           <canvas id="hero-3d" aria-hidden="true"></canvas>
 
-          <h1 id="hero-title">Follow the cable.</h1>
+          <h1 id="hero-title">Cables, explained.</h1>
           <!-- The bottom of the screen: the intro on the left, three facts about the cable on the right -->
           <div id="hero-foot">
             <div id="hero-text">
               <p id="hero-lede">
-                Every text, stream and online game is a stream of 1s and 0s. The <strong>Physical Layer</strong> moves them
-                as electricity through copper, light through glass and radio waves through the air.
+                A guide to the <strong>Physical Layer</strong>: the cables, plugs and signals that carry every bit on a
+                network. Compare Ethernet, coax, fiber and Wi-Fi, learn to wire an RJ-45 plug, pick the right cable for
+                real jobs, then test yourself with the quiz.
               </p>
               <div id="hero-actions">
-                <a id="hero-start" href="#layers">Start reading</a>
-                <!-- Freezes every animation on the page. Only shown when JavaScript is on, because that's what makes it work. -->
+                <a id="hero-start" href="#layers">Get started</a>
+                <!-- A small icon button that freezes every animation on the page (for anyone motion bothers).
+                     Only shown when JavaScript is on, because that's what makes it work. -->
                 <button id="motion-toggle" type="button" aria-pressed="false">
-                  <span class="visually-hidden">Pause motion</span>
+                  <span class="visually-hidden">Pause animations</span>
                   <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path class="icon-pause" d="M7 4v12M13 4v12" /><path class="icon-play" d="M6 4l10 6-10 6z" /></svg>
                 </button>
               </div>
@@ -118,7 +120,7 @@
     <!-- ================= THE STACK ================= -->
     <section class="room" id="layers" aria-labelledby="layers-title">
       <div class="run run--plain" aria-hidden="true" data-print="CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0004 M     CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0004 M     CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0004 M     CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0004 M     CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0004 M     CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0004 M     CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0004 M     CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0004 M     "></div>
-      <div class="wrap split" data-mark="004 m">
+      <div class="wrap split">
         <header class="intro reveal">
           <h2 class="title" id="layers-title">Layer 1 is the bottom of the stack</h2>
           <p class="lead">
@@ -142,10 +144,11 @@
           </p>
         </header>
 
-        <!-- Listed top to bottom, like the real stack: Layer 7 first, Layer 1 last. Each layer opens for more detail. -->
+        <!-- Listed top to bottom, like the real stack: Layer 7 first, Layer 1 last. Each layer opens for more detail.
+             They share name="osi", so the browser closes the open layer when you open another (no JavaScript needed). -->
         <ol id="stack" class="reveal-group" role="list">
           <li class="stack-layer">
-            <details>
+            <details name="osi">
               <summary><span class="stack-name">7 Application</span><span class="stack-eg">Web browsers, email</span></summary>
               <div class="stack-more">
                 <p>The layer closest to you. It gives apps the network services they need: loading a web page, sending an email, looking up a website's address. It isn't the app itself (Chrome isn't a protocol). It's the set of rules the app uses to talk to other computers.</p>
@@ -158,7 +161,7 @@
             </details>
           </li>
           <li class="stack-layer">
-            <details>
+            <details name="osi">
               <summary><span class="stack-name">6 Presentation</span><span class="stack-eg">Encryption, file formats</span></summary>
               <div class="stack-more">
                 <p>Makes sure both computers read the data the same way. It translates text into a shared character set, compresses data so it takes less space, and encrypts it so nobody in between can read it.</p>
@@ -171,7 +174,7 @@
             </details>
           </li>
           <li class="stack-layer">
-            <details>
+            <details name="osi">
               <summary><span class="stack-name">5 Session</span><span class="stack-eg">Opening and closing connections</span></summary>
               <div class="stack-more">
                 <p>Opens, manages and closes the conversation between two apps. It keeps each conversation separate (every browser tab gets its own), and can set checkpoints so a big transfer that drops can carry on from the last checkpoint instead of starting over.</p>
@@ -184,7 +187,7 @@
             </details>
           </li>
           <li class="stack-layer">
-            <details>
+            <details name="osi">
               <summary><span class="stack-name">4 Transport</span><span class="stack-eg">TCP, UDP</span></summary>
               <div class="stack-more">
                 <p>Splits the data into segments and gets each one to the right app on the other computer, using <strong>port numbers</strong> (HTTPS uses port 443, DNS uses 53). It has two main protocols:</p>
@@ -201,7 +204,7 @@
             </details>
           </li>
           <li class="stack-layer">
-            <details>
+            <details name="osi">
               <summary><span class="stack-name">3 Network</span><span class="stack-eg">IP addresses, routers</span></summary>
               <div class="stack-more">
                 <p>Moves packets between different networks, like from your school to a server in another country. Every device gets a logical <strong>IP address</strong> (IPv4 addresses are 32 bits, like 192.168.1.20; IPv6 addresses are 128 bits). Routers read the destination address on each packet and send it along the best path, one hop at a time. Each packet also carries a time to live (TTL), so a lost packet can't loop forever.</p>
@@ -214,7 +217,7 @@
             </details>
           </li>
           <li class="stack-layer">
-            <details>
+            <details name="osi">
               <summary><span class="stack-name">2 Data Link</span><span class="stack-eg">MAC addresses, switches</span></summary>
               <div class="stack-more">
                 <p>Moves frames between devices on the same local network. Each frame carries the sender's and receiver's <strong>MAC address</strong>: a 48-bit hardware address built into the network card, written like 3C:52:82:1A:9F:04. Switches learn which MAC address is plugged into which port and send each frame only where it needs to go. A checksum at the end of the frame (the frame check sequence) lets the receiver spot frames damaged on the way and throw them out.</p>
@@ -227,7 +230,7 @@
             </details>
           </li>
           <li class="stack-layer" id="stack-here">
-            <details>
+            <details name="osi">
               <summary><span class="stack-name">1 Physical</span><span class="stack-eg">Cables, connectors, signals, bits</span></summary>
               <div class="stack-more">
                 <p>Turns each frame into bits and sends them as voltage on copper, flashes of light in fiber, or radio waves through the air. It sets the cable, the connector and its pinout, how fast bits are sent and how far they can go. It doesn't understand addresses or messages at all, just 1s and 0s. The rest of this page is all about this layer.</p>
@@ -246,9 +249,13 @@
     <!-- ================= BITS ================= -->
     <section class="room" id="bits" aria-labelledby="bits-title">
       <div class="run run--plain" aria-hidden="true" data-print="CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0012 M     CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0012 M     CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0012 M     CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0012 M     CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0012 M     CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0012 M     CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0012 M     CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0012 M     "></div>
-      <div class="wrap split" data-mark="012 m">
+      <div class="wrap split">
         <header class="intro reveal">
           <h2 class="title" id="bits-title">Everything starts as a 1 or a 0</h2>
+          <p class="lead">
+            Every text, stream and online game is a stream of 1s and 0s. The Physical Layer moves them as electricity
+            through copper, light through glass and radio waves through the air.
+          </p>
           <p class="lead">
             Computers store everything with two states, like high and low voltage. Each one is a <dfn>bit</dfn>.
             Eight bits make a <dfn>byte</dfn>: enough for one basic character, like the letter A.
@@ -285,7 +292,7 @@
     <!-- ================= SIGNALS ================= -->
     <section class="room room--tint" id="signals" aria-labelledby="signals-title">
       <div class="run run--plain" aria-hidden="true" data-print="CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0020 M     CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0020 M     CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0020 M     CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0020 M     CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0020 M     CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0020 M     CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0020 M     CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0020 M     "></div>
-      <div class="wrap" data-mark="020 m">
+      <div class="wrap">
         <header class="intro intro--wide reveal">
           <h2 class="title" id="signals-title">Three ways to send a bit</h2>
           <p class="lead">
@@ -324,7 +331,7 @@
     <!-- ================= SPEED ================= -->
     <section class="room" id="speed" aria-labelledby="speed-title">
       <div class="run run--plain" aria-hidden="true" data-print="CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0028 M     CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0028 M     CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0028 M     CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0028 M     CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0028 M     CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0028 M     CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0028 M     CAT6 U/UTP 4PR 23AWG 250MHz TIA-568.2-D  0028 M     "></div>
-      <div class="wrap split" data-mark="028 m">
+      <div class="wrap split">
         <header class="intro reveal">
           <h2 class="title" id="speed-title">Bandwidth, throughput and goodput</h2>
           <dl class="defs">
@@ -375,7 +382,7 @@
     <!-- ================= TWISTED PAIR ================= -->
     <section class="room room--copper" id="copper" aria-labelledby="copper-title">
       <div class="run run--copper" aria-hidden="true"></div>
-      <div class="wrap" data-mark="037 m">
+      <div class="wrap">
         <div class="split">
           <header class="intro reveal">
             <h2 class="title" id="copper-title">Twisted pair: the cable in your wall</h2>
@@ -471,16 +478,24 @@
           100&nbsp;Mbps device.
         </p>
         <div class="table-wrap reveal" role="region" aria-labelledby="cat-caption" tabindex="0">
-          <table>
+          <!-- Rows are grouped by era (three <tbody>s, each with a heading row) and colour-coded down the left edge -->
+          <table id="cat-table">
             <caption id="cat-caption">Twisted pair categories compared</caption>
             <thead>
               <tr><th scope="col">Category</th><th scope="col">Top speed</th><th scope="col">Max distance</th><th scope="col">Frequency</th><th scope="col">Shielding</th><th scope="col">Where you'll find it</th></tr>
             </thead>
-            <tbody>
+            <tbody class="era era--old">
+              <tr class="era-row"><th scope="colgroup" colspan="6">Older: found in existing homes and offices</th></tr>
               <tr><th scope="row">Cat 5</th><td>100 Mbps</td><td>100 m</td><td>100 MHz</td><td>UTP</td><td>Old installs only; no longer recognised for new cabling</td></tr>
               <tr><th scope="row">Cat 5e</th><td>1 Gbps (2.5 Gbps with 2.5GBASE-T)</td><td>100 m</td><td>100 MHz</td><td>UTP</td><td>Homes and older offices</td></tr>
+            </tbody>
+            <tbody class="era era--now">
+              <tr class="era-row"><th scope="colgroup" colspan="6">Today: what schools and offices install</th></tr>
               <tr><th scope="row">Cat 6</th><td>1 Gbps, or 10 Gbps up to 55 m</td><td>100 m</td><td>250 MHz</td><td>UTP or shielded</td><td>Offices and schools; a common minimum today</td></tr>
               <tr><th scope="row">Cat 6a</th><td>10 Gbps</td><td>100 m</td><td>500 MHz</td><td>Often F/UTP</td><td>New buildings, Wi-Fi access points, future-proofing</td></tr>
+            </tbody>
+            <tbody class="era era--special">
+              <tr class="era-row"><th scope="colgroup" colspan="6">Specialist: rare, or data centres only</th></tr>
               <tr><th scope="row">Cat 7</th><td>10 Gbps</td><td>100 m</td><td>600 MHz</td><td>S/FTP</td><td>Rare: an ISO standard, not a TIA one, meant for GG45 or TERA connectors rather than RJ-45</td></tr>
               <tr><th scope="row">Cat 8</th><td>25 or 40 Gbps</td><td>30 m</td><td>2,000 MHz</td><td>S/FTP or F/FTP</td><td>Data centres: short switch-to-server links</td></tr>
             </tbody>
@@ -492,6 +507,11 @@
         </p>
 
         <h3 class="subhead reveal">Ethernet over copper: the IEEE 802.3 standards</h3>
+        <dl class="terms reveal-group" id="who-sets">
+          <div class="term"><dt>What is the IEEE?</dt><dd>The <strong>Institute of Electrical and Electronics Engineers</strong>: a worldwide organization of engineers that writes technical standards. A standard is a shared rulebook, so a network card from one company works with a switch from another.</dd></div>
+          <div class="term"><dt>What is 802?</dt><dd>The IEEE's group of standards for local networks. Each one has a number: <strong>802.3</strong> is wired Ethernet and <strong>802.11</strong> is Wi-Fi. A letter or two on the end (802.3<strong>af</strong>, 802.11<strong>ax</strong>) marks a later addition, like a new speed or feature.</dd></div>
+          <div class="term"><dt>And TIA?</dt><dd>The <strong>Telecommunications Industry Association</strong> writes the cabling side: the categories above and the T568A/B wiring below come from its TIA-568 standard. The IEEE says how the signal works; TIA says how the cable is built.</dd></div>
+        </dl>
         <p class="text reveal">
           Ethernet is defined by the <dfn>IEEE 802.3</dfn> family of standards. The names follow a pattern:
           <strong>1000BASE-T</strong> means 1000&nbsp;Mbps, <strong>BASE</strong>band signalling (one signal on the wire
@@ -545,7 +565,7 @@
     <!-- ================= RJ-45 AND WIRING ================= -->
     <section class="room room--copper room--tint" id="wiring" aria-labelledby="wiring-title">
       <div class="run run--copper" aria-hidden="true"></div>
-      <div class="wrap" data-mark="046 m">
+      <div class="wrap">
         <header class="intro intro--wide reveal">
           <h2 class="title" id="wiring-title">The RJ-45 plug and the T568 wiring standards</h2>
           <p class="lead">
@@ -574,18 +594,40 @@
           <figure class="card pinout">
             <figcaption class="pinout-title">T568B</figcaption>
             <ol class="pins" role="list">
-              <li class="pin pin--swapped"><span class="wire wire--striped" style="--wire: #e8742a"></span><span class="pin-n">1</span>White/orange <span class="swap-note">swapped</span></li>
-              <li class="pin pin--swapped"><span class="wire" style="--wire: #e8742a"></span><span class="pin-n">2</span>Orange <span class="swap-note">swapped</span></li>
-              <li class="pin pin--swapped"><span class="wire wire--striped" style="--wire: #2f9e44"></span><span class="pin-n">3</span>White/green <span class="swap-note">swapped</span></li>
+              <li class="pin pin--swapped"><span class="wire wire--striped" style="--wire: #e8742a"></span><span class="pin-n">1</span>White/orange <span class="swap-note">(T568A: white/green)</span></li>
+              <li class="pin pin--swapped"><span class="wire" style="--wire: #e8742a"></span><span class="pin-n">2</span>Orange <span class="swap-note">(T568A: green)</span></li>
+              <li class="pin pin--swapped"><span class="wire wire--striped" style="--wire: #2f9e44"></span><span class="pin-n">3</span>White/green <span class="swap-note">(T568A: white/orange)</span></li>
               <li class="pin"><span class="wire" style="--wire: #1c6dd0"></span><span class="pin-n">4</span>Blue</li>
               <li class="pin"><span class="wire wire--striped" style="--wire: #1c6dd0"></span><span class="pin-n">5</span>White/blue</li>
-              <li class="pin pin--swapped"><span class="wire" style="--wire: #2f9e44"></span><span class="pin-n">6</span>Green <span class="swap-note">swapped</span></li>
+              <li class="pin pin--swapped"><span class="wire" style="--wire: #2f9e44"></span><span class="pin-n">6</span>Green <span class="swap-note">(T568A: orange)</span></li>
               <li class="pin"><span class="wire wire--striped" style="--wire: #8b5a2b"></span><span class="pin-n">7</span>White/brown</li>
               <li class="pin"><span class="wire" style="--wire: #8b5a2b"></span><span class="pin-n">8</span>Brown</li>
             </ol>
           </figure>
         </div>
-        <p class="fine reveal">The only difference: the <strong>orange and green pairs swap places</strong> (pins 1, 2, 3 and 6). Blue and brown never move.</p>
+        <p class="fine reveal">
+          The only difference: the <strong>orange and green pairs trade places</strong>. In T568A, green sits on pins 1 and 2
+          and orange on pins 3 and 6; T568B is the other way round. The highlighted rows are the ones that change.
+          Blue (pins 4 and 5) and brown (7 and 8) stay put in both.
+        </p>
+
+        <!-- Memory game (script.js). Hidden without JavaScript, since it needs it; the diagrams above still teach it. -->
+        <section class="card reveal" id="wire-game" aria-labelledby="game-title" hidden>
+          <h3 id="game-title">Wire it from memory</h3>
+          <p>Pick a standard and choose the wire for each pin. The diagrams above are covered while you play.</p>
+          <fieldset id="game-std">
+            <legend>Standard</legend>
+            <label><input type="radio" name="game-std" value="A" checked> T568A</label>
+            <label><input type="radio" name="game-std" value="B"> T568B</label>
+          </fieldset>
+          <ol id="game-pins" role="list"></ol>
+          <div id="game-buttons">
+            <button type="button" id="game-check">Check my wiring</button>
+            <button type="button" id="game-reveal">Show the answer</button>
+            <button type="button" id="game-reset">Start over</button>
+          </div>
+          <p id="game-result" role="status"></p>
+        </section>
 
         <dl class="terms reveal-group">
           <div class="term"><dt>Straight-through cable</dt><dd>The same standard on both ends (A–A or B–B). Connects different kinds of devices, like a computer to a switch. Almost every cable you buy is this.</dd></div>
@@ -599,7 +641,7 @@
     <!-- ================= COAX ================= -->
     <section class="room room--coax" id="coax" aria-labelledby="coax-title">
       <div class="run run--coax" aria-hidden="true"></div>
-      <div class="wrap" data-mark="055 m">
+      <div class="wrap">
         <div class="split">
           <header class="intro reveal">
             <h2 class="title" id="coax-title">Coaxial cable: one wire, many layers</h2>
@@ -688,7 +730,7 @@
     <!-- ================= INTERFERENCE ================= -->
     <section class="room room--noise room--tint" id="interference" aria-labelledby="interference-title">
       <div class="run run--noise" aria-hidden="true"></div>
-      <div class="wrap" data-mark="064 m">
+      <div class="wrap">
         <header class="intro intro--wide reveal">
           <h2 class="title" id="interference-title">Noise: what goes wrong on a wire</h2>
           <p class="lead">
@@ -735,7 +777,7 @@
     <!-- ================= FIBER (dark room) ================= -->
     <section class="room room--fiber" id="fiber" aria-labelledby="fiber-title">
       <div class="run run--fiber" aria-hidden="true"></div>
-      <div class="wrap" data-mark="073 m">
+      <div class="wrap">
         <div class="split">
           <header class="intro reveal">
             <h2 class="title" id="fiber-title">Fiber optic: data as pulses of light</h2>
@@ -859,7 +901,7 @@
     <!-- ================= WIRELESS ================= -->
     <section class="room room--air" id="wireless" aria-labelledby="wireless-title">
       <div class="run run--air" aria-hidden="true"></div>
-      <div class="wrap" data-mark="086 m">
+      <div class="wrap">
         <div class="split">
           <header class="intro reveal">
             <h2 class="title" id="wireless-title">Wireless: the air is the medium</h2>
@@ -890,6 +932,24 @@
           of the signal.
         </p>
 
+        <!-- Drawn diagram: three devices taking turns on one channel -->
+        <figure class="card reveal wifi-fig" id="airtime">
+          <svg viewBox="0 0 480 170" role="img" aria-labelledby="airtime-title">
+            <title id="airtime-title">A timeline of one Wi-Fi channel. The laptop sends, then the phone, then the TV, then the laptop again. Only one device sends at a time, with a short wait between turns.</title>
+            <text class="fig-label" x="0" y="34">Laptop</text>
+            <text class="fig-label" x="0" y="84">Phone</text>
+            <text class="fig-label" x="0" y="134">TV</text>
+            <path class="fig-lane" d="M70 30H480M70 80H480M70 130H480" />
+            <rect class="fig-slot fig-slot--a" x="74" y="18" width="92" height="24" rx="6" />
+            <rect class="fig-slot fig-slot--b" x="186" y="68" width="64" height="24" rx="6" />
+            <rect class="fig-slot fig-slot--c" x="270" y="118" width="104" height="24" rx="6" />
+            <rect class="fig-slot fig-slot--a" x="394" y="18" width="80" height="24" rx="6" />
+            <path class="fig-axis" d="M70 158H476M470 153l6 5-6 5" />
+            <text class="fig-small" x="70" y="170">time</text>
+          </svg>
+          <figcaption class="card-foot">One channel, three devices: only one sends at a time. The gaps are each device listening for a quiet moment before it takes its turn (CSMA/CA). Add more devices and everyone's turns come less often.</figcaption>
+        </figure>
+
         <h3 class="subhead reveal">The three Wi-Fi bands</h3>
         <div class="table-wrap reveal" role="region" aria-labelledby="band-caption" tabindex="0">
           <table>
@@ -904,6 +964,23 @@
             </tbody>
           </table>
         </div>
+        <!-- Drawn diagram: how far each band reaches from the router, and what a wall does -->
+        <figure class="card reveal wifi-fig" id="band-range">
+          <svg viewBox="0 0 480 220" role="img" aria-labelledby="band-range-title">
+            <title id="band-range-title">A router sends on all three bands. 2.4 GHz reaches furthest and passes the wall. 5 GHz reaches less far. 6 GHz has the shortest range and is mostly stopped by the wall.</title>
+            <rect class="fig-wall" x="226" y="72" width="12" height="108" rx="2" />
+            <text class="fig-small" x="232" y="64" text-anchor="middle">wall</text>
+            <path class="fig-band fig-band--6" d="M42 90A150 90 0 0 1 192 180" />
+            <path class="fig-band fig-band--5" d="M42 50A260 130 0 0 1 302 180" />
+            <path class="fig-band fig-band--24" d="M42 20A410 160 0 0 1 452 180" />
+            <rect class="fig-router" x="20" y="166" width="44" height="22" rx="6" />
+            <path class="fig-router-ant" d="M30 166V150M54 166V150" />
+            <text class="fig-label" x="192" y="204" text-anchor="middle">6 GHz</text>
+            <text class="fig-label" x="302" y="204" text-anchor="middle">5 GHz</text>
+            <text class="fig-label" x="452" y="204" text-anchor="end">2.4 GHz</text>
+          </svg>
+          <figcaption class="card-foot">How far each band reaches from the same router. Lower frequencies travel further and get through walls better; higher ones carry more data but fade sooner.</figcaption>
+        </figure>
         <p class="fine reveal">Higher frequencies carry more data but fade faster with distance and are absorbed more by walls: another form of attenuation.</p>
 
         <h3 class="subhead reveal">Wi-Fi generations</h3>
@@ -957,7 +1034,7 @@
     <!-- ================= NIC AND HARDWARE ================= -->
     <section class="room room--tint" id="hardware" aria-labelledby="hardware-title">
       <div class="run run--end" aria-hidden="true"></div>
-      <div class="wrap" data-mark="100 m">
+      <div class="wrap">
         <div class="split">
           <header class="intro reveal">
             <h2 class="title" id="hardware-title">The end of the run: the network card</h2>
@@ -998,7 +1075,7 @@
         </dl>
 
         <h3 class="subhead reveal">Other Layer 1 equipment</h3>
-        <ul class="uses reveal-group" role="list">
+        <ul class="uses uses--four reveal-group" role="list">
           <li class="use"><h4 class="use-title">Repeater</h4><p>Receives a weakening signal and sends out a fresh copy, extending distance. It doesn't read the data.</p></li>
           <li class="use"><h4 class="use-title">Hub</h4><p>A multi-port repeater: copies every signal to every port. Replaced by switches, which work at Layer 2.</p></li>
           <li class="use"><h4 class="use-title">Media converter</h4><p>Turns copper signals into light and back, so a copper device can join a fiber link.</p></li>
@@ -1182,7 +1259,7 @@
 
   <footer id="site-footer">
     <div class="wrap" id="footer-wrap">
-      <p id="footer-title">The Cable Run</p>
+      <p id="footer-title">The Cable Field Guide</p>
       <p id="footer-about">A guide to Layer 1 of the OSI model: how bits move through copper, glass and air. Physical Layer Summative Project, Networking Essentials.</p>
       <nav aria-label="Footer">
         <ul id="footer-links" role="list">

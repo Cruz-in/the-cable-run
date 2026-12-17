@@ -1,9 +1,10 @@
 /* =========================================================
-   The Cable Run: page behaviour
+   The Cable Field Guide: page behaviour
    1. Split section titles into words (so CSS can slide each word in)
    2. Scroll reveal: adds .is-visible as things scroll into view
    3. Current section: highlights its link and colours the signal dot
    4. Pause motion switch
+   5. "Wire it from memory": the T568 memory game
    Without JavaScript the page still works: everything shows, and the header sits at the top.
    ========================================================= */
 
@@ -75,3 +76,87 @@ motionToggle?.addEventListener('click', () => {
   const paused = root.classList.toggle('paused');
   motionToggle.setAttribute('aria-pressed', String(paused));
 });
+
+/* ---------- 5. Wire it from memory ----------
+   Eight pins, each with a drop-down of the eight wire colours. Pick a standard, wire it,
+   then check. While you play, the T568A/B diagrams above are covered (and inert, so a
+   keyboard or screen reader can't peek either). */
+const game = document.getElementById('wire-game');
+if (game) {
+  // Each wire: its name, its colour, and whether it is the white-striped one of its pair
+  const WIRES = {
+    wg: ['White/green', '#2f9e44', true], g: ['Green', '#2f9e44', false],
+    wo: ['White/orange', '#e8742a', true], o: ['Orange', '#e8742a', false],
+    bl: ['Blue', '#1c6dd0', false], wbl: ['White/blue', '#1c6dd0', true],
+    wbr: ['White/brown', '#8b5a2b', true], br: ['Brown', '#8b5a2b', false],
+  };
+  // Pin 1 to pin 8 for each standard
+  const ANSWER = {
+    A: ['wg', 'g', 'wo', 'bl', 'wbl', 'o', 'wbr', 'br'],
+    B: ['wo', 'o', 'wg', 'bl', 'wbl', 'g', 'wbr', 'br'],
+  };
+  const list = document.getElementById('game-pins');
+  const result = document.getElementById('game-result');
+  const diagrams = document.getElementById('wiring-pair');
+  const standard = () => game.querySelector('input[name="game-std"]:checked').value;
+
+  // Build the eight rows: pin number, a wire swatch, and the drop-down
+  const options = Object.entries(WIRES).map(([key, [name]]) => `<option value="${key}">${name}</option>`).join('');
+  for (let pin = 1; pin <= 8; pin++) {
+    const row = document.createElement('li');
+    row.className = 'game-pin';
+    row.innerHTML = `<label for="game-pin-${pin}">Pin ${pin}</label><span class="wire" aria-hidden="true"></span>` +
+      `<select id="game-pin-${pin}"><option value="">Choose a wire</option>${options}</select><span class="game-mark" aria-hidden="true"></span>`;
+    list.append(row);
+  }
+  const selects = [...list.querySelectorAll('select')];
+
+  // Show the chosen wire's colour beside the drop-down (striped for the white ones)
+  const paint = (select) => {
+    const wire = select.previousElementSibling;
+    const [, colour, striped] = WIRES[select.value] || [];
+    wire.style.setProperty('--wire', colour || 'transparent');
+    wire.classList.toggle('wire--striped', Boolean(striped));
+  };
+  const clearMarks = () => {
+    selects.forEach((s) => { s.closest('li').classList.remove('right', 'wrong'); s.removeAttribute('aria-invalid'); });
+    result.textContent = '';
+  };
+  const cover = (on) => {
+    diagrams.classList.toggle('covered', on);
+    diagrams.inert = on;
+  };
+
+  list.addEventListener('change', (event) => { paint(event.target); clearMarks(); cover(true); });
+  game.querySelector('#game-std').addEventListener('change', clearMarks);
+
+  document.getElementById('game-check').addEventListener('click', () => {
+    const answer = ANSWER[standard()];
+    const wrong = [];
+    selects.forEach((s, i) => {
+      const ok = s.value === answer[i];
+      s.closest('li').classList.toggle('right', ok);
+      s.closest('li').classList.toggle('wrong', !ok);
+      if (ok) s.removeAttribute('aria-invalid'); else { s.setAttribute('aria-invalid', 'true'); wrong.push(i + 1); }
+    });
+    result.textContent = wrong.length
+      ? `${8 - wrong.length} of 8 right. Check pin${wrong.length > 1 ? 's' : ''} ${wrong.join(', ')}.`
+      : `All 8 right: that's T568${standard()}.`;
+    if (!wrong.length) cover(false);
+  });
+
+  document.getElementById('game-reveal').addEventListener('click', () => {
+    ANSWER[standard()].forEach((key, i) => { selects[i].value = key; paint(selects[i]); });
+    clearMarks();
+    result.textContent = `This is T568${standard()}. Start over and try it from memory.`;
+    cover(false);
+  });
+
+  document.getElementById('game-reset').addEventListener('click', () => {
+    selects.forEach((s) => { s.value = ''; paint(s); });
+    clearMarks();
+    cover(false);
+  });
+
+  game.hidden = false;
+}

@@ -1,5 +1,5 @@
 /* =========================================================
-   The Cable Run: styles
+   The Cable Field Guide: styles
    The page is a row of rounded panels floating on a stone-grey background.
    A cable runs down the left margin beside them and changes with each medium.
 
@@ -39,6 +39,8 @@
   --copper: var(--orange-text);
   --copper-hi: var(--orange);
   --noise-hi: #d9462b;  /* a hotter orange for interference */
+  --good: #4ade80;      /* the + on strengths */
+  --bad: #ff8a80;       /* the − on weaknesses: a light red that stays readable on the dark panels */
   --fiber-hi: #4ade80;  /* green light, bright enough for the dark fiber panel */
   --air: var(--blue-text);
   --air-hi: var(--blue);
@@ -66,6 +68,9 @@
   --ease-smooth: cubic-bezier(0.65, 0, 0.35, 1);    /* slow, even glide for wipes and sweeps */
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* overshoots a little, then settles, like a spring */
   --ease-glide: cubic-bezier(0.16, 1, 0.3, 1);      /* hovers: starts at once, then glides to a soft stop */
+  /* The + on cards that open: two bars in the text colour, centred exactly (the minus is the same with the upright bar shrunk to 0) */
+  --plus: linear-gradient(currentColor, currentColor) center / 12px 2px no-repeat,
+          linear-gradient(currentColor, currentColor) center / 2px 12px no-repeat;
   --font: "Archivo", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --mono: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospace;
 }
@@ -444,8 +449,9 @@ section { scroll-margin-top: 16px; }
 #hero-facts li:nth-child(2) .fact-n { border-color: var(--blue); }
 #hero-facts li:nth-child(3) .fact-n { border-color: var(--green); }
 .fact-label { max-width: 9rem; font-size: 0.8125rem; line-height: 1.35; color: #e6eaf2; }
-.fact-label { text-decoration: underline transparent; text-underline-offset: 3px; transition: text-decoration-color 0.4s var(--ease-glide); }
-.fact:hover .fact-label { text-decoration-color: currentColor; }
+/* Hover: the ring fills, instead of an underline (which broke oddly across the two-line labels) */
+.fact-n { transition: background-color 0.4s var(--ease-glide), scale 0.5s var(--ease-spring); }
+.fact:hover .fact-n { background: rgba(255, 255, 255, 0.16); scale: 1.06; }
 .fact:focus-visible { outline: 3px solid #fff; outline-offset: 4px; border-radius: 12px; }
 #hero-start {
   display: inline-flex;
@@ -465,10 +471,11 @@ section { scroll-margin-top: 16px; }
 #motion-toggle {
   display: none;               /* shown once JavaScript is on (it needs JavaScript to work) */
   place-items: center;
-  width: 52px;
-  height: 52px;
+  align-self: center;
+  width: 44px;                 /* a small icon, but still a comfortable tap target */
+  height: 44px;
   padding: 0;
-  border: 1px solid rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.35);
   border-radius: 50%;
   background: rgba(13, 20, 32, 0.55);   /* dark glass, so the white icon shows over the cables */
   -webkit-backdrop-filter: blur(12px);
@@ -477,7 +484,7 @@ section { scroll-margin-top: 16px; }
   cursor: pointer;
 }
 .js #motion-toggle { display: grid; }
-#motion-toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+#motion-toggle svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 #motion-toggle[aria-pressed="true"] { background: #fff; color: var(--on-ink); }
 #motion-toggle .icon-play { display: none; }
 #motion-toggle[aria-pressed="true"] .icon-pause { display: none; }
@@ -762,6 +769,44 @@ section { scroll-margin-top: 16px; }
 .xsec-pins li.below { margin-top: 28px; }
 .xsec-pins li.below::after { top: auto; bottom: 100%; translate: -50% -2px; background: linear-gradient(rgba(255, 255, 255, 0.15), var(--dot)); }
 
+/* The caption under the scrolling cable: just the part you're looking at (cutaway-3d.js fills it).
+   The full key under the picture then stays for screen readers only. */
+.xsec-now {
+  position: relative;
+  min-height: 4.6em;             /* room for two lines, so the picture doesn't jump between parts */
+  margin: 12px 0 0;
+  padding-left: 38px;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.xsec-now .dot {
+  display: grid;
+  place-items: center;
+  top: 0;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--dot);
+  background: var(--tint);
+  box-shadow: none;
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.xsec-pins li.now { scale: 1.2; }
+.xsec-pins li { transition: opacity 0.3s var(--ease-glide), scale 0.4s var(--ease-spring); }
+.key-live .key--numbered {        /* same as .visually-hidden */
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .xsec-now.swap { animation: part-in 0.5s var(--ease-out); }
+  @keyframes part-in { from { opacity: 0; translate: 0 6px; } }
+}
+
 /* The key's dots carry the same numbers */
 .key--numbered li { padding-left: 38px; }
 .key--numbered .dot {
@@ -808,7 +853,22 @@ section { scroll-margin-top: 16px; }
 table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 0.9375rem; }
 caption { padding: 20px 20px 8px; text-align: left; font-weight: 600; font-size: 1.0625rem; color: var(--ink); }
 th, td { padding: 12px 20px; text-align: left; vertical-align: top; border-top: 1px solid var(--line); }
-thead th { background: var(--tint); color: var(--ink); font-weight: 600; white-space: nowrap; }
+thead th { color: var(--muted); font-size: 0.875rem; font-weight: 600; white-space: nowrap; border-top: 0; }
+
+/* Cat table: three eras, each with its own colour on a bar down the left of its rows */
+#cat-table .era--old     { --era: var(--brown-text); }
+#cat-table .era--now     { --era: var(--green-text); }
+#cat-table .era--special { --era: var(--blue-text); }
+#cat-table .era-row th {
+  padding-top: 22px;
+  border-top: 0;
+  color: var(--era);
+  font-size: 0.9375rem;
+  white-space: normal;
+}
+#cat-table tbody tr:not(.era-row) th { box-shadow: inset 4px 0 0 var(--era); }
+#cat-table tbody td:nth-child(2) { color: var(--ink); font-weight: 600; }   /* the top speed stands out */
+#cat-table .era-row:hover { background: none; }
 tbody th { color: var(--ink); font-weight: 600; white-space: nowrap; }
 tbody tr { transition: background-color 0.2s var(--ease-out); }
 tbody tr:hover { background: var(--tint); }
@@ -834,6 +894,8 @@ tbody tr:hover { background: var(--tint); }
 .use p { margin: 0; }
 
 @media (min-width: 760px) { .uses { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); } }
+@media (min-width: 760px) { .uses--four { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1280px) { .uses--four { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
 /* Plus/minus lists */
 .ticks { margin: 0; padding: 0; list-style: none; }
@@ -848,13 +910,13 @@ tbody tr:hover { background: var(--tint); }
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  border: 2px solid var(--accent);
-  color: var(--ink);
+  border: 2px solid var(--good);
+  color: var(--good);
   font-weight: 700;
   font-size: 0.9375rem;
   line-height: 1;
 }
-.ticks--minus li::before { content: "\2212"; }
+.ticks--minus li::before { content: "\2212"; border-color: var(--bad); color: var(--bad); }
 
 
 /* ---------- 11. The signals "oscilloscope" ---------- */
@@ -916,7 +978,7 @@ tbody tr:hover { background: var(--tint); }
 }
 .stack-layer summary::-webkit-details-marker { display: none; }
 .stack-layer summary::after {
-  content: "+";
+  content: "";
   position: absolute;
   right: 12px;
   top: 50%;
@@ -928,9 +990,15 @@ tbody tr:hover { background: var(--tint); }
   border-radius: 50%;
   border: 1px solid var(--line);
   color: var(--ink);
-  font-size: 1.125rem;
+  background: var(--plus);
+  transition: background-color 0.3s var(--ease-glide), border-color 0.3s var(--ease-glide), background-size 0.3s var(--ease-glide), rotate 0.5s var(--ease-spring);
 }
-.stack-layer [open] summary::after { content: "\2212"; background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
+/* Open: the upright bar shrinks away, leaving a minus */
+.stack-layer [open] summary::after { background-color: var(--ink); background-size: 12px 2px, 2px 0; color: var(--on-ink); border-color: var(--ink); }
+/* Hover: the card lightens and the + ring fills, so it reads as something you can open */
+.stack-layer summary { transition: background-color 0.3s var(--ease-glide); border-radius: 20px; }
+.stack-layer summary:hover { background-color: rgba(255, 255, 255, 0.05); }
+.stack-layer summary:hover::after { border-color: var(--ink); background-color: rgba(255, 255, 255, 0.12); }
 .stack-name { font-weight: 600; color: var(--ink); white-space: nowrap; }
 .stack-eg { color: var(--muted); text-align: right; font-size: 0.9375rem; line-height: 1.35; }
 
@@ -955,7 +1023,9 @@ tbody tr:hover { background: var(--tint); }
 #stack-here .stack-more { color: var(--on-ink); }
 #stack-here .stack-facts { border-color: #c9ced6; }
 #stack-here summary::after { color: var(--on-ink); border-color: #9aa1ad; }
-#stack-here [open] summary::after { background: var(--on-ink); color: var(--ink); border-color: var(--on-ink); }
+#stack-here summary:hover { background-color: rgba(0, 0, 0, 0.05); }
+#stack-here summary:hover::after { border-color: var(--on-ink); background-color: rgba(0, 0, 0, 0.08); }
+#stack-here [open] summary::after { background-color: var(--on-ink); color: var(--ink); border-color: var(--on-ink); }
 
 /* The letter A as a byte */
 #byte-bits {
@@ -1045,7 +1115,79 @@ tbody tr:hover { background: var(--tint); }
 .wire--striped { background: repeating-linear-gradient(90deg, #fff 0 6px, var(--wire) 6px 12px); }
 .pin-n { font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
 .pin--swapped { background: rgba(232, 116, 42, 0.16); border-radius: 12px; border-top-color: transparent; }
+
+/* While the memory game is played, the diagrams are blurred out (script.js adds .covered and makes them inert) */
+#wiring-pair { position: relative; }
+#wiring-pair.covered > * { filter: blur(14px); opacity: 0.35; }
+#wiring-pair.covered::after {
+  content: "Covered while you play the game below";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+#wire-game { margin-top: 24px; }
+#game-title { margin: 0 0 6px; font-size: 1.5rem; }
+#wire-game > p { margin: 0 0 16px; }
+#game-std { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0 0 16px; padding: 0; border: 0; }
+#game-std legend { float: left; margin-right: 8px; padding: 0; font-weight: 600; color: var(--ink); line-height: 44px; }
+#game-std label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
+#game-std input { width: 20px; height: 20px; accent-color: var(--orange); }
+#game-pins { display: grid; gap: 8px; margin: 0 0 16px; padding: 0; list-style: none; }
+@media (min-width: 760px) { #game-pins { grid-template-columns: 1fr 1fr; column-gap: 24px; } }
+.game-pin { display: grid; grid-template-columns: 3.5rem 40px minmax(0, 1fr) 1.5rem; align-items: center; gap: 10px; }
+.game-pin label { font-weight: 600; color: var(--ink); }
+.game-pin select {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--tint);
+  color: var(--ink);
+  font: inherit;
+}
+.game-pin select:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.game-pin.right select { border-color: var(--good); }
+.game-pin.wrong select { border-color: var(--bad); }
+.game-pin.right .game-mark::after { content: "\2713"; color: var(--good); font-weight: 700; }
+.game-pin.wrong .game-mark::after { content: "\2717"; color: var(--bad); font-weight: 700; }
+#game-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+#game-buttons button {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+#game-buttons #game-check { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
+#game-buttons button:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+#game-result { min-height: 1.5em; margin: 14px 0 0; font-weight: 600; color: var(--ink); }
 .swap-note { font-size: 0.8125rem; font-weight: 600; color: var(--orange-text); }
+
+/* Wi-Fi diagrams (drawn in SVG) */
+.wifi-fig { margin: 24px 0 0; }
+.wifi-fig svg { display: block; width: 100%; max-width: 640px; height: auto; }
+.fig-label { fill: var(--ink); font-size: 14px; font-weight: 600; }
+.fig-small { fill: var(--muted); font-size: 12px; }
+.fig-lane { stroke: var(--line); stroke-width: 1; stroke-dasharray: 4 4; }
+.fig-axis { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+.fig-slot--a { fill: var(--blue-text); }
+.fig-slot--b { fill: var(--orange-text); }
+.fig-slot--c { fill: var(--green-text); }
+.fig-wall { fill: var(--muted); }
+.fig-band { fill: none; stroke-width: 4; stroke-linecap: round; }
+.fig-band--24 { stroke: var(--orange-text); }
+.fig-band--5  { stroke: var(--blue-text); }
+.fig-band--6  { stroke: var(--green-text); }
+.fig-router { fill: var(--ink); }
+.fig-router-ant { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
 
 /* Noise ladder: each pill fills further as the medium resists noise better */
 #ladder { display: grid; gap: 8px; margin: 24px 0 0; padding: 0; list-style: none; }
@@ -1060,8 +1202,9 @@ tbody tr:hover { background: var(--tint); }
 .rung:nth-child(1) { --bar: #5a2620; }
 .rung:nth-child(2) { --bar: #5a3a20; }
 .rung:nth-child(3) { --bar: #4a4622; }
-.rung:nth-child(4) { --bar: #29452a; }
-.rung:nth-child(5) { --bar: #c4ece5; }
+.rung:nth-child(4) { --bar: #1f4148; }
+.rung:nth-child(5) { --bar: #174a2e; }
+.rung:nth-child(5) .rung-note { border-color: var(--green); }
 
 @media (min-width: 760px) { .rung { grid-template-columns: 6rem 1fr; align-items: center; } }
 
@@ -1081,7 +1224,9 @@ tbody tr:hover { background: var(--tint); }
 .modes-ray--b { stroke: #ffffff; stroke-opacity: 0.8; }
 
 /* MAC address */
-#mac { margin: 0 0 20px; font: 700 clamp(1.5rem, 4.4vw, 2.25rem) var(--mono); letter-spacing: -0.02em; color: var(--ink); }
+#mac-card { container-type: inline-size; }
+#mac { margin: 0 0 20px; font: 700 clamp(1.125rem, 8.6cqi, 2.25rem) var(--mono); letter-spacing: -0.02em; color: var(--ink); }
+#mac span { display: inline-block; }
 #mac-oui { color: var(--copper); }
 #mac-dev { color: var(--air); }
 
@@ -1181,7 +1326,7 @@ tbody tr:hover { background: var(--tint); }
 }
 .question summary::-webkit-details-marker { display: none; }
 .question summary::after {
-  content: "+";
+  content: "";
   position: absolute;
   right: 14px;
   top: 50%;
@@ -1191,12 +1336,13 @@ tbody tr:hover { background: var(--tint); }
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: var(--tint);
+  background: var(--plus);
+  background-color: var(--tint);
   border: 1px solid var(--line);
-  font-size: 1.25rem;
-  font-weight: 400;
+  transition: background-color 0.3s var(--ease-glide), border-color 0.3s var(--ease-glide), background-size 0.3s var(--ease-glide), rotate 0.5s var(--ease-spring);
 }
-.question[open] summary::after { content: "\2212"; background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
+.question:hover summary::after { border-color: var(--ink); }
+.question[open] summary::after { background-color: var(--ink); background-size: 12px 2px, 2px 0; color: var(--on-ink); border-color: var(--ink); }
 .question p { margin: 0; padding: 0 24px 20px; }
 
 /* Sources */
@@ -1264,8 +1410,18 @@ tbody tr:hover { background: var(--tint); }
   .js .tir-ray,
   .js .wave-line { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.6s var(--ease-in-out) 0.2s; }
   .js .is-visible .trace-wave path,
-  .js .is-visible .tir-ray,
-  .js .is-visible .wave-line { stroke-dashoffset: 0; }
+  .js .is-visible .tir-ray { stroke-dashoffset: 0; }
+
+  /* The byte's voltage line keeps replaying: it draws (2 s), holds still so it can be read (about 4 s),
+     fades, then waits a beat before drawing again, so the loop never feels busy */
+  .js .is-visible .wave-line { animation: wave-replay 8s var(--ease-in-out) 0.2s infinite; }
+  @keyframes wave-replay {
+    0%   { stroke-dashoffset: 1; opacity: 1; }
+    25%  { stroke-dashoffset: 0; }
+    78%  { stroke-dashoffset: 0; opacity: 1; }
+    88%  { stroke-dashoffset: 0; opacity: 0; }
+    100% { stroke-dashoffset: 1; opacity: 0; }
+  }
 
   /* Speed bars grow to their value */
   .js .bar-fill { scale: 0 1; transition: scale 1.2s var(--ease-out) 0.2s; }
@@ -1326,23 +1482,6 @@ body::before {
   pointer-events: none;
 }
 
-/* A giant outlined chapter number behind each panel, counted by CSS.
-   The "/ ''" gives it empty alt text, so screen readers skip it. */
-.wrap[data-mark]::after {     /* the length mark: how far down the 100 m run this section sits */
-  content: attr(data-mark) / "";
-  font-stretch: 62%;          /* narrow, like the print on a cable jacket */
-  position: absolute;
-  z-index: -1;
-  top: calc(var(--pad-block) * 0.45);
-  right: var(--pad-x);
-  font-size: clamp(5rem, 15vw, 13rem);
-  font-weight: 500;
-  line-height: 0.8;
-  letter-spacing: -0.02em;
-  color: transparent;
-  -webkit-text-stroke: 1.5px color-mix(in srgb, var(--ink) 13%, transparent);
-  pointer-events: none;
-}
 .room--fiber > .wrap::after { -webkit-text-stroke-color: rgba(74, 222, 128, 0.22); }
 
 /* Glass cards and tiles inside the panels */
@@ -1741,6 +1880,7 @@ html.paused *::after { animation-play-state: paused; }
   }
   .ticks li:hover, #ladder > li:hover, #nic-steps > li:hover { translate: 8px 0; }
   .stack-layer:hover { translate: -10px 0; }
+  :is(.stack-layer summary, .question summary):hover::after { rotate: 90deg; }
 
   /* ----- Cards: lift on a spring, and a strip in the section's pair colour sweeps across the top ----- */
   .card, .term, .use, .scenario, .tier, .question, .table-wrap {
