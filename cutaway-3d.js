@@ -229,22 +229,34 @@ async function start(stage) {
   /* ---------- The key, one part at a time ----------
      While the picture is pinned, a caption under the cable shows only the part you're looking at:
      the outside first (the jacket), then one layer further in with each stretch of scrolling.
-     It copies its text from the full key below the picture, which screen readers still read whole. */
+     It copies its text from the full key below the picture, which screen readers still read whole.
+     The number stays on the cable's marker only (that marker grows), so the caption doesn't repeat it.
+     Every part is built into the caption at once, stacked in the same spot, so the caption is always as
+     tall as the longest part and the page never jumps as they swap. */
   const keyItems = [...stage.closest('figure').querySelectorAll('.key--numbered li')];
-  let now = null, shownPart = -1;
+  const parts = [];
   if (!still && keyItems.length) {
-    now = document.createElement('p');
+    const now = document.createElement('div');
     now.className = 'xsec-now';
     now.setAttribute('aria-hidden', 'true');
+    for (const item of keyItems) {
+      const part = document.createElement('p');
+      part.innerHTML = item.innerHTML;            // our own markup from the page, not user input
+      const dot = part.querySelector('.dot');
+      part.style.setProperty('--dot', dot.style.getPropertyValue('--dot'));   // the part's colour, for the bar beside it
+      dot.remove();
+      const name = part.querySelector('strong');
+      name.textContent = name.textContent.replace(/:$/, '');
+      now.append(part);
+      parts.push(part);
+    }
     stage.append(now);
   }
+  let shownPart = -1;
   const showPart = (i) => {
-    if (!now || i === shownPart) return;
+    if (!parts.length || i === shownPart) return;
     shownPart = i;
-    now.innerHTML = keyItems[i].innerHTML;   // our own markup from the page, not user input
-    now.classList.remove('swap');
-    void now.offsetWidth;                    // restart the fade-in
-    now.classList.add('swap');
+    parts.forEach((part, k) => part.classList.toggle('on', k === i));
     pins.forEach((pin, k) => pin.classList.toggle('now', k === i));
   };
   const spot = new THREE.Vector3();

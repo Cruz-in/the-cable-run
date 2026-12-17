@@ -771,27 +771,22 @@ section { scroll-margin-top: 16px; }
 
 /* The caption under the scrolling cable: just the part you're looking at (cutaway-3d.js fills it).
    The full key under the picture then stays for screen readers only. */
-.xsec-now {
-  position: relative;
-  min-height: 4.6em;             /* room for two lines, so the picture doesn't jump between parts */
-  margin: 12px 0 0;
-  padding-left: 38px;
-  font-size: 1rem;
-  line-height: 1.5;
+/* All the parts sit in the same grid cell, so the caption is as tall as the longest one; only the current
+   part is shown. A bar in the part's colour runs down its left, matching the marker on the cable. */
+.xsec-now { display: grid; margin: 44px 0 0; }   /* clear of the markers that hang below the cable */
+.xsec-now p {
+  grid-area: 1 / 1;
+  margin: 0;
+  padding-left: 16px;
+  border-left: 3px solid var(--dot);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.35s var(--ease-glide), visibility 0.35s;
 }
-.xsec-now .dot {
-  display: grid;
-  place-items: center;
-  top: 0;
-  width: 28px;
-  height: 28px;
-  border: 2px solid var(--dot);
-  background: var(--tint);
-  box-shadow: none;
-  color: #fff;
-  font-size: 0.875rem;
-  font-weight: 700;
-}
+.xsec-now p.on { opacity: 1; visibility: visible; }
+.xsec-now strong { display: block; margin-bottom: 4px; color: var(--ink); font-size: 1.125rem; }
 .xsec-pins li.now { scale: 1.2; }
 .xsec-pins li { transition: opacity 0.3s var(--ease-glide), scale 0.4s var(--ease-spring); }
 .key-live .key--numbered {        /* same as .visually-hidden */
@@ -802,9 +797,12 @@ section { scroll-margin-top: 16px; }
   clip-path: inset(50%);
   white-space: nowrap;
 }
+/* Keep the scrolling room for each cut-away from the start (62% of the card is the picture, plus most of a
+   screen to scroll through), so the page doesn't grow when the 3D loads and links land in the right place.
+   cutaway-3d.js then sets the exact height. Not when motion is reduced or the 3D can't load. */
+.xsec { container-type: inline-size; }
 @media (prefers-reduced-motion: no-preference) {
-  .xsec-now.swap { animation: part-in 0.5s var(--ease-out); }
-  @keyframes part-in { from { opacity: 0; translate: 0 6px; } }
+  .js .xsec-track:not(:has(.no-3d)) { min-height: calc(62cqi + 90vh); }
 }
 
 /* The key's dots carry the same numbers */
@@ -1528,10 +1526,171 @@ body::before {
   backdrop-filter: blur(20px) saturate(1.4);
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
-/* Phones: only the scrolling row of section links, to save space */
+/* Phones: the name and a Menu button; the sections open in a full-screen menu (below).
+   Without JavaScript the scrolling row of links shows instead, since the menu needs JavaScript to open. */
+#menu-open { display: none; }
 @media (max-width: 759px) {
-  .js #brand, .js #nav-quiz { display: none; }
+  .js #nav-list, .js #nav-quiz { display: none; }
   .js #site-header { padding-top: 8px; }
+  .js main [id] { scroll-margin-top: 72px; }   /* jumping to a section stops below the floating header */
+  .js #brand { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .js #menu-open {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 52px;
+    margin-left: auto;
+    padding: 0 18px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 999px;
+    background: rgba(30, 31, 35, 0.72);
+    -webkit-backdrop-filter: blur(20px) saturate(1.4);
+    backdrop-filter: blur(20px) saturate(1.4);
+    color: var(--ink);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  #site-nav { flex-wrap: nowrap; }
+}
+/* A section the menu jumps to takes focus (so Tab carries on from there) but isn't a control, so no ring around it */
+main [tabindex="-1"]:focus { outline: none; }
+#menu-open svg, #menu-close svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+#menu-open:focus-visible, #menu-close:focus-visible,
+#menu :is(a, summary):focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 8px; }
+
+/* ----- The menu: a full-screen list of big section names, in page order ----- */
+#menu {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 12px 20px max(24px, env(safe-area-inset-bottom));
+  border: 0;
+  background: var(--page);
+  color: var(--text);
+  overflow-y: auto;
+}
+#menu[open] { display: flex; flex-direction: column; }
+#menu::backdrop { background: rgba(0, 0, 0, 0.6); }
+html:has(#menu[open]) { overflow: hidden; }   /* the page behind doesn't scroll while the menu is open */
+
+#menu-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; }
+#menu-brand { margin: 0; font-weight: 600; color: var(--ink); }
+#menu-close {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* The list hangs off a copper line, like the cable down the page */
+#menu-list { position: relative; margin: 20px 0 0; padding: 0 0 0 24px; list-style: none; }
+#menu-list::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 10px;
+  bottom: 10px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--copper-hi);
+}
+.menu-link,
+.menu-group > summary {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0.22em 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  font-size: clamp(1.5rem, 5.2svh, 2.5rem);   /* shrinks on short phones so the whole list fits */
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  text-decoration: none;
+  list-style: none;
+  cursor: pointer;
+}
+.menu-group > summary::-webkit-details-marker { display: none; }
+/* How many parts a group holds, in a small ring that fills when the group is open */
+.menu-count {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.menu-group[open] .menu-count { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+.menu-group ul { margin: 0; padding: 6px 0 12px; list-style: none; border-bottom: 1px solid var(--line); }
+.menu-sub {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--text);
+  font-size: 1.125rem;
+  text-decoration: none;
+}
+.menu-link:hover, .menu-sub:hover, .menu-group > summary:hover { color: var(--copper); }
+
+/* You are here: a dot on the copper line beside the current section (script.js sets aria-current).
+   A closed group gets the dot when the current section is inside it. */
+:is(.menu-link, .menu-sub)[aria-current="true"],
+.menu-group:not([open]):has([aria-current="true"]) > summary { color: var(--copper); }
+:is(.menu-link, .menu-sub)[aria-current="true"]::before,
+.menu-group:not([open]):has([aria-current="true"]) > summary::before {
+  content: "";
+  position: absolute;
+  left: -25px;                 /* centred on the copper line */
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  translate: 0 -50%;
+  border-radius: 50%;
+  background: var(--copper-hi);
+  box-shadow: 0 0 0 4px var(--page);
+}
+
+#menu-foot { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; padding-top: 24px; }
+#menu-quiz, #menu-sources {
+  display: inline-flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 0 24px;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  font-weight: 600;
+  text-decoration: none;
+}
+#menu-quiz { background: var(--ink); color: var(--on-ink); }
+#menu-sources { border-color: var(--line); color: var(--ink); }
+
+@media (prefers-reduced-motion: no-preference) {
+  #menu[open] { animation: menu-in 0.4s var(--ease-out); }
+  #menu[open] #menu-list { animation: menu-list-in 0.6s var(--ease-out) 0.05s both; }
+  @keyframes menu-in { from { opacity: 0; } }
+  @keyframes menu-list-in { from { opacity: 0; translate: 0 16px; } }
 }
 
 

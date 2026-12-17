@@ -65,6 +65,59 @@
         Quiz
         <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 12L12 4M6 4h6v6" /></svg>
       </a>
+
+      <!-- Phones: a Menu button opens the full list of sections (script.js). It is a native <dialog>, so the
+           browser keeps focus inside it, closes it with Esc and makes the page behind it inert.
+           Without JavaScript the button stays hidden and the scrolling row of links above is used instead. -->
+      <button id="menu-open" type="button" aria-expanded="false" aria-controls="menu">
+        Menu
+        <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3 7h14M3 13h14" /></svg>
+      </button>
+      <dialog id="menu" aria-label="Sections">
+        <div id="menu-top">
+          <p id="menu-brand">The Cable Field Guide</p>
+          <button id="menu-close" type="button">
+            Close
+            <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5 5l10 10M15 5L5 15" /></svg>
+          </button>
+        </div>
+        <!-- Top to bottom in page order. A copper line runs down the left; a dot on it marks the section you're in.
+             Groups with real sub-parts open with a <details>; the number says how many parts are inside. -->
+        <ul id="menu-list" role="list">
+          <li>
+            <details class="menu-group">
+              <summary>The basics <span class="menu-count">4</span></summary>
+              <ul role="list">
+                <li><a class="menu-sub" href="#layers">The OSI stack</a></li>
+                <li><a class="menu-sub" href="#bits">Bits and bytes</a></li>
+                <li><a class="menu-sub" href="#signals">Three kinds of signal</a></li>
+                <li><a class="menu-sub" href="#speed">Bandwidth and throughput</a></li>
+              </ul>
+            </details>
+          </li>
+          <li>
+            <details class="menu-group">
+              <summary>Twisted pair <span class="menu-count">4</span></summary>
+              <ul role="list">
+                <li><a class="menu-sub" href="#copper">Inside the cable</a></li>
+                <li><a class="menu-sub" href="#cat-heading">Cat 5 to Cat 8</a></li>
+                <li><a class="menu-sub" href="#wiring">RJ-45 and T568A/B</a></li>
+                <li><a class="menu-sub" href="#interference">Noise and interference</a></li>
+              </ul>
+            </details>
+          </li>
+          <li><a class="menu-link" href="#coax">Coax</a></li>
+          <li><a class="menu-link" href="#fiber">Fiber</a></li>
+          <li><a class="menu-link" href="#wireless">Wireless</a></li>
+          <li><a class="menu-link" href="#hardware">Network cards</a></li>
+          <li><a class="menu-link" href="#scenarios">Scenarios</a></li>
+          <li><a class="menu-link" href="#reflection">Reflection</a></li>
+        </ul>
+        <div id="menu-foot">
+          <a id="menu-quiz" href="#quiz">Take the quiz</a>
+          <a id="menu-sources" href="#sources">Sources</a>
+        </div>
+      </dialog>
     </nav>
   </header>
 
@@ -418,10 +471,10 @@
             </div>
             <figcaption class="card-label">Inside a Cat 6 cable, stripped back a step at a time</figcaption>
             <ol class="key key--numbered" role="list">
-              <li><span class="dot" style="--dot: #c4722e">1</span><strong>Conductors:</strong> solid or stranded copper, usually 23 or 24&nbsp;AWG (about 0.5&nbsp;mm thick)</li>
-              <li><span class="dot" style="--dot: #ece9e0">2</span><strong>Spline:</strong> a plastic cross in many Cat&nbsp;6 cables that keeps the pairs apart to cut crosstalk</li>
-              <li><span class="dot" style="--dot: #e8742a">3</span><strong>4 twisted pairs:</strong> orange, green, blue and brown, each twisted with a white-striped partner</li>
-              <li><span class="dot" style="--dot: #5b8ee6">4</span><strong>Jacket:</strong> PVC or low-smoke plastic that protects everything inside</li>
+              <li><span class="dot" style="--dot: #c4722e">1</span><strong>Conductors:</strong> eight copper wires, usually 23 or 24&nbsp;AWG (about 0.5&nbsp;mm thick). Each one carries half of a pair's mirrored signal. Solid copper goes inside walls because it carries the signal further; stranded copper bends without breaking, so patch cords use it. A lower AWG number means thicker wire and less signal lost over the 100&nbsp;m run.</li>
+              <li><span class="dot" style="--dot: #ece9e0">2</span><strong>Spline:</strong> a plastic cross down the middle of many Cat&nbsp;6 cables. It holds the four pairs apart so they can't press together and leak into each other (crosstalk). That extra spacing is part of how Cat&nbsp;6 is rated to 250&nbsp;MHz when Cat&nbsp;5e stops at 100&nbsp;MHz. Installers trim it off before fitting the plug.</li>
+              <li><span class="dot" style="--dot: #e8742a">3</span><strong>4 twisted pairs:</strong> orange, green, blue and brown, each twisted with a white-striped partner. The two wires in a pair carry mirror-image signals, so noise that hits both cancels out at the receiver. Each pair twists at a different rate, so neighbouring pairs never line up. 100&nbsp;Mbps Ethernet uses two pairs; Gigabit and faster use all four, in both directions at once.</li>
+              <li><span class="dot" style="--dot: #5b8ee6">4</span><strong>Jacket:</strong> PVC or low-smoke plastic that protects everything inside from scrapes, moisture and pulling. It is printed with the category, wire gauge and fire rating (CM general use, CMR riser, CMP plenum), and often a length mark. Building codes decide which rating a run needs.</li>
             </ol>
             <p class="card-foot">STP (shielded) cables add foil or braided metal around the pairs to block outside interference; this one is UTP (unshielded).</p>
           </figure>
@@ -674,11 +727,11 @@
             </div>
             <figcaption class="card-label">Coax, cut open: each layer stripped back a step, from the centre out</figcaption>
             <ol class="key key--numbered" role="list">
-              <li><span class="dot" style="--dot: #c4722e">1</span><strong>Centre conductor:</strong> solid copper (or copper-clad steel) that carries the signal</li>
-              <li><span class="dot" style="--dot: #f4f1ea">2</span><strong>Dielectric:</strong> plastic foam that keeps the conductor exactly centred</li>
-              <li><span class="dot" style="--dot: #cfd4da">3</span><strong>Foil shield:</strong> thin aluminium foil wrapped all the way round; blocks high-frequency interference</li>
-              <li><span class="dot" style="--dot: #b8733a">4</span><strong>Braided shield:</strong> woven metal wires (aluminium or copper); blocks lower-frequency EMI and carries the return current</li>
-              <li><span class="dot" style="--dot: #5b5f68">5</span><strong>Jacket:</strong> tough outer plastic, often rated for outdoor use</li>
+              <li><span class="dot" style="--dot: #c4722e">1</span><strong>Centre conductor:</strong> the wire that carries the signal: solid copper, or steel with a copper skin (strong, and high-frequency signals travel mostly near the surface anyway). In RG-6 it is 18&nbsp;AWG, and it becomes the pin of the F-connector that screws onto your modem or TV.</li>
+              <li><span class="dot" style="--dot: #f4f1ea">2</span><strong>Dielectric:</strong> foam plastic that holds the conductor exactly in the centre. The even gap between the conductor and the shield sets the cable's impedance: 75&nbsp;ohms for TV and cable internet. Crush or kink the cable and the gap changes, which bounces part of the signal back.</li>
+              <li><span class="dot" style="--dot: #cfd4da">3</span><strong>Foil shield:</strong> thin aluminium foil wrapped all the way round, covering 100% of the surface. It blocks high-frequency interference getting in and stops the signal leaking out.</li>
+              <li><span class="dot" style="--dot: #b8733a">4</span><strong>Braided shield:</strong> woven aluminium or copper wires over the foil. It blocks lower-frequency EMI, makes the cable tougher and carries the return current back. "Quad-shield" RG-6 doubles up, with two foils and two braids, for noisy places.</li>
+              <li><span class="dot" style="--dot: #5b5f68">5</span><strong>Jacket:</strong> tough PVC or polyethylene. Outdoor cable has a jacket that resists sunlight, and buried cable can be "flooded" with gel to keep water out. It is printed with the type (RG-6), wire gauge and impedance.</li>
             </ol>
           </figure>
         </div>
@@ -807,11 +860,11 @@
             </div>
             <figcaption class="card-label">A single-mode fiber cable stripped back to the glass (not to scale: the glass is really far thinner)</figcaption>
             <ol class="key key--numbered" role="list">
-              <li><span class="dot" style="--dot: #7dffaa">1</span><strong>Core:</strong> ultra-pure glass that carries the light (9&nbsp;µm single-mode, 50&nbsp;µm multimode)</li>
-              <li><span class="dot" style="--dot: #a8dcf0">2</span><strong>Cladding:</strong> glass that bends light back into the core (125&nbsp;µm across). Core and cladding are one strand: they can't be separated</li>
-              <li><span class="dot" style="--dot: #e9e4d6">3</span><strong>Coating:</strong> plastic that protects the glass from scratches and moisture</li>
-              <li><span class="dot" style="--dot: #e8c66a">4</span><strong>Strength fibres:</strong> aramid yarn (the material in Kevlar) that takes the pulling strain</li>
-              <li><span class="dot" style="--dot: #f2c94c">5</span><strong>Jacket:</strong> colour-coded outer layer (yellow means single-mode)</li>
+              <li><span class="dot" style="--dot: #7dffaa">1</span><strong>Core:</strong> ultra-pure glass that carries the light. Single-mode cores are about 9&nbsp;µm across, roughly a tenth of a hair, so light can take only one path and pulses stay sharp for tens of kilometres. Multimode cores are 50 or 62.5&nbsp;µm: light bounces along many paths, which smears the pulses after a few hundred metres.</li>
+              <li><span class="dot" style="--dot: #a8dcf0">2</span><strong>Cladding:</strong> glass around the core, 125&nbsp;µm across, made to bend light slightly less (a lower refractive index). Light that meets the edge at a shallow angle reflects back into the core every time: total internal reflection. Core and cladding are one strand of glass and can't be separated.</li>
+              <li><span class="dot" style="--dot: #e9e4d6">3</span><strong>Coating:</strong> soft plastic (usually 250&nbsp;µm, or a thicker 900&nbsp;µm buffer) that protects the glass from scratches and moisture. Bare glass is strong, but one tiny scratch lets it crack. It is stripped off before splicing or fitting a connector.</li>
+              <li><span class="dot" style="--dot: #e8c66a">4</span><strong>Strength fibres:</strong> aramid yarn (the material in Kevlar) that takes the pull when the cable is installed, so the glass itself is never stretched. It is clamped into the connector, so a tug on the cable never reaches the fiber.</li>
+              <li><span class="dot" style="--dot: #f2c94c">5</span><strong>Jacket:</strong> the colour-coded outer layer. Yellow usually means single-mode; orange is older multimode (OM1, OM2), aqua is OM3 and most OM4, and lime green is OM5. It is printed with the fiber type and a fire rating such as OFNR (riser).</li>
             </ol>
           </figure>
         </div>

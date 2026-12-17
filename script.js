@@ -5,6 +5,7 @@
    3. Current section: highlights its link and colours the signal dot
    4. Pause motion switch
    5. "Wire it from memory": the T568 memory game
+   6. The phone menu
    Without JavaScript the page still works: everything shows, and the header sits at the top.
    ========================================================= */
 
@@ -51,15 +52,16 @@ if (reduceMotion || !canObserve) {
    A section counts as "current" when it crosses the middle of the screen.
    Its header link gets aria-current, and the signal dot in the margin takes the colour
    of the cable running beside it (copper, coax, fiber...). */
-const navLinks = [...document.querySelectorAll('#nav-list .nav-link')];
-const linkFor = new Map(navLinks.map((link) => [link.hash.slice(1), link]));
+// The header pills and the phone menu both mark the current section
+const navLinks = [...document.querySelectorAll('#nav-list .nav-link, #menu :is(.menu-link, .menu-sub)')];
+const linksFor = (id) => navLinks.filter((link) => link.hash === `#${id}`);
 
 if (canObserve) {
   const navObserver = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
       if (!entry.isIntersecting) return;
       navLinks.forEach((link) => link.removeAttribute('aria-current'));
-      linkFor.get(entry.target.id)?.setAttribute('aria-current', 'true');
+      linksFor(entry.target.id).forEach((link) => link.setAttribute('aria-current', 'true'));
 
       const run = entry.target.querySelector(':scope > .run');
       const kind = run ? [...run.classList].find((c) => c.startsWith('run--')).slice(5) : '';
@@ -159,4 +161,36 @@ if (game) {
   });
 
   game.hidden = false;
+}
+
+/* ---------- 6. The phone menu ----------
+   A native <dialog> opened with showModal(): the browser keeps focus inside it, closes it with Esc,
+   hides the page behind it from screen readers, and puts focus back on the Menu button afterwards. */
+const menu = document.getElementById('menu');
+const menuOpen = document.getElementById('menu-open');
+if (menu && menuOpen && menu.showModal) {
+  menuOpen.addEventListener('click', () => {
+    menu.showModal();
+    menuOpen.setAttribute('aria-expanded', 'true');
+  });
+  menu.addEventListener('close', () => menuOpen.setAttribute('aria-expanded', 'false'));
+  document.getElementById('menu-close').addEventListener('click', () => menu.close());
+  // Picking a section closes the menu, then scrolls there. (Done here, not by the link itself, because
+  // closing the menu moves focus back to the Menu button, which would cancel the link's smooth scroll.)
+  // Focus then moves to the section, so keyboard and screen reader users carry on from there.
+  menu.addEventListener('click', (event) => {
+    const link = event.target.closest('a');
+    const target = link && document.querySelector(link.hash);
+    if (!target) return;
+    event.preventDefault();
+    menu.close();
+    if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
+    // If something above grew on the way (a 3D picture loading), line the section up again once the scroll ends
+    addEventListener('scrollend', () => target.scrollIntoView(), { once: true });
+    history.pushState(null, '', link.hash);
+  });
+  // Turning a phone or widening the window past the phone layout closes it too
+  matchMedia('(min-width: 760px)').addEventListener('change', (event) => { if (event.matches) menu.close(); });
 }
