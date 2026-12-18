@@ -1282,8 +1282,31 @@
       <div class="wrap">
         <header class="intro intro--wide reveal">
           <h2 class="title" id="quiz-title">Check yourself</h2>
-          <p class="lead">Think of your answer, then open each question to check it.</p>
+          <p class="lead" id="quiz-lead">Think of your answer, then open each question to check it.</p>
         </header>
+
+        <!-- The quiz game. Hidden until script.js starts it; without JavaScript the list below is the quiz. -->
+        <div id="quiz-game" class="reveal" hidden>
+          <!-- The "line": one bit per question. 1 = right, 0 = wrong. -->
+          <ol id="quiz-bits" role="list" aria-label="Your answers so far"></ol>
+          <div id="quiz-card">
+            <p id="quiz-count"></p>
+            <h3 id="quiz-q" tabindex="-1"></h3>
+            <div id="quiz-options" role="group" aria-labelledby="quiz-q"></div>
+            <div id="quiz-feedback" role="status"></div>
+            <button type="button" id="quiz-next" class="quiz-btn quiz-btn--main" hidden>Next question</button>
+          </div>
+          <div id="quiz-end" hidden>
+            <h3 id="quiz-score" tabindex="-1"></h3>
+            <p id="quiz-byte" aria-hidden="true"></p>
+            <p id="quiz-verdict"></p>
+            <div id="quiz-end-buttons">
+              <button type="button" id="quiz-again" class="quiz-btn quiz-btn--main">Play again</button>
+              <button type="button" id="quiz-review" class="quiz-btn">See all answers</button>
+            </div>
+          </div>
+        </div>
+
         <div id="quiz-list" class="reveal-group">
           <details class="question"><summary>Why are the wires in a twisted pair cable twisted?</summary><p>So both wires in a pair pick up the same noise. The receiver reads the difference between them, and the matching noise cancels out. Different twist rates per pair also reduce crosstalk.</p></details>
           <details class="question"><summary>What is the maximum length of a twisted pair Ethernet channel?</summary><p>100 metres: up to 90&nbsp;m of cable in the walls plus 10&nbsp;m of patch cords. Cat 8 at 25 or 40&nbsp;Gbps is limited to 30&nbsp;m.</p></details>

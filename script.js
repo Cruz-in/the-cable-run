@@ -6,6 +6,7 @@
    4. Pause motion switch
    5. "Wire it from memory": the T568 memory game
    6. The phone menu
+   7. The quiz game: one question at a time, each answer sends a bit down the line
    Without JavaScript the page still works: everything shows, and the header sits at the top.
    ========================================================= */
 
@@ -193,4 +194,131 @@ if (menu && menuOpen && menu.showModal) {
   });
   // Turning a phone or widening the window past the phone layout closes it too
   matchMedia('(min-width: 760px)').addEventListener('change', (event) => { if (event.matches) menu.close(); });
+}
+
+
+/* ---------- 7. The quiz game ----------
+   The questions and answers live in the #quiz-list cards (that list is the quiz without JavaScript).
+   This adds four choices to each one, in the same order as the cards. */
+const QUIZ = [
+  { read: '#copper', choices: ['So the cable bends more easily', 'So both wires pick up the same noise, which then cancels out', 'To fit more wires inside the jacket', 'To slow the signal so the bits arrive in order'], answer: 1 },
+  { read: '#cat-heading', choices: ['30 metres', '55 metres', '100 metres', '185 metres'], answer: 2 },
+  { read: '#wiring', choices: ['The orange and green pairs swap places', 'The blue and brown pairs swap places', 'T568B is faster than T568A', 'T568A is for fiber, T568B is for copper'], answer: 0 },
+  { read: '#fiber', choices: ['Its jacket is thicker than copper', 'It is always buried underground', 'It carries light, not electricity', 'It is wrapped in foil shielding'], answer: 2 },
+  { read: '#speed', choices: ['Throughput, then bandwidth', 'Bandwidth, then throughput', 'Latency, then jitter', 'Goodput, then bandwidth'], answer: 1 },
+  { read: '#wireless', choices: ['6 GHz reaches furthest, 2.4 GHz is fastest', '5 GHz is both', '2.4 GHz reaches furthest, 6 GHz is fastest', 'They all reach the same distance'], answer: 2 },
+  { read: '#copper', choices: ['1000 Mbps, baseband, twisted pair', '1000 metres, basic, transmission', '1000 Mbps, broadband, thin coax', '1000 bits per second, over telephone'], answer: 0 },
+  { read: '#fiber', choices: ['Multimode', 'Single-mode', 'Either works the same', 'Neither: use Cat 8'], answer: 1 },
+];
+
+const quizGame = document.getElementById('quiz-game');
+const quizCards = [...document.querySelectorAll('#quiz-list .question')];
+if (quizGame && quizCards.length === QUIZ.length) {
+  const list = document.getElementById('quiz-list');
+  const card = document.getElementById('quiz-card');
+  const count = document.getElementById('quiz-count');
+  const question = document.getElementById('quiz-q');
+  const options = document.getElementById('quiz-options');
+  const feedback = document.getElementById('quiz-feedback');
+  const next = document.getElementById('quiz-next');
+  const end = document.getElementById('quiz-end');
+  const bitsRow = document.getElementById('quiz-bits');
+  let current = 0;
+  let bits = [];
+
+  // One empty bit per question on the line
+  const bitCells = QUIZ.map((_, i) => {
+    const cell = document.createElement('li');
+    cell.className = 'quiz-bit';
+    cell.textContent = i + 1;              // shows the question number until it is answered
+    bitsRow.append(cell);
+    return cell;
+  });
+
+  const show = (i) => {
+    current = i;
+    const item = QUIZ[i];
+    count.textContent = `Question ${i + 1} of ${QUIZ.length}`;
+    question.textContent = quizCards[i].querySelector('summary').textContent;
+    options.replaceChildren(...item.choices.map((text, c) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'quiz-option';
+      button.dataset.letter = 'ABCD'[c];
+      button.textContent = text;
+      button.addEventListener('click', () => answer(c));
+      return button;
+    }));
+    feedback.replaceChildren();
+    next.hidden = true;
+    bitCells.forEach((cell, c) => cell.classList.toggle('now', c === i));
+  };
+
+  const answer = (choice) => {
+    const item = QUIZ[current];
+    const right = choice === item.answer;
+    bits[current] = right ? 1 : 0;
+    [...options.children].forEach((button, c) => {
+      button.disabled = true;
+      if (c === item.answer) button.classList.add('right');
+      else if (c === choice) button.classList.add('wrong');
+    });
+    // The bit lands on the line
+    const cell = bitCells[current];
+    cell.textContent = bits[current];
+    cell.classList.add(right ? 'one' : 'zero');
+    cell.setAttribute('aria-label', `Question ${current + 1}: ${right ? 'right' : 'wrong'}`);
+    // Say why, using the explanation from the card, plus where to read more
+    const why = document.createElement('p');
+    why.innerHTML = `<strong>${right ? 'Right: a 1 goes down the line.' : 'Not quite: that one sends a 0.'}</strong> ` + quizCards[current].querySelector('p').innerHTML;
+    const more = document.createElement('a');
+    more.href = item.read;
+    more.textContent = 'Read that section again';
+    feedback.replaceChildren(why, more);
+    next.textContent = current === QUIZ.length - 1 ? 'See my score' : 'Next question';
+    next.hidden = false;
+    next.focus();
+  };
+
+  const finish = () => {
+    const score = bits.filter(Boolean).length;
+    card.hidden = true;
+    end.hidden = false;
+    bitCells.forEach((cell) => cell.classList.remove('now'));
+    document.getElementById('quiz-score').textContent = `You sent ${score} of ${QUIZ.length} bits`;
+    document.getElementById('quiz-byte').textContent = bits.join('');
+    document.getElementById('quiz-verdict').textContent =
+      score === QUIZ.length ? 'A perfect signal: every bit arrived.' :
+      score >= 6 ? 'A strong signal, with a few bits lost to noise.' :
+      score >= 4 ? 'A noisy line. Re-read the sections you missed, then try again.' :
+      'Lots of interference. Scroll back through the guide, then try again.';
+    document.getElementById('quiz-score').focus();
+  };
+
+  const restart = () => {
+    bits = [];
+    bitCells.forEach((cell, i) => { cell.className = 'quiz-bit'; cell.textContent = i + 1; cell.removeAttribute('aria-label'); });
+    end.hidden = true;
+    card.hidden = false;
+    show(0);
+    question.focus();
+  };
+
+  next.addEventListener('click', () => {
+    if (current === QUIZ.length - 1) { finish(); return; }
+    show(current + 1);
+    question.focus();                      // screen readers hear the new question
+  });
+  document.getElementById('quiz-again').addEventListener('click', restart);
+  // "See all answers" opens the plain list of cards under the game
+  document.getElementById('quiz-review').addEventListener('click', () => {
+    list.hidden = false;
+    quizCards.forEach((q) => { q.open = true; });
+    quizCards[0].querySelector('summary').focus();
+  });
+
+  document.getElementById('quiz-lead').textContent = 'Each answer sends one bit down the line: a 1 if you are right, a 0 if not. Can you send a full byte of 1s?';
+  list.hidden = true;
+  quizGame.hidden = false;
+  show(0);
 }

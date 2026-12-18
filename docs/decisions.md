@@ -158,3 +158,8 @@
 - Cat table "Older" heading: #e0b383, 7.76:1 (was 6.97:1). "Strength fibres" -> "fibers" to match the other 55 uses.
 - Tab icon (icon.svg, the header's twisted pair on a dark tile) and Open Graph title/description/url. No og:image yet: needs a real screenshot of the site.
 - **Dec 17:** Reflection replaced with Cruz's own text (word for word; only added full stops after four headings). Takeaway sits in the side panel.
+
+## Quiz as a mini game (2026-12-17)
+- Cruz asked for a more visual, game-like quiz. With JavaScript it is now one question at a time with four A-D answer tiles. Each answer drops a bit on an 8-bit "line" (1 = right in green, 0 = wrong in red); the end screen shows the score as a byte (e.g. 01111111), a verdict, Play again, and See all answers.
+- After each answer: the right tile gets a tick, a wrong pick a cross, the card's own explanation appears, plus a link back to the section to re-read. Focus moves to Next, then to the next question, so it works by keyboard and screen reader (feedback is role=status).
+- The questions and explanations still live in the #quiz-list cards; script.js only adds the choices (QUIZ array, same order). Without JavaScript the cards are the quiz, as before.
