@@ -673,15 +673,22 @@
         <!-- Memory game (script.js). Hidden without JavaScript, since it needs it; the diagrams above still teach it. -->
         <section class="card reveal" id="wire-game" aria-labelledby="game-title" hidden>
           <h3 id="game-title">Wire it from memory</h3>
-          <p>Pick a standard and choose the wire for each pin. The diagrams above are covered while you play.</p>
+          <p>Pick a standard, then tap the wires in order, from pin 1 to pin 8. The clip faces away from you, so pin 1 is on the left. The diagrams above are covered while you play.</p>
           <fieldset id="game-std">
             <legend>Standard</legend>
             <label><input type="radio" name="game-std" value="A" checked> T568A</label>
             <label><input type="radio" name="game-std" value="B"> T568B</label>
           </fieldset>
-          <ol id="game-pins" role="list"></ol>
+          <div id="game-hud">
+            <span id="game-next">Next: pin 1</span>
+            <span id="game-time" aria-label="Time">0:00</span>
+          </div>
+          <!-- The plug: eight slots, each with a gold contact on top that lights up when the cable is tested -->
+          <ol id="game-pins" role="list" aria-label="The plug, pin 1 on the left"></ol>
+          <!-- The loose wires, shuffled. Tapping one pushes it into the next empty pin. -->
+          <div id="game-tray" role="group" aria-label="Wires to place"></div>
           <div id="game-buttons">
-            <button type="button" id="game-check">Check my wiring</button>
+            <button type="button" id="game-undo">Take out last wire</button>
             <button type="button" id="game-reveal">Show the answer</button>
             <button type="button" id="game-reset">Start over</button>
           </div>

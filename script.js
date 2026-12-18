@@ -81,9 +81,12 @@ motionToggle?.addEventListener('click', () => {
 });
 
 /* ---------- 5. Wire it from memory ----------
-   Eight pins, each with a drop-down of the eight wire colours. Pick a standard, wire it,
-   then check. While you play, the T568A/B diagrams above are covered (and inert, so a
-   keyboard or screen reader can't peek either). */
+   A drawn RJ-45 plug with eight empty slots, and the eight wires shuffled in a tray below.
+   Tap the wires in order (pin 1 to 8); each one slides into the next empty slot. When all
+   eight are in, the cable is "tested": each pin's contact lights green or red, one after
+   another, like a real cable tester. A timer runs from the first wire, and the best time
+   for each standard is remembered. While you play, the T568A/B diagrams above are covered
+   (and inert, so a keyboard or screen reader can't peek either). */
 const game = document.getElementById('wire-game');
 if (game) {
   // Each wire: its name, its colour, and whether it is the white-striped one of its pair
@@ -98,69 +101,150 @@ if (game) {
     A: ['wg', 'g', 'wo', 'bl', 'wbl', 'o', 'wbr', 'br'],
     B: ['wo', 'o', 'wg', 'bl', 'wbl', 'g', 'wbr', 'br'],
   };
-  const list = document.getElementById('game-pins');
+  const pinsList = document.getElementById('game-pins');
+  const tray = document.getElementById('game-tray');
   const result = document.getElementById('game-result');
+  const nextLabel = document.getElementById('game-next');
+  const clock = document.getElementById('game-time');
   const diagrams = document.getElementById('wiring-pair');
   const standard = () => game.querySelector('input[name="game-std"]:checked').value;
 
-  // Build the eight rows: pin number, a wire swatch, and the drop-down
-  const options = Object.entries(WIRES).map(([key, [name]]) => `<option value="${key}">${name}</option>`).join('');
+  let placed = [];          // wire keys in pin order
+  let started = 0;          // when the first wire went in (ms), 0 = not started
+  let timer = 0;
+
+  // A wire's look: its colour, striped with white for the white/colour wires
+  const dress = (el, key) => {
+    el.style.setProperty('--w', WIRES[key][1]);
+    el.classList.toggle('striped', WIRES[key][2]);
+  };
+
+  // The eight slots of the plug
+  const slots = [];
   for (let pin = 1; pin <= 8; pin++) {
-    const row = document.createElement('li');
-    row.className = 'game-pin';
-    row.innerHTML = `<label for="game-pin-${pin}">Pin ${pin}</label><span class="wire" aria-hidden="true"></span>` +
-      `<select id="game-pin-${pin}"><option value="">Choose a wire</option>${options}</select><span class="game-mark" aria-hidden="true"></span>`;
-    list.append(row);
+    const slot = document.createElement('li');
+    slot.className = 'slot';
+    slot.style.setProperty('--i', pin - 1);   // staggers the tester lights
+    slot.innerHTML = `<span class="slot-n" aria-hidden="true">${pin}</span><span class="slot-wire"></span><span class="visually-hidden">Pin ${pin}: <span class="slot-says">empty</span></span>`;
+    pinsList.append(slot);
+    slots.push(slot);
   }
-  const selects = [...list.querySelectorAll('select')];
 
-  // Show the chosen wire's colour beside the drop-down (striped for the white ones)
-  const paint = (select) => {
-    const wire = select.previousElementSibling;
-    const [, colour, striped] = WIRES[select.value] || [];
-    select.closest('li').style.setProperty('--wire', colour || 'transparent');   // on the row: the swatch and (on phones) the drop-down use it
-    wire.classList.toggle('wire--striped', Boolean(striped));
-  };
-  const clearMarks = () => {
-    selects.forEach((s) => { s.closest('li').classList.remove('right', 'wrong'); s.removeAttribute('aria-invalid'); });
-    result.textContent = '';
-  };
-  const cover = (on) => {
-    diagrams.classList.toggle('covered', on);
-    diagrams.inert = on;
+  // The tray: one button per wire, shuffled each round so the order gives nothing away
+  const chips = {};
+  Object.entries(WIRES).forEach(([key, [name]]) => {
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'chip';
+    chip.innerHTML = `<span class="chip-wire" aria-hidden="true"></span>${name}`;
+    dress(chip.firstChild, key);
+    chip.addEventListener('click', () => place(key));
+    chips[key] = chip;
+  });
+  const shuffle = () => {
+    const keys = Object.keys(chips);
+    for (let i = keys.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [keys[i], keys[j]] = [keys[j], keys[i]];
+    }
+    tray.replaceChildren(...keys.map((k) => chips[k]));
   };
 
-  list.addEventListener('change', (event) => { paint(event.target); clearMarks(); cover(true); });
-  game.querySelector('#game-std').addEventListener('change', clearMarks);
+  const seconds = () => Math.round((Date.now() - started) / 1000);
+  const showTime = (s) => { clock.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+  const stopClock = () => { clearInterval(timer); timer = 0; };
+  const cover = (on) => { diagrams.classList.toggle('covered', on); diagrams.inert = on; };
 
-  document.getElementById('game-check').addEventListener('click', () => {
+  // Draw the plug and tray from the placed list
+  const draw = () => {
+    slots.forEach((slot, i) => {
+      const key = placed[i];
+      slot.classList.toggle('filled', Boolean(key));
+      slot.classList.toggle('next', i === placed.length);
+      slot.classList.remove('right', 'wrong');
+      if (key) dress(slot.querySelector('.slot-wire'), key);
+      slot.querySelector('.slot-says').textContent = key ? WIRES[key][0] : 'empty';
+    });
+    Object.entries(chips).forEach(([key, chip]) => { chip.disabled = placed.includes(key); });
+    nextLabel.textContent = placed.length < 8 ? `Next: pin ${placed.length + 1}` : 'Testing the cable';
+    document.getElementById('game-undo').disabled = !placed.length;
+  };
+
+  const test = () => {
+    stopClock();
+    showTime(seconds());                       // the clock stops on your final time
     const answer = ANSWER[standard()];
     const wrong = [];
-    selects.forEach((s, i) => {
-      const ok = s.value === answer[i];
-      s.closest('li').classList.toggle('right', ok);
-      s.closest('li').classList.toggle('wrong', !ok);
-      if (ok) s.removeAttribute('aria-invalid'); else { s.setAttribute('aria-invalid', 'true'); wrong.push(i + 1); }
+    slots.forEach((slot, i) => {
+      const ok = placed[i] === answer[i];
+      slot.classList.add(ok ? 'right' : 'wrong');
+      if (!ok) wrong.push(i + 1);
     });
-    result.textContent = wrong.length
-      ? `${8 - wrong.length} of 8 right. Check pin${wrong.length > 1 ? 's' : ''} ${wrong.join(', ')}.`
-      : `All 8 right: that's T568${standard()}.`;
-    if (!wrong.length) cover(false);
-  });
+    nextLabel.textContent = wrong.length ? 'Cable fails' : 'Cable passes';
+    if (wrong.length) {
+      result.textContent = `${8 - wrong.length} of 8 pins right. Pin${wrong.length > 1 ? 's' : ''} ${wrong.join(', ')} ${wrong.length > 1 ? 'are' : 'is'} wrong: take wires out and try again.`;
+      return;
+    }
+    // A perfect cable: compare with the best time for this standard
+    const time = seconds();
+    const store = `wire-best-${standard()}`;
+    let best = null;
+    try { best = Number(localStorage.getItem(store)) || null; } catch (e) { /* storage blocked: skip best times */ }
+    const record = !best || time < best;
+    try { if (record) localStorage.setItem(store, time); } catch (e) { /* ignore */ }
+    result.textContent = `All 8 pins pass: that's T568${standard()}, wired in ${time} s.` +
+      (record ? (best ? ' A new best time!' : '') : ` Your best is ${best} s.`);
+    cover(false);
+  };
 
+  const place = (key) => {
+    if (placed.length >= 8 || placed.includes(key)) return;
+    if (!started) {
+      started = Date.now();
+      timer = setInterval(() => showTime(seconds()), 250);
+      cover(true);
+    }
+    placed.push(key);
+    result.textContent = '';
+    draw();
+    if (placed.length === 8) test();
+    else {
+      // Keep keyboard focus in the tray: move to the next wire still loose
+      const loose = [...tray.children].find((c) => !c.disabled);
+      if (document.activeElement.disabled && loose) loose.focus();
+    }
+  };
+
+  const reset = () => {
+    stopClock();
+    started = 0;
+    placed = [];
+    showTime(0);
+    result.textContent = '';
+    shuffle();
+    draw();
+    cover(false);
+  };
+
+  document.getElementById('game-undo').addEventListener('click', () => {
+    if (!started) return;
+    if (placed.length === 8 && !timer) timer = setInterval(() => showTime(seconds()), 250);   // back to playing
+    placed.pop();
+    result.textContent = '';
+    draw();
+  });
   document.getElementById('game-reveal').addEventListener('click', () => {
-    ANSWER[standard()].forEach((key, i) => { selects[i].value = key; paint(selects[i]); });
-    clearMarks();
+    stopClock();
+    placed = [...ANSWER[standard()]];
+    draw();
+    slots.forEach((slot) => slot.classList.add('right'));
     result.textContent = `This is T568${standard()}. Start over and try it from memory.`;
     cover(false);
   });
+  document.getElementById('game-reset').addEventListener('click', reset);
+  game.querySelector('#game-std').addEventListener('change', reset);
 
-  document.getElementById('game-reset').addEventListener('click', () => {
-    selects.forEach((s) => { s.value = ''; paint(s); });
-    clearMarks();
-    cover(false);
-  });
-
+  reset();
   game.hidden = false;
 }
 

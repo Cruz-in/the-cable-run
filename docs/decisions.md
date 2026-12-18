@@ -163,3 +163,8 @@
 - Cruz asked for a more visual, game-like quiz. With JavaScript it is now one question at a time with four A-D answer tiles. Each answer drops a bit on an 8-bit "line" (1 = right in green, 0 = wrong in red); the end screen shows the score as a byte (e.g. 01111111), a verdict, Play again, and See all answers.
 - After each answer: the right tile gets a tick, a wrong pick a cross, the card's own explanation appears, plus a link back to the section to re-read. Focus moves to Next, then to the next question, so it works by keyboard and screen reader (feedback is role=status).
 - The questions and explanations still live in the #quiz-list cards; script.js only adds the choices (QUIZ array, same order). Without JavaScript the cards are the quiz, as before.
+
+## Wiring game made visual (2026-12-17)
+- Cruz asked for the T568 memory game to be more visual and game-like. The eight drop-downs are gone: the game now draws an RJ-45 plug (clear body, 8 slots with gold contacts, grey jacket below) and a shuffled tray of the 8 wires (striped ones drawn striped).
+- Tap the wires in order, pin 1 to 8; each slides into the next empty slot (the next slot has an orange outline). Tapping in order, rather than dragging into slots, keeps every target 48px tall on phones; eight slots side by side would be ~34px wide, under the 44px rule.
+- When the 8th wire goes in, the cable is "tested": each contact lights green or red one after another, like a cable tester, and the status line names the wrong pins. A timer runs from the first wire; the best time per standard is kept in localStorage. Take out last wire / Show the answer / Start over. Changing standard starts a new round.
