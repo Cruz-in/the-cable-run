@@ -157,3 +157,4 @@
 - OSI layers on phones: the examples sit under the layer name instead of a narrow right-hand column (3 lines down to 1-2).
 - Cat table "Older" heading: #e0b383, 7.76:1 (was 6.97:1). "Strength fibres" -> "fibers" to match the other 55 uses.
 - Tab icon (icon.svg, the header's twisted pair on a dark tile) and Open Graph title/description/url. No og:image yet: needs a real screenshot of the site.
+- **Dec 17:** Reflection replaced with Cruz's own text (word for word; only added full stops after four headings). Takeaway sits in the side panel.

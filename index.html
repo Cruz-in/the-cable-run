@@ -1248,29 +1248,30 @@
           <h2 class="title" id="reflection-title">Reflection: why these choices</h2>
         </header>
         <div class="split">
+          <!-- Written by Cruz -->
           <div class="prose reveal">
             <p>
-              <strong>Why a website instead of a poster.</strong> A poster can show a cable, but it can't show a signal moving.
-              On a website the cable can change as you read, the light in the fiber can actually pulse, and the tables stay
-              readable on a phone. It also let me show what I learned twice: once in the content, and once in how the page
-              is built.
+              <strong>Why a website instead of a poster?</strong> A poster can show a cable, but it can't take one apart. On my site, the twisted pair section unwraps as you scroll, so you see the jacket, then the spline, then the four pairs, one layer at a time. The "Wire it from memory" game also makes you practise T568B instead of just reading it. The hardest part was keeping the scroll animation in sync with the text. I fixed it by splitting the cable into numbered stages and changing the label at each one.
             </p>
             <p>
-              <strong>What surprised me.</strong> I assumed newer and faster always wins, but the answer kept being "it depends".
-              Cat 8 is the fastest copper, yet it only reaches 30&nbsp;m. Cat 7 sounds better than Cat 6a but isn't even a
-              TIA standard for RJ-45. And Wi-Fi, which feels like the opposite of cables, still needs a cable to every access point.
+              <strong>What surprised me.</strong> I assumed Cat 8 was simply the best cable, but it only reaches about 30&nbsp;m, so it's really a data centre cable, not one for a house. I was also wrong about Wi-Fi. I thought of it as "no cables," but every access point still runs back to the network over twisted pair or fiber. Wireless only gets rid of the last few metres.
             </p>
             <p>
-              <strong>How I'd decide in real life.</strong> I'd ask four questions in order. <em>Environment:</em> is there
-              noise, lightning or walls I can't drill? That can rule out copper or Wi-Fi on its own. <em>Performance:</em> how
-              far and how fast? Past 100&nbsp;m it has to be fiber. <em>Reliability:</em> what happens if this link drops?
-              Competition PCs and city traffic lights can't share airtime. <em>Cost:</em> only then compare prices, counting the
-              installation and the years the cable will stay in the wall, not just the cable.
+              <strong>How I'd choose a cable.</strong> I'd check environment first, because it can rule out options before anything else matters. Lightning at the mountain station means fiber between buildings. Next comes performance: the esports players need steady, low latency. Then reliability: the mountain station keeps both a satellite and a microwave link. Cost comes last, because a cheap cable that fails costs more in the end. Plain Cat 6 inside each building is enough there.
+            </p>
+            <p>
+              <strong>Defending a scenario.</strong> For the esports facility, I wired every gaming PC with Cat 6a instead of Wi-Fi. Hundreds of fans' phones would crowd the airwaves, and shared airtime adds jitter. The downside is that Cat 6a costs more to install and every PC is tied to a cable run, so moving the setup around is harder.
+            </p>
+            <p>
+              <strong>Why not Wi-Fi for everything?</strong> Everyone on a channel shares the airtime, walls absorb the signal, microwaves and neighbouring networks interfere, and every access point still needs a cable. That touches all four factors at once.
+            </p>
+            <p>
+              <strong>What I'd change.</strong> I simplified the speeds and never tested real cables myself. Next time, I'd measure actual throughput on Cat 5e and Cat 6 to compare them with the rated numbers.
             </p>
           </div>
-          <aside class="aside reveal" aria-label="The short version">
-            <p class="aside-title">The short version</p>
-            <p>Copper for most desks, fiber for distance and noise, wireless for anything that moves. Almost every real network uses all three.</p>
+          <aside class="aside reveal" aria-label="Takeaway">
+            <p class="aside-title">Takeaway</p>
+            <p>No cable is the best on its own; it depends on where it goes and what it has to do.</p>
           </aside>
         </div>
       </div>
