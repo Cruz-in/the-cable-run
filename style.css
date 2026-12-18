@@ -1269,6 +1269,28 @@ tbody tr:hover { background: var(--tint); }
 .chip:disabled { cursor: default; color: var(--muted); background: transparent; border-style: dashed; }
 .chip:disabled .chip-wire { visibility: hidden; }   /* that wire is in the plug now */
 .chip:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+/* Dragging: wires and filled pins can be picked up; touch-action stops the page scrolling instead */
+.chip:not(:disabled), .slot.filled { touch-action: none; user-select: none; -webkit-user-select: none; }
+.slot.filled { cursor: grab; }
+.slot.drop .slot-wire { outline: 3px solid var(--ink); outline-offset: 2px; }
+.drag-ghost {                              /* the wire that follows the pointer */
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: -24px 0 0 -20px;                 /* sits just under the finger or cursor */
+  padding: 8px 14px 8px 10px;
+  border: 1px solid var(--ink);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
 .chip-wire { flex: none; width: 14px; height: 30px; border-radius: 4px; background: var(--w); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25); }
 #game-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
 #game-buttons button {

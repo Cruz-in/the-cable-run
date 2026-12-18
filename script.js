@@ -82,11 +82,15 @@ motionToggle?.addEventListener('click', () => {
 
 /* ---------- 5. Wire it from memory ----------
    A drawn RJ-45 plug with eight empty slots, and the eight wires shuffled in a tray below.
-   Tap the wires in order (pin 1 to 8); each one slides into the next empty slot. When all
-   eight are in, the cable is "tested": each pin's contact lights green or red, one after
-   another, like a real cable tester. A timer runs from the first wire, and the best time
-   for each standard is remembered. While you play, the T568A/B diagrams above are covered
-   (and inert, so a keyboard or screen reader can't peek either). */
+   Two ways to play, both always on:
+   - Drag a wire onto any pin (mouse, touch or pen). Drag a placed wire onto another pin to
+     swap them, or off the plug to take it out.
+   - Tap (or press Enter on) a wire: it goes into the next empty pin. This is the keyboard
+     and screen-reader way, and the single-tap way for anyone who can't drag (WCAG 2.5.7).
+   When all eight pins are full, the cable is "tested": each contact lights green or red, one
+   after another, like a real cable tester. A timer runs from the first wire, and the best
+   time for each standard is remembered. While you play, the T568A/B diagrams above are
+   covered (and inert, so a keyboard or screen reader can't peek either). */
 const game = document.getElementById('wire-game');
 if (game) {
   // Each wire: its name, its colour, and whether it is the white-striped one of its pair
@@ -109,8 +113,9 @@ if (game) {
   const diagrams = document.getElementById('wiring-pair');
   const standard = () => game.querySelector('input[name="game-std"]:checked').value;
 
-  let placed = [];          // wire keys in pin order
-  let started = 0;          // when the first wire went in (ms), 0 = not started
+  let placed = Array(8).fill(null);   // the wire key in each pin, or null
+  let order = [];                     // wire keys in the order they went in (for "Take out last wire")
+  let started = 0;                    // when the first wire went in (ms), 0 = not started
   let timer = 0;
 
   // A wire's look: its colour, striped with white for the white/colour wires
@@ -136,9 +141,9 @@ if (game) {
     const chip = document.createElement('button');
     chip.type = 'button';
     chip.className = 'chip';
+    chip.dataset.key = key;
     chip.innerHTML = `<span class="chip-wire" aria-hidden="true"></span>${name}`;
     dress(chip.firstChild, key);
-    chip.addEventListener('click', () => place(key));
     chips[key] = chip;
   });
   const shuffle = () => {
@@ -152,22 +157,24 @@ if (game) {
 
   const seconds = () => Math.round((Date.now() - started) / 1000);
   const showTime = (s) => { clock.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+  const runClock = () => { if (!timer) timer = setInterval(() => showTime(seconds()), 250); };
   const stopClock = () => { clearInterval(timer); timer = 0; };
   const cover = (on) => { diagrams.classList.toggle('covered', on); diagrams.inert = on; };
+  const firstEmpty = () => placed.indexOf(null);
 
   // Draw the plug and tray from the placed list
   const draw = () => {
     slots.forEach((slot, i) => {
       const key = placed[i];
       slot.classList.toggle('filled', Boolean(key));
-      slot.classList.toggle('next', i === placed.length);
+      slot.classList.toggle('next', i === firstEmpty());
       slot.classList.remove('right', 'wrong');
       if (key) dress(slot.querySelector('.slot-wire'), key);
       slot.querySelector('.slot-says').textContent = key ? WIRES[key][0] : 'empty';
     });
     Object.entries(chips).forEach(([key, chip]) => { chip.disabled = placed.includes(key); });
-    nextLabel.textContent = placed.length < 8 ? `Next: pin ${placed.length + 1}` : 'Testing the cable';
-    document.getElementById('game-undo').disabled = !placed.length;
+    nextLabel.textContent = firstEmpty() >= 0 ? `Next: pin ${firstEmpty() + 1}` : 'Testing the cable';
+    document.getElementById('game-undo').disabled = !order.length;
   };
 
   const test = () => {
@@ -182,7 +189,7 @@ if (game) {
     });
     nextLabel.textContent = wrong.length ? 'Cable fails' : 'Cable passes';
     if (wrong.length) {
-      result.textContent = `${8 - wrong.length} of 8 pins right. Pin${wrong.length > 1 ? 's' : ''} ${wrong.join(', ')} ${wrong.length > 1 ? 'are' : 'is'} wrong: take wires out and try again.`;
+      result.textContent = `${8 - wrong.length} of 8 pins right. Pin${wrong.length > 1 ? 's' : ''} ${wrong.join(', ')} ${wrong.length > 1 ? 'are' : 'is'} wrong: move or take out wires and try again.`;
       return;
     }
     // A perfect cable: compare with the best time for this standard
@@ -197,28 +204,105 @@ if (game) {
     cover(false);
   };
 
-  const place = (key) => {
-    if (placed.length >= 8 || placed.includes(key)) return;
-    if (!started) {
-      started = Date.now();
-      timer = setInterval(() => showTime(seconds()), 250);
-      cover(true);
-    }
-    placed.push(key);
+  // After any change: redraw, keep the clock running, and test once the plug is full
+  const changed = () => {
     result.textContent = '';
     draw();
-    if (placed.length === 8) test();
-    else {
-      // Keep keyboard focus in the tray: move to the next wire still loose
-      const loose = [...tray.children].find((c) => !c.disabled);
-      if (document.activeElement.disabled && loose) loose.focus();
-    }
+    if (firstEmpty() < 0) test(); else if (started) runClock();
   };
+
+  // Put a wire into a pin. If it came from another pin and the target is full, the two swap;
+  // if it came from the tray, whatever was in the target goes back to the tray.
+  const put = (key, pin) => {
+    if (!started) { started = Date.now(); runClock(); cover(true); }
+    const from = placed.indexOf(key);
+    if (from === pin) return;
+    const occupant = placed[pin];
+    if (from >= 0) placed[from] = occupant;
+    else if (occupant) order = order.filter((k) => k !== occupant);
+    placed[pin] = key;
+    order = order.filter((k) => k !== key).concat(key);
+    changed();
+  };
+  const takeOut = (key) => {
+    placed[placed.indexOf(key)] = null;
+    order = order.filter((k) => k !== key);
+    changed();
+  };
+
+  // Tapping a wire in the tray puts it in the next empty pin
+  let justDragged = false;
+  tray.addEventListener('click', (event) => {
+    const chip = event.target.closest('.chip');
+    if (!chip || chip.disabled || justDragged || firstEmpty() < 0) return;
+    put(chip.dataset.key, firstEmpty());
+    // Keep keyboard focus in the tray: move to the next wire still loose
+    const loose = [...tray.children].find((c) => !c.disabled);
+    if (document.activeElement.disabled && loose) loose.focus();
+  });
+
+  /* Dragging, with pointer events so one piece of code covers mouse, touch and pen.
+     A drag only starts after the pointer moves 6px, so a plain tap still counts as a tap.
+     While dragging, a copy of the wire (the "ghost") follows the pointer and the pin under
+     it is highlighted. */
+  let drag = null;
+  const pinUnder = (x, y) => {
+    const slot = document.elementFromPoint(x, y)?.closest('.slot');
+    return slot ? slots.indexOf(slot) : -1;
+  };
+  const startDrag = (event, key, source) => {
+    if (event.button > 0) return;               // left mouse button, a finger or a pen only
+    drag = { key, source, x: event.clientX, y: event.clientY, ghost: null, over: -1 };
+    source.setPointerCapture(event.pointerId);  // keep getting moves even outside the element
+  };
+  const endDrag = (drop) => {
+    if (!drag) return;
+    if (drag.ghost) {
+      drag.ghost.remove();
+      slots.forEach((s) => s.classList.remove('drop'));
+      if (drop) {
+        if (drag.over >= 0) put(drag.key, drag.over);
+        else if (placed.includes(drag.key)) takeOut(drag.key);   // dragged off the plug
+      }
+      // The click that follows a drag must not also place the wire
+      justDragged = true;
+      setTimeout(() => { justDragged = false; }, 0);
+    }
+    drag = null;
+  };
+
+  tray.addEventListener('pointerdown', (event) => {
+    const chip = event.target.closest('.chip');
+    if (chip && !chip.disabled) startDrag(event, chip.dataset.key, chip);
+  });
+  pinsList.addEventListener('pointerdown', (event) => {
+    const slot = event.target.closest('.slot');
+    const key = slot && placed[slots.indexOf(slot)];
+    if (key) startDrag(event, key, slot);
+  });
+  game.addEventListener('pointermove', (event) => {
+    if (!drag) return;
+    if (!drag.ghost) {
+      if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 6) return;
+      drag.ghost = document.createElement('div');
+      drag.ghost.className = 'drag-ghost';
+      drag.ghost.setAttribute('aria-hidden', 'true');
+      drag.ghost.innerHTML = `<span class="chip-wire"></span>${WIRES[drag.key][0]}`;
+      dress(drag.ghost.firstChild, drag.key);
+      document.body.append(drag.ghost);
+    }
+    drag.ghost.style.translate = `${event.clientX}px ${event.clientY}px`;
+    drag.over = pinUnder(event.clientX, event.clientY);
+    slots.forEach((s, i) => s.classList.toggle('drop', i === drag.over));
+  });
+  game.addEventListener('pointerup', () => endDrag(true));
+  game.addEventListener('pointercancel', () => endDrag(false));
 
   const reset = () => {
     stopClock();
     started = 0;
-    placed = [];
+    placed = Array(8).fill(null);
+    order = [];
     showTime(0);
     result.textContent = '';
     shuffle();
@@ -227,15 +311,13 @@ if (game) {
   };
 
   document.getElementById('game-undo').addEventListener('click', () => {
-    if (!started) return;
-    if (placed.length === 8 && !timer) timer = setInterval(() => showTime(seconds()), 250);   // back to playing
-    placed.pop();
-    result.textContent = '';
-    draw();
+    if (order.length) takeOut(order[order.length - 1]);
   });
   document.getElementById('game-reveal').addEventListener('click', () => {
     stopClock();
+    started = 0;
     placed = [...ANSWER[standard()]];
+    order = [];
     draw();
     slots.forEach((slot) => slot.classList.add('right'));
     result.textContent = `This is T568${standard()}. Start over and try it from memory.`;
