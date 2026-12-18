@@ -230,8 +230,7 @@ async function start(stage) {
      While the picture is pinned, a caption under the cable shows only the part you're looking at:
      the outside first (the jacket), then one layer further in with each stretch of scrolling.
      It copies its text from the full key below the picture, which screen readers still read whole.
-     The number sits in the caption; while the caption is on, the markers on the cable drop their numbers
-     and become plain rings in each part's colour, and the current one fills in (CSS: .key-live).
+     The number sits in the caption and on the marker; the current part's marker glows (CSS: .now).
      Every part is built into the caption at once, stacked in the same spot, so the caption is always as
      tall as the longest part and the page never jumps as they swap. */
   const keyItems = [...stage.closest('figure').querySelectorAll('.key--numbered li')];
@@ -275,7 +274,21 @@ async function start(stage) {
       spot.set((L.from + stepEnd) / 2, atTip ? -L.r : L.r, 0).applyMatrix4(holder.matrixWorld).project(camera);
       pins[i].style.translate = `${((spot.x + 1) / 2) * view.w}px ${((1 - spot.y) / 2) * view.h}px`;
       pins[i].style.opacity = shown[i];
+      pins[i].x = ((spot.x + 1) / 2) * view.w;
     });
+    // Two markers on the same side closer than a ring's width would overlap (Cat 6's spline and pairs,
+    // a fiber's cladding and coating), so the one further right is lifted onto a longer line
+    const size = pins[0].offsetWidth + 8;
+    const lifted = [];
+    pins.map((pin, i) => ({ pin, i })).filter(({ i }) => shown[i] > 0.05)
+      .sort((a, b) => a.pin.x - b.pin.x)
+      .forEach(({ pin }) => {
+        const below = pin.classList.contains('below');
+        const clash = lifted.some((o) => o.below === below && Math.abs(o.x - pin.x) < size && o.lift === 0);
+        const lift = clash ? size : 0;
+        pin.style.setProperty('--lift', `${lift}px`);
+        lifted.push({ x: pin.x, below, lift });
+      });
   };
 
   /* ---------- Size ----------
@@ -327,12 +340,17 @@ async function start(stage) {
     // 1. Slide in from the right over the first 40% of the scroll
     holder.position.x = 14 * (1 - ease(clamp01(p / 0.4)));
 
-    // 2. Then strip, outermost layer first, each starting a little after the last.
+    // 2. Then strip, outermost layer first, in step with the caption: the caption moves one part further
+    //    in at each step (from 40% to 90% of the scroll), and a layer is pulled back just before the step
+    //    that moves inside it, so the part the caption names is always uncovered when you read it.
     //    Layers that never peel sit at their own end (a coax conductor already sticks out a little).
+    const steps = layers.length - 1;
+    const stepLen = 0.5 / steps;
     for (const L of layers) if (!peelers.includes(L)) setFrom(L, L.end);
-    const gap = 0.36 / Math.max(1, peelers.length - 1);
-    peelers.forEach((L, order) => {
-      const peel = ease(clamp01((p - 0.4 - order * gap) / 0.22));
+    peelers.forEach((L) => {
+      const into = steps - layers.indexOf(L) + 1;               // the caption step that moves inside this layer
+      const start = 0.4 + (into - 1) * stepLen - 0.85 * stepLen;
+      const peel = ease(clamp01((p - start) / (0.75 * stepLen)));
       setFrom(L, TIP + (L.end - TIP) * peel);
     });
 
@@ -350,14 +368,15 @@ async function start(stage) {
       for (const L of layers) if (L.glow) L.tex.offset.y = -t * 0.22;   // pulses of light run along the fiber's core
     }
     renderer.render(scene, camera);
-    placePins(shown.map((n) => n.toFixed(2)));
 
     // Which part the caption describes: the outermost while the cable slides in, then the rest of the
     // scroll (to 90%, so the last part shows before the picture moves on) is split evenly, one step further
     // in each time (Cat 6: jacket, pairs, spline, copper)
-    const steps = layers.length - 1;
     const step = p < 0.4 ? 0 : Math.min(steps, 1 + Math.floor(((p - 0.4) / 0.5) * steps));
-    showPart(steps - step);
+    const current = steps - step;
+    showPart(current);
+    // A marker appears once you reach its part, so the cable gains numbers as you go in
+    placePins(shown.map((n, i) => (i >= current ? n : 0).toFixed(2)));
   };
 
   fit();

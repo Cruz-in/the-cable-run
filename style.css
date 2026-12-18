@@ -740,7 +740,7 @@ section { scroll-margin-top: 16px; }
   --pin: 26px;                                   /* the ring's size */
   width: var(--pin);
   height: var(--pin);
-  margin: calc(-28px - var(--pin)) 0 0 calc(var(--pin) / -2);   /* sits above the point it marks, on a 28px line */
+  margin: calc(-28px - var(--pin) - var(--lift, 0px)) 0 0 calc(var(--pin) / -2);   /* sits above the point it marks, on a 28px line (longer when lifted clear of a neighbour) */
   border: 2px solid var(--dot);
   border-radius: 50%;
   background: rgba(20, 21, 24, 0.9);
@@ -755,7 +755,7 @@ section { scroll-margin-top: 16px; }
   top: 100%;
   left: 50%;
   width: 1.5px;
-  height: 28px;
+  height: calc(28px + var(--lift, 0px));
   translate: -50% 2px;
   background: linear-gradient(var(--dot), rgba(255, 255, 255, 0.15));
 }
@@ -766,7 +766,7 @@ section { scroll-margin-top: 16px; }
 }
 
 /* A marker underneath the cable: the ring below, its line going up */
-.xsec-pins li.below { margin-top: 28px; }
+.xsec-pins li.below { margin-top: calc(28px + var(--lift, 0px)); }
 .xsec-pins li.below::after { top: auto; bottom: 100%; translate: -50% -2px; background: linear-gradient(rgba(255, 255, 255, 0.15), var(--dot)); }
 
 /* The caption under the scrolling cable: just the part you're looking at (cutaway-3d.js fills it).
@@ -801,13 +801,11 @@ section { scroll-margin-top: 16px; }
   font-size: 0.875rem;
   font-weight: 700;
 }
-/* While the caption is on, the markers on the cable are plain rings (the number is in the caption);
-   the one for the current part fills in its colour and grows. With reduced motion the full key shows
-   instead, so the markers keep their numbers to match it. */
-.key-live .xsec-pins li { color: transparent; }
-.key-live .xsec-pins li.now { background: var(--dot); }
-.xsec-pins li.now { scale: 1.2; }
-.xsec-pins li { transition: opacity 0.3s var(--ease-glide), scale 0.4s var(--ease-spring); }
+/* Every marker shows its number, matching the caption. The current part's marker grows and glows in
+   its colour (the number stays white on dark, so it reads on every colour). */
+.xsec-pins li.now { scale: 1.2; box-shadow: 0 0 0 3px rgba(20, 21, 24, 0.9), 0 0 0 5px var(--dot), 0 0 18px var(--dot); }
+.xsec-pins li { transition: opacity 0.3s var(--ease-glide), scale 0.4s var(--ease-spring), margin 0.3s var(--ease-glide), box-shadow 0.3s var(--ease-glide); }
+.xsec-pins li::after { transition: height 0.3s var(--ease-glide); }
 .key-live .key--numbered {        /* same as .visually-hidden */
   position: absolute;
   width: 1px;
