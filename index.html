@@ -1373,32 +1373,57 @@
 
   </main>
 
+  <!-- Footer: links in four groups on the left, the project details on the right, and a huge
+       "Cables" across the bottom that blurs and fades into an orange glow (decoration only) -->
   <footer id="site-footer">
     <div class="wrap" id="footer-wrap">
-      <p id="footer-title">The Cable Field Guide</p>
-      <p id="footer-about">A guide to Layer 1 of the OSI model: how bits move through copper, glass and air. Physical Layer Summative Project, Networking Essentials.</p>
-      <p id="footer-by">Made by Cruz for Mr. Hardman's Networking Essentials class.</p>
-      <nav aria-label="Footer">
-        <ul id="footer-links" role="list">
-          <li><a class="nav-link" href="#layers">OSI stack</a></li>
-          <li><a class="nav-link" href="#bits">Bits</a></li>
-          <li><a class="nav-link" href="#signals">Signals</a></li>
-          <li><a class="nav-link" href="#speed">Speed</a></li>
-          <li><a class="nav-link" href="#copper">Twisted pair</a></li>
-          <li><a class="nav-link" href="#wiring">RJ-45 wiring</a></li>
-          <li><a class="nav-link" href="#coax">Coax</a></li>
-          <li><a class="nav-link" href="#interference">Noise</a></li>
-          <li><a class="nav-link" href="#fiber">Fiber</a></li>
-          <li><a class="nav-link" href="#wireless">Wireless</a></li>
-          <li><a class="nav-link" href="#hardware">Network cards</a></li>
-          <li><a class="nav-link" href="#compare">Compare</a></li>
-          <li><a class="nav-link" href="#scenarios">Scenarios</a></li>
-          <li><a class="nav-link" href="#reflection">Reflection</a></li>
-          <li><a class="nav-link" href="#quiz">Quiz</a></li>
-          <li><a class="nav-link" href="#sources">Sources</a></li>
-          <li><a class="nav-link" href="#hero">Back to top</a></li>
-        </ul>
-      </nav>
+      <div id="footer-top">
+        <nav aria-label="Footer" id="footer-nav">
+          <div class="footer-group">
+            <p class="footer-group-title" id="fg-the">The basics</p>
+            <ul role="list" aria-labelledby="fg-the">
+              <li><a class="footer-link" href="#layers">OSI stack</a></li>
+              <li><a class="footer-link" href="#bits">Bits</a></li>
+              <li><a class="footer-link" href="#signals">Signals</a></li>
+              <li><a class="footer-link" href="#speed">Speed</a></li>
+            </ul>
+          </div>
+          <div class="footer-group">
+            <p class="footer-group-title" id="fg-copper">Copper cable</p>
+            <ul role="list" aria-labelledby="fg-copper">
+              <li><a class="footer-link" href="#copper">Twisted pair</a></li>
+              <li><a class="footer-link" href="#wiring">RJ-45 wiring</a></li>
+              <li><a class="footer-link" href="#coax">Coax</a></li>
+              <li><a class="footer-link" href="#interference">Noise</a></li>
+            </ul>
+          </div>
+          <div class="footer-group">
+            <p class="footer-group-title" id="fg-glass">Glass and air</p>
+            <ul role="list" aria-labelledby="fg-glass">
+              <li><a class="footer-link" href="#fiber">Fiber</a></li>
+              <li><a class="footer-link" href="#wireless">Wireless</a></li>
+              <li><a class="footer-link" href="#hardware">Network cards</a></li>
+            </ul>
+          </div>
+          <div class="footer-group">
+            <p class="footer-group-title" id="fg-putting">Putting it together</p>
+            <ul role="list" aria-labelledby="fg-putting">
+              <li><a class="footer-link" href="#compare">Compare</a></li>
+              <li><a class="footer-link" href="#scenarios">Scenarios</a></li>
+              <li><a class="footer-link" href="#reflection">Reflection</a></li>
+              <li><a class="footer-link" href="#quiz">Quiz</a></li>
+              <li><a class="footer-link" href="#sources">Sources</a></li>
+              <li><a class="footer-link" href="#hero">Back to top</a></li>
+            </ul>
+          </div>
+        </nav>
+        <div id="footer-info">
+          <p id="footer-title">The Cable Field Guide</p>
+          <p id="footer-about">A guide to Layer 1 of the OSI model: how bits move through copper, glass and air. Physical Layer Summative Project, Networking Essentials.</p>
+          <p id="footer-by">Made by Cruz for Mr. Hardman's Networking Essentials class.</p>
+        </div>
+      </div>
+      <p id="footer-word" aria-hidden="true"><span>Cables</span><span>Cables</span></p>
     </div>
   </footer>
 

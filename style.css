@@ -1601,14 +1601,66 @@ tbody tr:hover { background: var(--tint); }
 
 
 /* ---------- 13. Footer ---------- */
-#footer-wrap { background: #0c0d0f; color: #e6eaf0; padding-block: 64px; }
-#footer-title { margin: 0 0 8px; font-family: var(--display); font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em; color: #fff; }
-#footer-by { margin: 0 0 20px; font-weight: 600; color: var(--ink); }
-#footer-about { max-width: 40rem; margin: 0 0 8px; color: #c9d0da; }
-#footer-links { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
-#site-footer .nav-link { color: #e6eaf0; background: #1a2333; }
-#site-footer .nav-link:hover { background: #fff; color: var(--on-ink); }
+/* Footer: a dark card with an orange glow rising from the bottom-right corner */
+#footer-wrap {
+  container-type: inline-size;              /* the big word below is sized to the card's width */
+  overflow: hidden;
+  padding-bottom: 0;
+  color: #e6eaf0;
+  background:
+    radial-gradient(110% 80% at 100% 100%, rgba(243, 162, 120, 0.95) 0%, rgba(232, 116, 42, 0.7) 24%, rgba(140, 58, 22, 0.4) 50%, transparent 72%),
+    radial-gradient(70% 50% at 10% 105%, rgba(232, 116, 42, 0.3), transparent 70%),
+    #141518;
+}
+#footer-top { position: relative; z-index: 1; display: grid; gap: 40px; }
+@media (min-width: 1000px) { #footer-top { grid-template-columns: minmax(0, 1fr) minmax(0, 22rem); } }
+
+/* Links in four short groups instead of one long row */
+#footer-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 24px; }
+@media (min-width: 700px) { #footer-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.footer-group-title { margin: 0 0 4px; font-size: 0.875rem; font-weight: 600; color: #c9d0da; }
+.footer-group ul { margin: 0; padding: 0; list-style: none; }
+.footer-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #fff;
+  font-size: 1.125rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+.footer-link:hover { color: var(--orange-text); text-decoration: underline; text-underline-offset: 6px; }
 #site-footer :focus-visible { outline-color: #fff; }
+
+/* Project details, on the right on wide screens */
+#footer-title { margin: 0 0 8px; font-family: var(--display); font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em; color: #fff; }
+#footer-about { margin: 0 0 8px; color: #c9d0da; }
+#footer-by { margin: 0; font-weight: 600; color: #fff; }
+@media (min-width: 1000px) { #footer-info { text-align: right; } }
+
+/* The big word: two copies in the same spot. The sharp one fades out going down while the blurred one
+   fades in, so the letters soften into the glow. Sized in cqi (card widths) so it always fits. */
+#footer-word {
+  display: grid;
+  margin: 56px 0 0;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 18cqi;
+  line-height: 0.82;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+  user-select: none;
+  translate: 0 8%;
+}
+#footer-word span {
+  grid-area: 1 / 1;
+  color: transparent;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.1), rgba(255, 214, 186, 0.75));
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+#footer-word span:first-child { -webkit-mask-image: linear-gradient(#000 20%, transparent 65%); mask-image: linear-gradient(#000 20%, transparent 65%); }
+#footer-word span:last-child { filter: blur(10px); -webkit-mask-image: linear-gradient(transparent 20%, #000 65%); mask-image: linear-gradient(transparent 20%, #000 65%); }
 
 
 /* ---------- 14. Scroll reveal ----------
