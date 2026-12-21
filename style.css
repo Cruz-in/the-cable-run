@@ -1601,8 +1601,15 @@ tbody tr:hover { background: var(--tint); }
 
 
 /* ---------- 13. Footer ---------- */
-/* Footer: a dark card with an orange glow rising from the bottom-right corner */
+/* Footer: full width, edge to edge (not a card like the sections), with an orange glow rising from the
+   bottom-right corner. Its contents still line up with the 1280px column above. */
+#site-footer { position: relative; z-index: 25; display: block; padding: 0; }   /* above the signal dot (20), below the header (30): the cable ends here */
 #footer-wrap {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: var(--pad-block) max(var(--pad-x), calc((100% - 1280px) / 2)) 0;
   container-type: inline-size;              /* the big word below is sized to the card's width */
   overflow: hidden;
   padding-bottom: 0;
