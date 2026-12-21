@@ -14,7 +14,7 @@
   <!-- Outfit: a geometric typeface from Google Fonts. If it can't load, the system font is used instead -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Syne:wght@700..800&display=swap">
   <link rel="stylesheet" href="style.css">
   <!-- Tell the CSS that JavaScript is on before the page paints, so hidden-until-scrolled content doesn't flash -->
   <script>
@@ -116,6 +116,7 @@
           <li><a class="menu-link" href="#fiber">Fiber</a></li>
           <li><a class="menu-link" href="#wireless">Wireless</a></li>
           <li><a class="menu-link" href="#hardware">Network cards</a></li>
+          <li><a class="menu-link" href="#compare">Compare</a></li>
           <li><a class="menu-link" href="#scenarios">Scenarios</a></li>
           <li><a class="menu-link" href="#reflection">Reflection</a></li>
         </ul>
@@ -1155,6 +1156,31 @@
       </div>
     </section>
 
+    <!-- ================= COMPARE: all four media in one table ================= -->
+    <section class="room room--tint" id="compare" aria-labelledby="compare-title">
+      <div class="wrap">
+        <header class="intro intro--wide reveal">
+          <h2 class="title" id="compare-title">All four, side by side</h2>
+          <p class="lead">Every medium on one page, judged on the same things the scenarios below weigh: performance (speed and distance), cost, and how well it stands up to its environment.</p>
+        </header>
+        <div class="table-wrap reveal" role="region" aria-labelledby="compare-caption" tabindex="0">
+          <table id="compare-table">
+            <caption id="compare-caption">Twisted pair, coax, fiber and wireless compared</caption>
+            <thead>
+              <tr><th scope="col">Medium</th><th scope="col">Top speed</th><th scope="col">Max distance</th><th scope="col">Cost</th><th scope="col">Noise resistance</th><th scope="col">Best for</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Twisted pair</th><td data-label="Top speed">10 Gbps on Cat 6a; 40 Gbps on Cat 8 (only to 30 m)</td><td data-label="Max distance">100 m</td><td data-label="Cost">Lowest: cheap cable, quick to fit</td><td data-label="Noise resistance">Medium: twisting cancels most noise; STP adds a shield</td><td data-label="Best for">Desks, offices, PoE cameras and access points</td></tr>
+              <tr><th scope="row">Coax</th><td data-label="Top speed">About 10 Gbps downstream on DOCSIS 3.1, shared (real plans are lower)</td><td data-label="Max distance">Hundreds of metres, with amplifiers along longer runs</td><td data-label="Cost">Low: already wired into most homes</td><td data-label="Noise resistance">High: a full metal shield around the conductor</td><td data-label="Best for">Cable internet and TV, security cameras</td></tr>
+              <tr><th scope="row">Fiber</th><td data-label="Top speed">100 Gbps and beyond</td><td data-label="Max distance">Single-mode: tens of kilometres; multimode: a few hundred metres</td><td data-label="Cost">Highest: cable, connectors and skilled installation</td><td data-label="Noise resistance">Immune: light ignores electrical noise</td><td data-label="Best for">Backbones, links between buildings, long or noisy runs</td></tr>
+              <tr><th scope="row">Wireless</th><td data-label="Top speed">9.6 Gbps on Wi-Fi 6, about 46 Gbps on Wi-Fi 7 (theoretical, shared, far lower in practice)</td><td data-label="Max distance">Tens of metres indoors, less through walls</td><td data-label="Cost">Low per device, but every access point still needs a cable</td><td data-label="Noise resistance">Lowest: shares the open air with everything</td><td data-label="Best for">Phones, laptops and anything that moves; guests</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="fine reveal">No row wins every column. That is why the four scenarios below each end up with a different mix.</p>
+      </div>
+    </section>
+
     <!-- ================= SCENARIOS ================= -->
     <section class="room" id="scenarios" aria-labelledby="scenarios-title">
       <div class="wrap">
@@ -1351,6 +1377,7 @@
     <div class="wrap" id="footer-wrap">
       <p id="footer-title">The Cable Field Guide</p>
       <p id="footer-about">A guide to Layer 1 of the OSI model: how bits move through copper, glass and air. Physical Layer Summative Project, Networking Essentials.</p>
+      <p id="footer-by">Made by Cruz for Mr. Hardman's Networking Essentials class.</p>
       <nav aria-label="Footer">
         <ul id="footer-links" role="list">
           <li><a class="nav-link" href="#layers">OSI stack</a></li>
@@ -1364,6 +1391,7 @@
           <li><a class="nav-link" href="#fiber">Fiber</a></li>
           <li><a class="nav-link" href="#wireless">Wireless</a></li>
           <li><a class="nav-link" href="#hardware">Network cards</a></li>
+          <li><a class="nav-link" href="#compare">Compare</a></li>
           <li><a class="nav-link" href="#scenarios">Scenarios</a></li>
           <li><a class="nav-link" href="#reflection">Reflection</a></li>
           <li><a class="nav-link" href="#quiz">Quiz</a></li>

@@ -174,3 +174,6 @@
   - A marker appears only once you reach its part (the copper-ends marker, orange, used to show from the start because the ends stick out past the cut).
   - Every marker shows its number again; the current one grows and glows in its colour instead of filling solid.
   - Markers on the same side closer than a ring's width are separated: the right one is lifted onto a longer line (--lift).
+- **Dec 21:** Added "All four, side by side" (#compare, before Scenarios): twisted pair, coax, fiber and wireless on top speed, max distance, cost, noise resistance and best use (goal 3). Figures match the sections above (Cat 6a 10 Gbps / Cat 8 30 m, DOCSIS 3.1 ~10 Gbps, Wi-Fi 6 9.6 / Wi-Fi 7 ~46 Gbps). Linked from the phone menu and footer as "Compare".
+- **Dec 21:** Footer says "Made by Cruz for Mr. Hardman's Networking Essentials class." (first name only).
+- **Dec 21:** Cruz picked Syne (Google Fonts, the wide heavy face from his reference image) for h1/h2, the header name and the footer title, weight 800, -0.03em. Body text stays Archivo. On phones the header name is 15px so it still fits beside Menu.
