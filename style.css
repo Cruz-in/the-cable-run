@@ -2325,11 +2325,12 @@ html.paused *::after { animation-play-state: paused; }
 @media (prefers-reduced-motion: no-preference) {
 
   /* ----- Links in the text: a pair-coloured highlight sweeps in under the words ----- */
-  .wrap p a, .wrap dd a, .wrap li a {
+  /* Only plain links: ones with a class (hero facts, footer links) have their own hover */
+  .wrap :is(p, dd, li) a:not([class]) {
     background: linear-gradient(color-mix(in srgb, var(--accent) 16%, transparent) 0 0) 0 100% / 0% 45% no-repeat;
     transition: background-size 0.55s var(--ease-glide), color 0.3s var(--ease-out);
   }
-  .wrap p a:hover, .wrap dd a:hover, .wrap li a:hover { background-size: 100% 45%; }
+  .wrap :is(p, dd, li) a:not([class]):hover { background-size: 100% 45%; }
 
   /* ----- Rows of facts: slide over and grow a coloured bar on the left ----- */
   .def, .anatomy div, .scenario-why div, #source-list li, .key li, .pins li {
